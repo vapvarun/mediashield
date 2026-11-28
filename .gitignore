@@ -23,3 +23,6 @@ audit/journey-runs/
 # PHPUnit caches.
 .phpunit.cache/
 .phpunit.result.cache
+
+# Regenerable onboarding cache (audit record standard)
+audit/derived/

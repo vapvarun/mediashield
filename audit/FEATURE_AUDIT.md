@@ -1,457 +1,258 @@
-# MediaShield -- Feature Audit
+# MediaShield (Free) - Feature Audit
 
-**Plugin:** MediaShield v1.1.0-dev
-**Audited:** 2026-04-01 · **Refreshed:** 2026-05-11 (v2.2 manifest, wppqa baseline)
-**Files analyzed:** 249 total (34 PHP source, 35 JS source/built, 6 CSS, 3 block.json, 2 templates) — refreshed: 52 PHP source files
+Generated from the code at 8b845f2, 2026-11-28. Refresh each release with /wp-plugin-onboard --refresh.
+
+Version 1.4.4 (`MEDIASHIELD_VERSION`, `mediashield.php:24`), DB version 19 (`mediashield.php:25`). Namespace `MediaShield\`, REST namespace `mediashield/v1`, text domain `mediashield`. The machine-readable map is [`manifest.json`](manifest.json); this file says what each feature does and where it lives. Pro is the separate `mediashield-pro` plugin; where Pro extends or overrides a Free feature, the Pro class is named.
+
+Removed and not in this code (checked by grep of `includes/`, `src/` and `assets/js/`): DRM encryption, the PWA, the email gate and a Free upload shortcode. Pro keeps a `[mediashield_upload]` stub that renders nothing for visitors (`mediashield-pro/includes/Upload/FrontendUpload.php:58`).
 
 ---
 
-## 2026-05-11 Refresh delta
+## 1. Video library
 
-Source-code changes since the 2026-04-01 audit (uncommitted in working tree as of refresh):
+Each video is a `mediashield_video` post holding a source (an uploaded file, a pasted direct file URL, or a YouTube, Vimeo, Wistia or Bunny Stream link), a protection level, an optional role gate, a duration, player overrides and milestone tags.
 
-| Change | Impact |
+| Part | Where |
 |---|---|
-| **NEW** `includes/Block/PlaylistShortcode.php` + `mediashield_playlist` shortcode | Playlist now renderable from a shortcode (parity with playlist block). Delegates to new `Player\PlaylistRenderer`. |
-| **NEW** `includes/Player/PlaylistRenderer.php` | Shared playlist render — both shortcode and block produce byte-identical markup. |
-| **NEW** `includes/Core/Settings.php` | Single source of truth for free-plugin options — schema (type+default), get/get_all/seed_defaults/sanitize, frontend_config(). Activator + SettingsController + Watermark + AccessControl + Assets all derive from this. |
-| **NEW** `includes/Player/Renderer.php` (existed at audit time but now formalized as service) | Shared single-video render (mirrored by PlaylistRenderer). |
-| Modified `Activator.php`, `Migrator.php`, `Plugin.php`, `Watermark.php`, `AccessControl.php`, `SettingsController.php`, `mediashield.php`, `Block/Shortcode.php`, `Core/Assets.php` | Refactored to consume `Core\Settings` schema — single source of truth migration. |
-| Modified `src/blocks/playlist/render.php` | Now delegates to `Player\PlaylistRenderer`. |
-
-### wppqa baseline 2026-05-11 — release blockers
-
-| Severity | Code | Where | Issue |
-|---|---|---|---|
-| **HIGH** | `nonce-no-cap` | `includes/Admin/Menu.php:174` | AJAX `ms_dismiss_pro_notice` checks nonce but no `current_user_can()`. Nonces prevent CSRF, do NOT authorize. |
-| MEDIUM | `inline-onclick` | `includes/CPT/VideoPostType.php:382, 396` | Inline `onclick=` fights Interactivity API + CSP. |
-| LOW | `tap-target-small` | `assets/css/player.css:179, 202` | Buttons at 32px / 18px violate 40px minimum tap target. |
-
-🚫 **NOT release-ready** until the HIGH is fixed. See [`audit/wppqa-baseline-2026-05-11/SUMMARY.md`](wppqa-baseline-2026-05-11/SUMMARY.md).
-
----
-
----
-
-## 1. Custom Post Types
-
-### mediashield_video
-- **File:** `includes/CPT/VideoPostType.php`
-- **Slug:** `video` (rewrite), `mediashield-videos` (REST base)
-- **Supports:** title, editor, thumbnail, custom-fields
-- **REST:** Enabled (`show_in_rest = true`)
-- **Admin menu:** Hidden (`show_in_menu = false`) -- managed by custom admin SPA
-- **Meta fields (7):**
-
-| Meta Key | Type | Default | Sanitize |
-|----------|------|---------|----------|
-| `_ms_platform` | string | `self` | `sanitize_text_field` |
-| `_ms_platform_video_id` | string | `''` | `sanitize_text_field` |
-| `_ms_source_url` | string | `''` | `sanitize_text_field` |
-| `_ms_protection_level` | string | `standard` | `sanitize_text_field` |
-| `_ms_access_role` | string | `''` | `sanitize_text_field` |
-| `_ms_duration` | integer | `0` | `absint` |
-| `_ms_stream_url` | string | `''` | `sanitize_text_field` |
-
-### mediashield_playlist
-- **File:** `includes/CPT/PlaylistPostType.php`
-- **Slug:** `playlist` (rewrite), `mediashield-playlists` (REST base)
-- **Supports:** title, editor, thumbnail
-- **REST:** Enabled
-- **Admin menu:** Hidden
-- **Meta fields (4):**
-
-| Meta Key | Type | Default | Sanitize |
-|----------|------|---------|----------|
-| `_ms_autoplay` | boolean | `false` | `rest_sanitize_boolean` |
-| `_ms_countdown` | integer | `5` | `absint` |
-| `_ms_loop` | boolean | `false` | `rest_sanitize_boolean` |
-| `_ms_shuffle` | boolean | `false` | `rest_sanitize_boolean` |
-
----
-
-## 2. Database Tables (6 custom tables)
-
-All created via `dbDelta` in `includes/DB/Schema.php`. Prefix: `{$wpdb->prefix}`.
-
-| Table | Purpose | Key Indexes |
-|-------|---------|-------------|
-| `ms_tags` | Video tag taxonomy (custom, not WP taxonomy) | `uk_slug` (UNIQUE) |
-| `ms_video_tags` | Many-to-many video-tag assignments | `uk_video_tag` (UNIQUE pair), `idx_tag_id` |
-| `ms_watch_sessions` | Active/recent watch session tracking | `idx_video_user`, `idx_active`, `idx_user`, `idx_started` |
-| `ms_watch_sessions_archive` | Archived sessions (>24 months old) | Same as ms_watch_sessions |
-| `ms_milestones` | Completion milestone tracking (25/50/75/100%) | `uk_video_user_pct` (UNIQUE triple), `idx_user_id` |
-| `ms_playlist_items` | Ordered video-playlist memberships | `idx_playlist`, `idx_video` |
-
----
-
-## 3. REST API Endpoints (6 controllers, 22 routes)
-
-**Namespace:** `mediashield/v1`
-
-### TagController (`includes/REST/TagController.php`)
-| Method | Route | Permission | Description |
-|--------|-------|------------|-------------|
-| GET | `/tags` | `is_user_logged_in` | List tags (paginated, searchable) |
-| POST | `/tags` | `edit_posts` | Create tag |
-| GET | `/tags/{id}` | `is_user_logged_in` | Get single tag |
-| PATCH | `/tags/{id}` | `edit_posts` | Update tag |
-| DELETE | `/tags/{id}` | `edit_posts` | Delete tag |
-| GET | `/videos/{video_id}/tags` | `is_user_logged_in` | Tags for a video |
-| POST | `/videos/{video_id}/tags` | `edit_posts` | Assign tag to video |
-| DELETE | `/videos/{video_id}/tags/{tag_id}` | `edit_posts` | Remove tag from video |
-
-### SessionController (`includes/REST/SessionController.php`)
-| Method | Route | Permission | Description |
-|--------|-------|------------|-------------|
-| POST | `/session/start` | `is_user_logged_in` | Start/resume watch session (HMAC token returned) |
-| POST | `/session/heartbeat` | `is_user_logged_in` | Track playback progress (rate-limited: 4/min) |
-| POST | `/session/end` | `is_user_logged_in` | End session, finalize stats |
-| POST | `/session/revoke-user` | `manage_options` | Kill all active sessions for a user |
-
-### PlaylistController (`includes/REST/PlaylistController.php`)
-| Method | Route | Permission | Description |
-|--------|-------|------------|-------------|
-| GET | `/playlists/{playlist_id}/items` | `is_user_logged_in` | List videos in order |
-| POST | `/playlists/{playlist_id}/items` | `edit_posts` | Add video to playlist |
-| DELETE | `/playlists/{playlist_id}/items/{item_id}` | `edit_posts` | Remove video |
-| PUT | `/playlists/{playlist_id}/items/reorder` | `edit_posts` | Batch reorder |
-
-### UploadController (`includes/REST/UploadController.php`)
-| Method | Route | Permission | Description |
-|--------|-------|------------|-------------|
-| POST | `/upload/init` | `upload_mediashield` | Upload a video file |
-| GET | `/upload/status/{upload_id}` | `upload_mediashield` | Check upload progress |
-
-### SettingsController (`includes/REST/SettingsController.php`)
-| Method | Route | Permission | Description |
-|--------|-------|------------|-------------|
-| GET | `/settings` | `manage_options` | Retrieve all settings |
-| PUT | `/settings` | `manage_options` | Update settings (partial supported) |
-
-### AnalyticsController (`includes/REST/AnalyticsController.php`)
-| Method | Route | Permission | Description |
-|--------|-------|------------|-------------|
-| GET | `/analytics/overview` | `manage_options` | Dashboard summary stats (period filter) |
-| GET | `/videos/{id}/stats` | `manage_options` | Per-video statistics |
-| GET | `/analytics/milestones` | `manage_options` | Paginated milestone list |
-| GET | `/analytics/users` | `manage_options` | User engagement list (searchable) |
-| GET | `/analytics/users/{user_id}` | `manage_options` | Single user drill-down |
-| GET | `/analytics/my-videos` | `is_user_logged_in` | Current user's watched videos |
-
-### SetupWizard (inline route in `includes/Admin/SetupWizard.php`)
-| Method | Route | Permission | Description |
-|--------|-------|------------|-------------|
-| POST | `/wizard/complete` | `manage_options` | Mark wizard as completed |
-
----
-
-## 4. AJAX Handlers (1)
-
-| Action | File | Nonce | Capability | Purpose |
-|---|---|---|---|---|
-| `wp_ajax_ms_dismiss_pro_notice` | `includes/Admin/Menu.php:33` | `ms_dismiss_pro_notice` | **MISSING** — flagged HIGH by wppqa baseline 2026-05-11 (`nonce-no-cap`) | Dismiss the Pro upsell admin notice for current user (records in user meta). Pair with `current_user_can('manage_options')` before 1.1.0. |
-
-All other server interactions use REST.
-
----
-
-## 5. Shortcodes (3)
-
-| Shortcode | File | Description |
-|-----------|------|-------------|
-| `[mediashield id=X]` | `includes/Block/Shortcode.php` | Render protected video player via `Player\Renderer::render()` |
-| `[mediashield_playlist id=Y]` | `includes/Block/PlaylistShortcode.php` (new in 1.1.0) | Render protected playlist via `Player\PlaylistRenderer::render()` — byte-identical to playlist block render |
-| `[mediashield_my_videos]` | `includes/Block/MyVideosBlock.php` | Render current user's watch history grid |
-
----
-
-## 6. Gutenberg Blocks (3)
-
-| Block | Slug | Editor Script | View Script | Render PHP | Attributes |
-|-------|------|---------------|-------------|------------|------------|
-| Video | `mediashield/video` | `src/blocks/video/index.js` | `src/blocks/video/view.js` | `src/blocks/video/render.php` | `videoId` (number), `url` (string) |
-| Playlist | `mediashield/playlist` | `src/blocks/playlist/index.js` | `src/blocks/playlist/view.js` | `src/blocks/playlist/render.php` | `playlistId` (number) |
-| My Videos | `mediashield/my-videos` | none (SSR only) | `src/blocks/my-videos/view.js` | `src/blocks/my-videos/render.php` | none |
-
----
-
-## 7. Admin Pages
-
-### Main Admin SPA
-- **File:** `includes/Admin/Menu.php`
-- **Hook:** `admin_menu` -> `add_menu_page`
-- **Slug:** `mediashield`
-- **Capability:** `manage_options`
-- **Renders:** `<div id="mediashield-admin-root">` -- React SPA mounted here
-- **React bundle:** `build/admin/index.js` with hash routing
-
-### Setup Wizard (hidden page)
-- **File:** `includes/Admin/SetupWizard.php`
-- **Slug:** `mediashield-wizard` (hidden submenu, no parent)
-- **Auto-redirect:** On first activation via `ms_activation_redirect` transient
-- **Renders:** `<div id="mediashield-wizard-root">` -- Same React bundle with `isWizard: true`
-
-### Admin SPA Routes (7 pages)
-| Route | Component | File |
-|-------|-----------|------|
-| `#/dashboard` | Dashboard | `src/admin/pages/Dashboard.js` |
-| `#/videos` | Videos | `src/admin/pages/Videos.js` |
-| `#/playlists` | Playlists | `src/admin/pages/Playlists.js` |
-| `#/tags` | Tags | `src/admin/pages/Tags.js` |
-| `#/students` | Students | `src/admin/pages/Students.js` |
-| `#/milestones` | Milestones | `src/admin/pages/Milestones.js` |
-| `#/settings` | Settings | `src/admin/pages/Settings.js` |
-
-### Wizard Steps (4 steps)
-| Step | Component | File |
-|------|-----------|------|
-| General | GeneralStep | `src/admin/wizard/steps/GeneralStep.js` |
-| Platform | PlatformStep | `src/admin/wizard/steps/PlatformStep.js` |
-| Watermark | WatermarkStep | `src/admin/wizard/steps/WatermarkStep.js` |
-| First Video | FirstVideoStep | `src/admin/wizard/steps/FirstVideoStep.js` |
-
----
-
-## 8. Cron Jobs / Scheduled Tasks
-
-Uses **Action Scheduler** (Composer dependency: `woocommerce/action-scheduler ^3.7`).
-
-| Action Hook | Schedule | File | Description |
-|-------------|----------|------|-------------|
-| `ms_cleanup_inactive_sessions` | Hourly | `includes/Cron/Cleanup.php` | Mark sessions inactive if heartbeat > 10 min stale |
-| `ms_archive_old_sessions` | Monthly | `includes/Cron/Cleanup.php` | Move sessions > 24 months old to archive table, delete originals |
-
----
-
-## 9. WordPress Hooks
-
-### Actions Fired (8)
-| Hook | Parameters | File |
-|------|------------|------|
-| `mediashield_loaded` | (none) | `includes/Core/Plugin.php:93` |
-| `mediashield_session_started` | `$session_id, $video_id, $user_id, $ip` | `includes/Access/SessionManager.php:145` |
-| `mediashield_session_ended` | `$session_id, $video_id, $user_id` | `includes/Access/SessionManager.php:242` |
-| `mediashield_concurrent_limit_reached` | `$user_id, $video_id, $active_count, $max` | `includes/Access/SessionManager.php:87` |
-| `mediashield_user_access_revoked` | `$user_id, $count` | `includes/Access/SessionManager.php:274` |
-| `mediashield_milestone_reached` | `$user_id, $video_id, $pct, $session_id` | `includes/Milestones/MilestoneTracker.php:84` |
-| `mediashield_milestone_{pct}` | `$user_id, $video_id` | `includes/Milestones/MilestoneTracker.php:96` |
-| `mediashield_upload_complete` | `$video_id, $driver_name, $result` | `includes/REST/UploadController.php:118` |
-| `mediashield_needs_shaka` | (none) | `includes/Player/PlayerWrapper.php:140`, `includes/Player/Renderer.php:44` |
-
-### Filters Provided (8)
-| Hook | Parameters | File |
-|------|------------|------|
-| `mediashield_can_watch` | `$result, $video_id, $user_id` | `includes/Access/AccessControl.php:53` |
-| `mediashield_watermark_config` | `$config, $video_id, $user_id` | `includes/REST/SessionController.php:183` |
-| `mediashield_upload_drivers` | `$drivers` | `includes/Upload/UploadManager.php:37` |
-| `mediashield_player_type` | `$type, $video_id` | `includes/Player/PlayerWrapper.php:136`, `includes/Player/Renderer.php:36` |
-| `mediashield_milestone_thresholds` | `$thresholds, $video_id` | `includes/Milestones/MilestoneTracker.php:41` |
-| `mediashield_settings_response` | `$settings` | `includes/REST/SettingsController.php:95` |
-| `mediashield_settings_update` | `$data` | `includes/REST/SettingsController.php:119` |
-| `mediashield_trusted_ip_headers` | `$headers` | `includes/REST/SessionController.php:281` |
-
-### Hooks Consumed (WP Core)
-| Hook | Type | File | Callback |
-|------|------|------|----------|
-| `plugins_loaded` | action | `mediashield.php:38` | Bootstrap (Migrator + Plugin) |
-| `init` | action | `CPT/VideoPostType.php`, `CPT/PlaylistPostType.php`, `Cron/Cleanup.php` | CPT registration, cron scheduling |
-| `rest_api_init` | action | `Core/Plugin.php:56`, `Admin/SetupWizard.php:26` | REST route registration |
-| `admin_menu` | action | `Admin/Menu.php:19`, `Admin/SetupWizard.php:22` | Admin menu registration |
-| `admin_enqueue_scripts` | action | `Admin/Menu.php:20`, `Admin/SetupWizard.php:23` | Admin asset enqueue |
-| `wp_enqueue_scripts` | action | `Core/Assets.php:28` | Frontend asset enqueue |
-| `template_redirect` | action | `Player/PlayerWrapper.php:19` | Output buffer start |
-| `single_template` | filter | `Core/Plugin.php:86` | Custom single video template |
-| `save_post_mediashield_video` | action | `CPT/Thumbnail.php:17` | Auto-fetch thumbnail |
-| `before_delete_post` | action | `Cron/Cleanup.php:24-25` | Cascade delete |
-| `wp_privacy_personal_data_exporters` | filter | `Privacy/PrivacyExporter.php:19` | GDPR export |
-| `wp_privacy_personal_data_erasers` | filter | `Privacy/PrivacyEraser.php:19` | GDPR erasure |
-| `admin_init` | action | `Admin/SetupWizard.php:21` | Wizard redirect |
-
----
-
-## 10. Capabilities
-
-| Capability | Granted To | File |
-|------------|-----------|------|
-| `upload_mediashield` | administrator (on activation) | `includes/Core/Activator.php:62` |
-
-Removed from all roles on uninstall (`uninstall.php:34`).
-
----
-
-## 11. Settings (wp_options, 14 keys)
-
-All prefixed `ms_`. Managed by `SettingsController`.
-
-| Option Key | Type | Default | Description |
-|------------|------|---------|-------------|
-| `ms_enabled` | boolean | `true` | Master on/off switch |
-| `ms_default_protection` | string | `standard` | Default protection level |
-| `ms_require_login` | boolean | `true` | Require login to watch |
-| `ms_watermark_opacity` | float | `0.3` | Watermark opacity (0-1) |
-| `ms_watermark_color` | string | `#ffffff` | Watermark text color |
-| `ms_watermark_swap_interval` | integer | `20` | Seconds between position swaps |
-| `ms_allowed_domains` | string | `''` | Comma-separated allowed embed domains |
-| `ms_max_concurrent_streams` | integer | `2` | Max simultaneous video streams per user |
-| `ms_custom_url_patterns` | string | `''` | Newline-separated regex patterns for custom embed detection |
-| `ms_show_badge` | boolean | `true` | Show "Protected by MediaShield" badge |
-| `ms_login_overlay_text` | string | `''` | Custom login prompt text |
-| `ms_login_button_text` | string | `''` | Custom login button text |
-| `ms_access_denied_text` | string | `''` | Custom access denied message |
-
-**Internal options (not in Settings controller):**
-
-| Option Key | Type | Description |
-|------------|------|-------------|
-| `ms_db_version` | integer | Current DB schema version |
-| `ms_wizard_completed` | boolean | Setup wizard completed flag |
-
----
-
-## 12. Templates (2)
-
-| Template | File | Description |
-|----------|------|-------------|
-| Single Video | `templates/single-mediashield_video.php` | Custom single post template with Renderer output + JSON-LD VideoObject schema |
-
-Both templates support block themes (`wp_is_block_theme()` check, `block_template_part`).
-
----
-
-## 13. Uninstall Cleanup
-
-**File:** `uninstall.php`
-
-Actions performed on plugin deletion:
-1. Drop all 6 custom tables
-2. Delete all `ms_%` options
-3. Remove `upload_mediashield` capability from all roles
-4. Delete all `mediashield_video` and `mediashield_playlist` posts (force delete)
-5. Clean up `_transient_ms_%` entries
-
----
-
-## 14. GDPR / Privacy
-
-| Component | File | Description |
-|-----------|------|-------------|
-| Data Exporter | `includes/Privacy/PrivacyExporter.php` | Exports watch sessions + milestones (paginated) |
-| Data Eraser | `includes/Privacy/PrivacyEraser.php` | Anonymizes IP/UA in sessions, deletes pro activity alerts |
-
----
-
-## 15. Upload System
-
-### Driver Architecture
-- **Interface:** `includes/Upload/Drivers/DriverInterface.php` -- `upload()`, `get_status()`, `delete()`, `get_embed_url()`, `get_name()`
-- **Manager:** `includes/Upload/UploadManager.php` -- Driver registry via `mediashield_upload_drivers` filter
-- **Free driver:** `includes/Upload/Drivers/SelfHosted.php` -- Local upload to `wp-content/uploads/mediashield/`
-
-### SelfHosted Driver Details
-- Allowed MIME types: `mp4`, `webm`, `mov`, `m4v`
-- Creates `.htaccess` to deny direct access
-- Creates `index.php` to prevent directory listing
-- Validates MIME via `wp_check_filetype_and_ext`
-- Auto-creates `mediashield_video` CPT post on upload
-
----
-
-## 16. Video Thumbnail Auto-Fetch
-
-**File:** `includes/CPT/Thumbnail.php`
-
-Hooks `save_post_mediashield_video`. When a video is saved without a featured image, fetches thumbnail from platform API:
-
-| Platform | Source |
-|----------|--------|
-| YouTube | `img.youtube.com/vi/{id}/maxresdefault.jpg` |
-| Vimeo | Vimeo oEmbed API |
-| Wistia | Wistia oEmbed API |
-| Bunny | Not supported in free (requires API key) |
-
-Uses `media_sideload_image` to download and set as featured image.
-
----
-
-## 17. JavaScript Architecture
-
-### Vanilla JS (4 files, no build step)
-
-| File | Handle | Dependencies | Purpose |
-|------|--------|--------------|---------|
-| `assets/js/player-wrapper.js` | `mediashield-player-wrapper` | none | Platform adapter system (YouTube, Vimeo, Wistia, Shaka/native) |
-| `assets/js/watermark.js` | `mediashield-watermark` | player-wrapper | Canvas overlay rendering with position swap |
-| `assets/js/tracker.js` | `mediashield-tracker` | player-wrapper | 30s heartbeat to `/session/heartbeat` |
-| `assets/js/protection.js` | `mediashield-protection` | player-wrapper | Right-click block, Ctrl+S block, source hiding, badge |
-
-### Platform Adapters (in player-wrapper.js)
-Each adapter implements: `getPosition()`, `getDuration()`, `isPlaying()`, `seekTo()`, `play()`, `pause()`, `onReady()`, `onEnded()`, `destroy()`
-
-| Adapter | Platform | SDK Loaded |
-|---------|----------|------------|
-| YouTubeAdapter | youtube | YouTube IFrame API |
-| VimeoAdapter | vimeo | Vimeo Player SDK |
-| WistiaAdapter | wistia | Wistia E-v1.js |
-| NativeAdapter | self, bunny | Shaka Player (HLS/DASH) or native `<video>` |
-
-### React (built via webpack)
-
-| Bundle | Entry | Purpose |
-|--------|-------|---------|
-| `build/admin/index.js` | `src/admin/index.js` | Admin SPA (hash router) |
-| `build/blocks/video/index.js` | `src/blocks/video/index.js` | Video block editor |
-| `build/blocks/video/view.js` | `src/blocks/video/view.js` | Video block frontend |
-| `build/blocks/playlist/index.js` | `src/blocks/playlist/index.js` | Playlist block editor |
-| `build/blocks/playlist/view.js` | `src/blocks/playlist/view.js` | Playlist block frontend |
-
-### Localized Config Objects
-- `mediashieldConfig` (frontend) -- REST URL, nonce, user info, watermark/protection config
-- `mediashieldAdmin` (admin) -- REST URLs, nonce, version, admin URL, isProActive flag
-
----
-
-## 18. CSS Files
-
-| File | Purpose |
-|------|---------|
-| `assets/css/player.css` | Player container, watermark canvas, login overlay, resume toast, badge, fullscreen, responsive |
-| `src/admin/admin.css` | Admin SPA styles (compiled to `build/admin/index.css`) |
-| `src/blocks/video/editor.css` | Video block editor styles |
-| `src/blocks/playlist/editor.css` | Playlist block editor styles |
-
----
-
-## 19. Dependencies
-
-### PHP (Composer)
-- `woocommerce/action-scheduler ^3.7` -- Scheduled task runner for cron jobs
-
-### JavaScript (npm)
-- `@wordpress/scripts ^28.0` -- Build tooling (webpack)
-- `chart.js ^4.4` -- Dashboard analytics charts
-- `shaka-player ^4.8` -- HLS/DASH video playback
-
----
-
-## 20. Pro Extension Points
-
-The free plugin provides 4 extension patterns:
-
-| Pattern | Hook/Mechanism | Description |
-|---------|---------------|-------------|
-| Admin SPA routes | `mediashield_admin_routes` filter | Pro adds pages to hash router |
-| SlotFill | `wp.hooks` (JS) | Pro injects UI into existing admin pages |
-| Settings REST | `mediashield_settings_response` + `mediashield_settings_update` | Pro adds/saves pro settings |
-| Player type | `mediashield_player_type` filter | Pro overrides to `drm` for DRM-protected videos |
-
-### Pro-Aware Cascade Delete
-`Cron/Cleanup.php` contains cascade delete logic for pro tables when `MEDIASHIELD_PRO_VERSION` is defined:
-- `ms_playback_events`
-- `ms_activity_alerts`
-- `ms_drm_licenses`
-- `ms_heatmap_cache`
-- `ms_drm_keys`
-
-### Pro-Aware Privacy Eraser
-`Privacy/PrivacyEraser.php` deletes from `ms_activity_alerts` when pro is active.
+| Post type `mediashield_video` (not public, `show_in_menu` false, REST base `mediashield-videos`) | `includes/CPT/VideoPostType.php:67-110` |
+| REST reads of the library need `edit_posts` | `includes/REST/LibraryPostsController.php:37-56`, set as `rest_controller_class` at `VideoPostType.php:98` |
+| Viewer-safe REST payload (source, provider id and access meta removed for people who cannot edit the video) | `VideoPostType::hide_meta_from_viewers()`, `VideoPostType.php:1214` |
+| Edit screen meta boxes: source, settings (protection level, role), tags, embed code, milestones, player overrides, LMS and Pro teasers | `VideoPostType.php:113`; renderers at `:257`, `:478`, `:602`, `:672`, `:734`, `:795`, `:891`, `:910` |
+| Save (nonce `mediashield_video_meta`, `edit_post`) | `VideoPostType::save_meta_box()`, `VideoPostType.php:1050` |
+| Platform and id normalised from the pasted link | `VideoPostType::normalize_platform()`, `VideoPostType.php:1011`; recogniser `includes/Support/Platforms.php:150` |
+| A link MediaShield cannot play is refused, with a notice | `VideoPostType.php:943`, `:973`, `:985` |
+| Poster from the platform thumbnail, set as featured image; old posters named after the platform id are renamed in the background | `includes/CPT/Thumbnail.php:45-60` |
+| Duration filled on save | `includes/CPT/SourceStatus.php:54-55` |
+| Library status for the Videos list (unavailable, length needed) | `includes/CPT/VideoStatus.php:63-101`; filter `mediashield_video_status` |
+| "Used in": every post, page and Learnomy lesson that plays the video, from a stored index | `includes/CPT/VideoUsage.php:119`, `:332-339`; filter `mediashield_video_used_in` |
+| A video the platform refuses is recorded once the platform confirms it | `includes/CPT/SourceStatus.php:51`; route `POST /videos/{id}/unavailable` |
+| One door for other plugins to add a video | filter `mediashield_create_video`, `includes/CPT/VideoCreator.php:48-78` |
+| Admin SPA Videos screen: thumbnail, duration, status, used in, protection, search, tag filter, bulk trash, restore and protection | `src/admin/pages/Videos.js`; routes `/videos/bulk`, `/videos/counts`, `/videos/{id}/used-in` in `includes/REST/VideoListController.php:59-115` |
+| Creators with `upload_mediashield` but not `manage_options` get the classic Videos list and Add New, scoped to their own videos | `includes/Admin/Menu.php:56-67`, `:107` |
+
+**Pro** adds cloud platform connection and browsers (`mediashield-pro/includes/REST/PlatformController.php`, `BunnyBrowserController.php`, `VimeoBrowserController.php`, `WistiaBrowserController.php`, `YouTubeBrowserController.php`), Bunny encode status in the list (`Platform/BunnyEncodeStatus.php`, on `mediashield_video_status`) and per-video ad control (`Ads/VideoAdsMetaBox.php`).
+
+## 2. Uploading a video file
+
+| Part | Where |
+|---|---|
+| `POST /upload/init` (multipart `file`, optional `title`, `driver`, `video_id` to attach to an existing video) | `includes/REST/UploadController.php:46-107`; `upload_mediashield` at `:97-98`, plus `edit_post` on an attached video at `:163` |
+| `GET /upload/status/{upload_id}` | `UploadController.php:80-90`, `:229` |
+| Driver registry and default target | `includes/Upload/UploadManager.php:34-48` (filter `mediashield_upload_drivers`), `:81-94` (option `ms_default_upload_target`, filter `mediashield_default_upload_driver`) |
+| Self-hosted driver: stores under `uploads/mediashield/` with an unguessable name, writes an Apache deny rule, reads the length | `includes/Upload/Drivers/SelfHosted.php:72`, `:234-253` (filter `mediashield_stored_filename`), `:443` |
+| Upload lifecycle actions | `mediashield_upload_started`, `mediashield_upload_failed`, `mediashield_upload_complete` at `UploadManager.php:192`, `:206`, `:217` |
+| Media Library files used by protected videos move into the protected folder in batches, with an owner notice and undo | `includes/Upload/LibraryFiles.php:186-199`; filter `mediashield_library_file_in_use` at `:609` |
+| Edit-screen uploader | `assets/js/admin-video.js`, `assets/css/admin-video.css` |
+
+Free has no chunked upload: the server's PHP upload limit is the ceiling. `upload_mediashield` is granted to administrators only (`includes/Core/Activator.php:67`).
+
+**Pro** adds Bunny and other cloud drivers through `mediashield_upload_drivers` and `mediashield_default_upload_driver` (`mediashield-pro/includes/Core/Plugin.php:46-47`) and a background upload queue (`Upload/UploadQueue.php`).
+
+## 3. Protection levels
+
+Four levels, set per video, with a site default (`ms_default_protection`, default `standard`).
+
+| Level | Effect |
+|---|---|
+| None | Plays as the platform shows it. Right-click stays blocked while the site-wide switch is on. |
+| Basic | Right-click and download blocked. No watermark. |
+| Standard | Basic plus a watermark and tracked playback. |
+| Strict | Standard plus the file address hidden and developer tools detection. |
+
+- Level labels and promises: `Protection::levels()`, `includes/Player/Protection.php:48-87`.
+- Resolution (per video, then site default, then `standard`): `Protection::resolve_level()` `:177`, `default_level()` `:199`.
+- At None and Basic the session is tracking only: no stream limit and no watermark (`SessionManager::tracking_only()`, `includes/Access/SessionManager.php:731`; used at `:64-65` and `includes/REST/SessionController.php:372`).
+- Source hiding: `Protection::filter_player_urls()` `:281`; a self-hosted file MediaShield holds always plays through the signed `/stream/{id}` URL (`must_gate()`, `:372`).
+- Extra levels from extensions: filter `mediashield_protection_levels` (`VideoPostType.php:513`).
+- Client config (right-click, keyboard, pre-1.4.4 site switches, devtools messages): `Protection::get_config()` `:213-246`, filter `mediashield_protection_config`; script `assets/js/protection.js`.
+- Developer tools detection reports to `POST /protection/devtools-event` (REST nonce only, one event per user or IP per hour) and fires `mediashield_devtools_detected` (`includes/REST/ProtectionController.php:50-154`).
+- Site Health test asks the web server whether it serves files in the protected folder directly, as nginx does (`includes/Admin/HealthCheck.php:25-46`).
+
+## 4. Access control
+
+`AccessControl::can_watch( $video_id, $user_id )` is the one gate (`includes/Access/AccessControl.php:140`). In order:
+
+1. `manage_options` always passes (`:142`).
+2. Require Login (`ms_require_login`, default on), unless `mediashield_guest_can_watch` lets this guest in for this page context (`login_gate_applies()`, `:321-340`).
+3. Per-video role `_ms_access_role` (`check_role()`, `:353`).
+4. Allowed Domains (`ms_allowed_domains`) checked on the Referer; own-site pages and logged-in REST calls pass; filter `mediashield_allow_empty_referer` (`check_domain()`, `:387-429`).
+5. Filter `mediashield_can_watch` for integrations (`:189`). A refusal gets an access link from `mediashield_video_access_link` (`:221-231`).
+
+Every address printed into a page is withheld from a viewer who may not watch (`Renderer::withhold_addresses()`, `includes/Player/Renderer.php:529`), and a refused member gets the reason and link in the markup (`Renderer.php:362-373`).
+
+**Pro**: LearnDash, Tutor LMS and LifterLMS enrollment gates hook `mediashield_can_watch` (`mediashield-pro/includes/LMS/LearnDashAdapter.php:42`, `TutorLMSAdapter.php`, `LifterLMSAdapter.php`). Learnomy's enrollment gate lives in the Learnomy plugin.
+
+## 5. Playback
+
+| Part | Where |
+|---|---|
+| Player markup (block, shortcode, playlist item, embed page) | `Renderer::render()`, `includes/Player/Renderer.php:207` |
+| Auto-wrap of library videos found in page output (YouTube, Vimeo, Bunny, Wistia embeds and `<video>` tags), matched by platform id or source URL; anything not in the library passes through | `includes/Player/PlayerWrapper.php:34`, `process_buffer()` `:194-250`, `find_video_post_id()` `:506`; filters `mediashield_enable_output_buffer`, `mediashield_force_output_buffer` |
+| Signed stream for self-hosted files, with byte ranges and `can_watch()` on every request | `GET /stream/{video_id}`, `includes/REST/StreamController.php:63`, check `:191-226` |
+| Fresh signed stream URL for a page left open | `GET /stream/{video_id}/url`, `StreamController.php:90`, check `:139-153`, handler `:161` |
+| Session start, heartbeat (30 s), end, admin revoke | `includes/REST/SessionController.php:51-160`; `includes/Access/SessionManager.php` |
+| Concurrent stream limit per member (`ms_max_concurrent_streams`, default 2) under a row lock; guests are exempt | `SessionManager.php:59`, `:190-199`, `:261-276`; guests `:414` |
+| Watermark: name; email and IP opt-in; position swap; edges only | `includes/Player/Watermark.php:39-74`; `assets/js/watermark.js`; filter `mediashield_watermark_config` (`SessionController.php:353`) |
+| Control bar: one MediaShield bar, speed menu, HLS quality menu when the stream has renditions, captions button when the video carries a text track, fullscreen that keeps the watermark; browser controls and picture-in-picture off | `assets/js/player-wrapper.js:313-320`, `:1104-1200` |
+| Player options (site-wide, with per-video override): speed, keyboard, resume, sticky, end screen, prevent skipping ahead | `ms_player_*` in `includes/Core/Settings.php:246-285`; per-video map `includes/Player/FeatureOverrides.php:41-62`, filter `mediashield_player_overrides` |
+| Brand colour | `ms_player_accent_color`; inline CSS from `Assets::register_frontend()`, `includes/Core/Assets.php:184` |
+| HLS through bundled `hls.js`; DASH only when the site itself loads Shaka Player | handle `mediashield-hls` in `Assets.php`; `player-wrapper.js:356`, `:551-560` |
+| Player text translated in PHP and passed as `mediashieldConfig.messages` | `Settings::frontend_config()`, `Settings.php:540` |
+| Signed embed page for clients that cannot run PHP (a native app web view); same-origin framing only | `includes/Embed/EmbedPage.php:45-114`; signer `includes/Embed/EmbedLink.php:55-129` |
+| `/mediashield*` REST responses marked `no-store` | `Plugin::no_store_rest_response()`, `includes/Core/Plugin.php:189` |
+
+Front-end scripts: `player-wrapper.js`, `watermark.js`, `tracker.js`, `protection.js`, `ad-breaks.js`, `request.js` (shared request-error reader `window.mediashieldRequest`), vendor `hls.min.js`. Styles: `assets/css/player.css`, `embed.css`, `embed-player.css`. Registered in `Assets::register_frontend()` and enqueued only when a player is on the page (`Assets::enqueue()`, `Assets.php:309`).
+
+**Pro**: watermark fields, timestamp and custom text (`mediashield-pro/includes/Watermark/AdvancedConfig.php:39`, on `mediashield_watermark_config`); direct Bunny HLS URLs (`Platform/BunnyUrls.php:50`, on `mediashield_video_stream_url`).
+
+## 6. Watch time and lesson completion
+
+| Part | Where |
+|---|---|
+| Seconds really watched, as merged spans per member and video | `includes/Access/WatchedSpans.php:170` (`record()`), `:284` (`percent()`) |
+| "Require X% watched" rule (`ms_lms_require_watch_pct`, 0 = off) | `SessionManager::watch_requirement()`, `SessionManager.php:774` |
+| Action when the watched share grows | `mediashield_watched_share`, `SessionManager.php:645` |
+| Which players measure at None and Basic | filter `mediashield_measure_watch`, `Renderer.php:566-586` |
+| Learnomy: watched share for a lesson, the site rule until Learnomy owns it, the default % for new protected video lessons, a signed embed link in the lesson REST payload, the course link on refusal, lessons in "Used in" | `includes/Integrations/Learnomy.php:46-58` |
+
+**Pro**: LearnDash lesson completion and the Mark Complete gate (`mediashield-pro/includes/LMS/LearnDashAdapter.php:31-55`); Tutor LMS and LifterLMS complete on milestones.
+
+## 7. Milestones
+
+Thresholds 25, 50, 75 and 100 percent of the furthest point reached, plus any per-video threshold in `_ms_milestone_tags`, deduplicated by a unique key (`includes/Milestones/MilestoneTracker.php:40-142`). A milestone can put a tag on the member (user meta `_ms_video_tags`). Fires `mediashield_milestone_reached` and `mediashield_milestone_{pct}`. Members only: guests never reach milestones (`:41`). Filter `mediashield_milestone_thresholds` (`:53`).
+
+**Pro**: webhook, email and LMS actions on milestones (`mediashield-pro/includes/Milestones/AdvancedActions.php:28`; `REST/MilestoneConfigController.php`).
+
+## 8. Tags
+
+Owner tags for organising videos, kept apart from member milestone tags.
+
+| Route | Method | Permission |
+|---|---|---|
+| `/tags` | GET | `edit_posts` (`includes/REST/TagController.php:181`) |
+| `/tags` | POST | `manage_categories` (`:193`) |
+| `/tags/{id}` | GET | `edit_posts` |
+| `/tags/{id}` | PATCH, DELETE | `manage_categories` |
+| `/videos/{video_id}/tags` | GET, POST | `edit_post` on that video (`:205-210`) |
+| `/videos/{video_id}/tags/{tag_id}` | DELETE | `edit_post` on that video |
+
+Model `includes/Tags/TagManager.php` (tables `ms_tags`, `ms_video_tags`). A background job separates member milestone tags that older versions linked to videos (`TagManager::separate_member_tags()`, `:402`). Screen `src/admin/pages/Tags.js`.
+
+## 9. Playlists
+
+| Part | Where |
+|---|---|
+| Post type `mediashield_playlist` (not public; old `/playlist/<slug>/` addresses lead to the page that places the playlist) | `includes/CPT/PlaylistPostType.php:175-200`, `old_address_target()` `:203` |
+| Items in `ms_playlist_items`, edited in a classic-screen box and the SPA | `PlaylistPostType.php:29-39`; `src/admin/pages/Playlists.js`, `src/admin/components/PlaylistItems*.js` |
+| Rendering: every item plays in the protected player, items the viewer may not watch are marked, a password-protected playlist shows only the form | `includes/Player/PlaylistRenderer.php:22`, `:33-73` |
+| Playback options per playlist (autoplay, countdown, loop, shuffle) | meta read at `PlaylistRenderer.php:49-62` |
+| Routes | `GET /playlists/{id}/player/{video_id}`, `GET` and `POST /playlists/{id}/items`, `DELETE /playlists/{id}/items/{item_id}`, `POST/PUT/PATCH /playlists/{id}/items/reorder` (`includes/REST/PlaylistController.php:47-120`) |
+
+## 10. Blocks and shortcodes
+
+| Block or shortcode | Where |
+|---|---|
+| Block `mediashield/video` | `src/blocks/video/`, `includes/Block/VideoBlock.php:43` |
+| Block `mediashield/playlist` | `src/blocks/playlist/`, `includes/Block/PlaylistBlock.php:41` |
+| Block `mediashield/my-videos` (All, In progress, Completed; 12 per page, filter `mediashield_my_videos_per_page`) | `src/blocks/my-videos/render.php:81-99`, `includes/Block/MyVideosBlock.php:44` |
+| `[mediashield id="" watch_required=""]` (`watch_required` is a hint from an LMS for the early report) | `includes/Block/Shortcode.php:32-50`; filter `mediashield_shortcode_source_url` |
+| `[mediashield_playlist id=""]` | `includes/Block/PlaylistShortcode.php:26-42` |
+| `[mediashield_my_videos browse_url=""]` | `MyVideosBlock.php:28`, `:60` |
+
+Block editor helpers: `GET /videos/match` (is this link already a library video) and `GET /videos/{id}/summary` (`includes/REST/VideoSummaryController.php:46-90`).
+
+## 11. Analytics (Free)
+
+| Route | Permission | What |
+|---|---|---|
+| `GET /analytics/overview` | `manage_options` | Views, watch time, completion, chart, top videos, protection card, first-run state (`includes/REST/AnalyticsController.php:48`, `:178`) |
+| `GET /videos/{id}/stats` | `manage_options` | One video (`:65`, `:463`) |
+| `GET /analytics/milestones` | `manage_options` | Paged milestone log (`:75`, `:521`) |
+| `GET /analytics/users` | `manage_options` | Paged viewers (`:102`, `:581`) |
+| `GET /analytics/users/{user_id}` | `manage_options` | One viewer with paged history (`:129`, `:665`) |
+| `GET /analytics/my-videos` | logged in | The caller's own videos (`:151`, `:755`) |
+
+A view is one viewer per video in the period (`SessionManager::viewer_sql()`, `SessionManager.php:750`); only sessions that played count (`played_sql()`, `:715`). Screens: `src/admin/pages/Dashboard.js`, `Students.js` (Viewers), `Milestones.js`, with first-run steps (`src/admin/components/FirstRunSteps.js`). Viewers can stop a member's active playback (`POST /session/revoke-user`, `manage_options`).
+
+**Pro**: heatmaps, realtime, suspicious activity, VPN detection, CSV and PDF export and the weekly digest. Pro adds its screens through the JS filter `mediashield_admin_routes` (`src/admin/App.js:122`) and its dashboard card through `mediashield_dashboard_protection` (`AnalyticsController.php:403`).
+
+## 12. In-video ads
+
+Bridge to WB Ad Manager: when that plugin has video ads, MediaShield builds the break plan and the player plays them (`includes/Integrations/AdManagerBridge.php:34-104`, filters `mediashield_video_ad_breaks`, `mediashield_video_ads`; script `assets/js/ad-breaks.js`). Settings `ms_ads_*` (`Settings.php:289-328`). No-op without WB Ad Manager.
+
+**Pro**: per-video ad choice and site defaults (`mediashield-pro/includes/Ads/AdResolver.php`, `Admin/VideoAdDefaults.php`).
+
+## 13. Admin screens
+
+| Screen | Address | Capability |
+|---|---|---|
+| MediaShield SPA: Dashboard, Videos, Playlists, Viewers, Tags, Milestones, Settings | `admin.php?page=mediashield`, hash routes `src/admin/App.js:37-73` | `manage_options` (`includes/Admin/Menu.php:42-48`) |
+| Setup wizard (hidden page, first-activation redirect) | `admin.php?page=mediashield-wizard`; `POST /wizard/complete` | `manage_options` (`includes/Admin/SetupWizard.php:39-52`, `:88-95`) |
+| Classic Videos list and Add New for creators | `edit.php?post_type=mediashield_video` | `upload_mediashield` (`Menu.php:56-67`) |
+| Video and playlist edit screens | `post.php` | `edit_post` (core `map_meta_cap`) |
+| New defaults notice (offers the newer watermark and badge defaults once) | `admin_post_mediashield_new_defaults` | `manage_options` (`includes/Admin/NewDefaultsNotice.php:49-50`, `:139-142`) |
+| Site Health test | Tools > Site Health | `view_site_health_checks` (`HealthCheck.php:46`) |
+
+AJAX: `ms_dismiss_pro_notice` (nonce `ms_dismiss_pro`, `manage_options`; `Menu.php:35`, `:255-261`) and `health-check-mediashield-upload-dir-protected` (`HealthCheck.php:32`).
+
+## 14. Settings
+
+45 keys in `Settings::schema()` (`includes/Core/Settings.php:45-360`), read with `Settings::get()` and written through `GET` and `PUT /settings` (`includes/REST/SettingsController.php:38-63`, `manage_options`).
+
+- General: `ms_enabled`, `ms_default_protection`, `ms_require_login`.
+- Watermark: `ms_watermark_opacity`, `_color`, `_swap_interval`, `_show_email` (off on a new install, kept on for an updated site), `_show_ip` (off), `_edges_only`.
+- Access: `ms_allowed_domains`, `ms_max_concurrent_streams`.
+- Retention: `ms_session_retention_months` (0 = keep everything).
+- Lesson completion: `ms_lms_require_watch_pct`, `ms_learnomy_new_lesson_pct`.
+- Badge: `ms_show_badge` (off).
+- Messages: `ms_login_overlay_text`, `ms_login_button_text`, `ms_access_denied_text`, `ms_course_denied_text`, `ms_view_course_text`, `ms_unavailable_text`, `ms_access_denied_url`, `ms_access_denied_button_text`.
+- Player: `ms_player_*`. Ads: `ms_ads_*`.
+- Protection switches: `ms_block_right_click`, `ms_block_keyboard`, `ms_hide_source`, `ms_detect_devtools`, `ms_pause_on_devtools`, `ms_devtools_title`, `ms_devtools_message`.
+
+Pro merges its settings through `mediashield_settings_response` and `mediashield_settings_update` (`SettingsController.php:88`, `:116`).
+
+## 15. Database tables
+
+Created in `includes/DB/Schema.php:26-120`; allowed list in [`tables.lock`](tables.lock).
+
+| Table | Holds |
+|---|---|
+| `ms_tags` | Owner tags |
+| `ms_video_tags` | Tag to video links |
+| `ms_watch_sessions` | One row per playback session: user, video, IP, user agent, device, total seconds, furthest position, completion, active flag |
+| `ms_watch_sessions_archive` | Same columns, filled only when the owner sets a retention period (built from the sessions schema, `Schema.php:85-88`) |
+| `ms_milestones` | Milestones reached, unique on video, user and percent |
+| `ms_playlist_items` | Playlist order |
+
+## 16. Background jobs
+
+Bundled Action Scheduler first, WP-Cron as fallback (`includes/Cron/Cleanup.php:98-126`; one-off jobs through `Cleanup::schedule_single()`).
+
+| Hook | When | What |
+|---|---|---|
+| `ms_cleanup_inactive_sessions` | hourly | Close sessions with no heartbeat (`Cleanup.php:376`) |
+| `ms_archive_old_sessions` | monthly | Move sessions older than the retention setting to the archive; nothing at 0 (`:632-641`) |
+| `ms_restore_archived_sessions` | one-off after upgrade | Put back rows an older automatic archive moved (`:421`; queued at `includes/Core/Migrator.php:255`) |
+| `ms_claim_uploaded_files` | one-off | Assign each uploaded file to its video (`Cleanup.php:519`) |
+| `ms_backfill_lengths` | one-off | Read missing lengths (`SelfHosted.php:491`, `:507`) |
+| `ms_separate_member_tags` | one-off | Separate member milestone tags from video tags (`Cleanup.php:51`) |
+| `ms_index_usage` | after upgrade and on change | Build the "Used in" index (`VideoUsage.php:335`) |
+| `ms_rename_id_posters`, `ms_fetch_poster` | after upgrade, on save | Poster rename and fetch (`Thumbnail.php:45-51`) |
+| `ms_protect_library_files`, `ms_repair_library_files` | after upgrade, on save | Library file moves (`LibraryFiles.php:186-188`) |
+
+Deleting a video or playlist removes its tags, sessions, milestones and items (`Cleanup.php:39-40`, `handle_video_delete()`); it never deletes the video from a cloud platform.
+
+## 17. Privacy, WP-CLI, integrations, licensing
+
+- GDPR exporter and eraser cover the live sessions table, the archive, milestones and member tags (`includes/Privacy/PrivacyExporter.php:37`, `:205-220`, `:297`, `:353`; `includes/Privacy/PrivacyEraser.php:31`, `:83`, `:122`, `:150-163`). Pro hooks `mediashield_privacy_before_erase` for its own tables.
+- WP-CLI: `wp mediashield scale seed|teardown|benchmark` (`includes/CLI/ScaleCommand.php:96`, `:251`, `:298`) and `wp mediashield repair bunny-urls|restore-library-files` (`includes/CLI/RepairCommand.php:62-67`, `:220-225`), registered at `mediashield.php:181-184`.
+- Integrations: Learnomy (`includes/Integrations/Learnomy.php`), WB Ad Manager (`includes/Integrations/AdManagerBridge.php`). LearnDash, Tutor LMS and LifterLMS are Pro (`mediashield-pro/includes/LMS/`).
+- Licensing and updates: EDD SL SDK (`mediashield.php:103-153`); update package signatures checked in warn mode (`mediashield.php:159-178`).
+
+## 18. Custom capabilities
+
+| Capability | Granted to | Gates |
+|---|---|---|
+| `upload_mediashield` | Administrator on activation (`Activator.php:67`); removed on uninstall (`uninstall.php:100`) | `POST /upload/init`, `GET /upload/status`, the edit-screen uploader (`VideoPostType.php:407`), the creator Videos menu (`Menu.php:56`) |
+
+Everything else uses core capabilities: `manage_options`, `edit_posts`, `edit_post`, `delete_post`, `read_post`, `manage_categories`, `edit_others_posts`, `upload_files`, `view_site_health_checks`.
