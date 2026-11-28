@@ -1,0 +1,76 @@
+# audit/ index: the plugin's long-term record.
+#
+# Every file or folder in audit/ is listed here with what it is, what reads it and when it
+# must be refreshed. bin/check-audit-index.py enforces it: a stray file fails local CI, and a
+# `release` report not refreshed since the last release tag fails build-release.sh.
+# Plans for future work live in plan/; dated snapshots are not kept here (git history has them).
+
+version: 1
+plugin: mediashield
+
+entries:
+  - path: CODE_FLOWS.md
+    kind: report
+    refresh: release
+    read_by: people; QA catalog
+    what: How the main flows run through the code (purchase, enrol, learn, pay out), from the current code.
+
+  - path: FEATURE_AUDIT.md
+    kind: report
+    refresh: release
+    read_by: people; QA catalog
+    what: What each feature does and where it lives, written from the current code.
+
+  - path: ROLE_MATRIX.md
+    kind: report
+    refresh: release
+    read_by: people; QA catalog; wp-card-qa
+    what: Who can see and do what, per role and screen.
+
+  - path: escapes.json
+    kind: ledger
+    refresh: when-it-changes
+    read_by: bin/check-escape-guards.py; tests/payments/docker/guards.sh
+    what: Every bug that escaped to QA or a customer, and the guard test that now catches it.
+
+  - path: journeys/
+    kind: gate-input
+    refresh: when-it-changes
+    read_by: bin/check-smoke-journeys.py; release smoke
+    what: The owner and member journeys the release smoke walks, with their Checks.
+
+  - path: manifest.json
+    kind: map
+    refresh: every-code-change
+    read_by: bin/build-release.sh docs-truth gate; gate-check.sh
+    what: The machine-readable map of hooks, routes, tables, settings and files. Read it before adding code.
+
+  - path: manifest.summary.json
+    kind: map
+    refresh: every-code-change
+    read_by: bin/build-release.sh; onboarding
+    what: Short summary of the manifest: counts and the main entry points.
+
+  - path: qa-coverage.json
+    kind: gate-input
+    refresh: when-it-changes
+    read_by: bin/local-ci.sh
+    what: Which journeys and checks cover each feature.
+
+  - path: route-authority.json
+    kind: gate-input
+    refresh: when-it-changes
+    read_by: route authority guard (release gate G2)
+    what: Who may call each REST route.
+
+  - path: security/
+    kind: record
+    refresh: per-release-record
+    read_by: release gate G (security sweep)
+    what: The security review written for each release (<version>.md).
+
+  - path: tables.lock
+    kind: gate-input
+    refresh: when-it-changes
+    read_by: table-lock-check.php (gate-check TL, pre-commit)
+    what: The database tables the plugin may create; a new table needs the owner's yes.

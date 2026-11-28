@@ -65,6 +65,9 @@ else
 	step 2 "Local CI skipped (--skip-ci)"
 fi
 
+step 2b "Audit record (audit/README.yaml; refresh with /wp-plugin-onboard --refresh)"
+python3 bin/check-audit-index.py --release || fail "audit/ record stale or unindexed"
+
 step 3 "Build bundles"
 npm run build >/dev/null
 

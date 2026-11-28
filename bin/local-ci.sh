@@ -92,6 +92,13 @@ else
   fail "1.0 Committed-autoloader integrity"
 fi
 
+step "1.0a" "Audit index (audit/README.yaml lists every audit/ entry)"
+if python3 bin/check-audit-index.py; then
+  pass "audit/ index complete"
+else
+  fail "1.0a Audit index"
+fi
+
 step "1.1" "PHP lint (every changed-source PHP file)"
 PHP_LINT_FAILED=0
 while IFS= read -r -d '' file; do
