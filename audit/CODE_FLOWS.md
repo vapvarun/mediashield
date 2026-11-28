@@ -1,540 +1,137 @@
-# MediaShield -- Code Flow Maps
+# MediaShield (Free) - Code Flows
 
-**Plugin:** MediaShield v1.0.0
-**Generated:** 2026-04-01
+Generated from the code at 8b845f2, 2026-11-28. Refresh each release with /wp-plugin-onboard --refresh.
 
----
-
-## Flow 1: Plugin Bootstrap
-
-```
-WordPress loads plugins
-  |
-  v
-mediashield.php
-  |-- define constants (VERSION, DB_VERSION, FILE, PATH, URL)
-  |-- require vendor/autoload.php (PSR-4 for MediaShield\ namespace)
-  |-- register_activation_hook -> Activator::activate()
-  |-- register_deactivation_hook -> Deactivator::deactivate()
-  |-- add_action('plugins_loaded') ->
-        |-- Migrator::run()
-        |     |-- get_option('ms_db_version')
-        |     |-- if stale: Schema::create_tables() + update_option
-        |
-        |-- Plugin::instance() (singleton)
-              |-- VideoPostType::register()       -> add_action('init', register_post_type + register_meta)
-              |-- PlaylistPostType::register()     -> add_action('init', register_post_type + register_meta)
-              |-- Thumbnail::register()            -> add_action('save_post_mediashield_video', maybe_fetch_thumbnail)
-              |-- add_action('rest_api_init', register_rest_routes)
-              |-- VideoBlock::register()           -> add_action('init', register_block_type)
-              |-- PlaylistBlock::register()        -> add_action('init', register_block_type)
-              |-- Shortcode::register()            -> add_shortcode('mediashield', render)
-              |-- PlayerWrapper::register()        -> add_action('template_redirect', start_buffer)
-              |-- Assets::register()               -> add_action('wp_enqueue_scripts', enqueue_frontend)
-              |-- Menu::register()                 -> add_action('admin_menu' + 'admin_enqueue_scripts')
-              |-- SetupWizard::register()          -> add_action('admin_init' + 'admin_menu' + 'admin_enqueue_scripts' + 'rest_api_init')
-              |-- Cleanup::register()              -> add_action('before_delete_post' + 'init' for cron scheduling)
-              |-- PrivacyExporter::register()      -> add_filter('wp_privacy_personal_data_exporters')
-              |-- PrivacyEraser::register()        -> add_filter('wp_privacy_personal_data_erasers')
-              |-- MyVideosBlock::register()         -> add_action('init') + add_shortcode('mediashield_my_videos')
-              |-- add_filter('single_template', video_template)
-              |-- do_action('mediashield_loaded')
-```
+How the main flows run through the code, end to end. Every anchor below was read at this commit. Paths are relative to the plugin root unless they start with `mediashield-pro/`. What each feature is, and its routes, is in [`FEATURE_AUDIT.md`](FEATURE_AUDIT.md); who may call what is in [`ROLE_MATRIX.md`](ROLE_MATRIX.md).
 
 ---
 
-## Flow 2: Plugin Activation
+## 1. Bootstrap
 
-```
-WordPress activates plugin
-  |
-  v
-Activator::activate()
-  |-- PHP version check (>= 8.1) -- wp_die on failure
-  |-- WP version check (>= 6.5) -- wp_die on failure
-  |-- Schema::create_tables() -- dbDelta for 6 tables
-  |-- update_option('ms_db_version', 1)
-  |-- Set default options (ms_enabled, ms_default_protection, etc.)
-  |-- Grant 'upload_mediashield' cap to administrator role
-  |-- If !ms_wizard_completed: set_transient('ms_activation_redirect', true, 30)
-  |-- flush_rewrite_rules()
-```
+1. `mediashield.php:24-30` defines the version, DB version, paths and licence host.
+2. `mediashield.php:36-48`: without `vendor/autoload.php` the plugin shows an admin notice and stops; otherwise it loads the autoloader and the bundled Action Scheduler (`:58-60`).
+3. `mediashield.php:63-64` registers activation (`Core\Activator::activate()`, `includes/Core/Activator.php:27`) and deactivation. Activation runs the migrator, seeds settings defaults (`Settings::seed_defaults()`), grants `upload_mediashield` to administrators (`Activator.php:67`) and flags the wizard redirect.
+4. `mediashield.php:75-81`, on `plugins_loaded`: `Core\Migrator::run()` (`includes/Core/Migrator.php:33`, creates or upgrades tables through `DB\Schema::create_tables()`, `includes/DB/Schema.php:26`, and queues one-off upgrade jobs), then `Core\Plugin::instance()`.
+5. `Plugin::__construct()` (`includes/Core/Plugin.php:71-150`) registers, in order: post types and their helpers (`:73-87`), REST routes on `rest_api_init` (`:90`, list in `register_rest_routes()` `:156-171`) and the `no-store` response filter (`:91`), blocks and shortcodes (`:94-97`), the output-buffer wrapper (`:100`), front-end assets (`:103`), the WB Ad Manager bridge (`:107`), the admin menu and notices (`:110-111`), the setup wizard (`:114`), Site Health (`:119`), cron and delete cascade (`:122`), library file protection, privacy, My Videos, the embed page (`:139`) and the Learnomy integration (`:143`). It ends with `do_action( 'mediashield_loaded' )` (`:150`).
+6. Licensing and updates: EDD SL SDK registry (`mediashield.php:103-118`), SDK load (`:141-153`), package signatures in warn mode (`:159-178`), one-time free licence activation on `admin_init` skipped for AJAX, cron and REST (`:198-260`).
+7. WP-CLI commands are added when `WP_CLI` is defined (`mediashield.php:181-184`).
 
----
+Pro boots on `plugins_loaded` priority 20 and checks `MEDIASHIELD_VERSION` against its minimum Free version (`mediashield-pro/mediashield-pro.php:90-111`). It does not wait for `mediashield_loaded`.
 
-## Flow 3: Video Watch Session (Full Lifecycle)
+## 2. Adding a video and choosing its protection level
 
-```
-User visits page with [mediashield id=X] or mediashield/video block
-  |
-  v
-Server-side render:
-  Renderer::render($video_id)
-  |-- get_post() + validate CPT type + publish status
-  |-- Read meta: platform, platform_video_id, source_url, stream_url, protection_level, duration
-  |-- apply_filters('mediashield_player_type', 'standard', $video_id)
-  |-- do_action('mediashield_needs_shaka') if self/bunny
-  |-- Output: .ms-protected-player > .ms-player-target + canvas + overlay + fullscreen btn
-  |
-  v
-Frontend (Assets::enqueue_frontend):
-  |-- Enqueue player-wrapper.js, watermark.js, tracker.js, protection.js, player.css
-  |-- wp_localize_script -> mediashieldConfig (restUrl, nonce, userId, watermark config, etc.)
-  |
-  v
-player-wrapper.js IIFE boots:
-  |-- DOMContentLoaded -> init()
-  |-- querySelectorAll('.ms-protected-player') -> forEach(initPlayer)
-  |-- observeDynamicEmbeds() (MutationObserver for SPA-injected players)
-  |
-  v
-initPlayer(el):
-  |-- Check protectionLevel != 'none'
-  |-- If !config.isLoggedIn -> showLoginOverlay(el) -> STOP
-  |-- createAdapter(el) -- factory based on data-platform:
-  |     |-- youtube  -> YouTubeAdapter.create() -> loads YouTube IFrame API -> new YT.Player
-  |     |-- vimeo    -> VimeoAdapter.create() -> loads Vimeo Player SDK -> new Vimeo.Player
-  |     |-- wistia   -> WistiaAdapter.create() -> loads E-v1.js -> _wq push
-  |     |-- self     -> NativeAdapter.create() -> <video> element (+ Shaka for HLS/DASH)
-  |     |-- bunny    -> NativeAdapter.create() -> <video> element (+ Shaka)
-  |
-  |-- adapter.onReady(cb) -> startSession(el, videoId, adapter)
-  |
-  v
-startSession(el, videoId, adapter):
-  |-- fetch POST /mediashield/v1/session/start { video_id }
-  |
-  v (server side)
-  SessionController::start_session()
-    |-- Validate video exists, is published, is mediashield_video CPT
-    |-- AccessControl::can_watch($video_id, $user_id)
-    |     |-- Admin bypass
-    |     |-- Login gate (ms_require_login option)
-    |     |-- Domain restriction (ms_allowed_domains)
-    |     |-- apply_filters('mediashield_can_watch', $result, $video_id, $user_id)
-    |
-    |-- SessionManager::start($video_id, $user_id, $ip, $ua)
-    |     |-- START TRANSACTION
-    |     |-- Count active sessions (SELECT ... FOR UPDATE)
-    |     |-- Check for existing session on same video (dedup)
-    |     |   |-- If exists with heartbeat < 5 min ago: COMMIT, return existing token
-    |     |-- Check concurrent limit (ms_max_concurrent_streams)
-    |     |   |-- If exceeded: ROLLBACK, do_action('mediashield_concurrent_limit_reached'), return false
-    |     |-- Get resume position from most recent session (any status)
-    |     |-- Parse device_type + browser from user-agent
-    |     |-- INSERT new session row
-    |     |-- COMMIT
-    |     |-- generate_token(session_id, video_id, user_id, created_ts) -> HMAC token
-    |     |-- do_action('mediashield_session_started', ...)
-    |     |-- return {session_token, session_id, resume_position, is_resumed}
-    |
-    |-- apply_filters('mediashield_watermark_config', $config, $video_id, $user_id)
-    |-- Return JSON: session_token, resume_position, is_resumed, watermark_config, video meta
-  |
-  v (client side)
-  el.dataset.sessionToken = data.session_token
-  |-- If resume_position > 0: showResumePrompt() (seekTo + play or start over)
-  |-- Dispatch CustomEvent 'mediashield:player-ready' with detail
-  |
-  v
-watermark.js listens 'mediashield:player-ready':
-  |-- initWatermark(el, wmConfig)
-  |-- Canvas 2d rendering: text (username + IP) at rotating positions
-  |-- setInterval for position swap (swap_interval * 1000 ms)
-  |-- ResizeObserver for responsive re-render
-  |-- MutationObserver: if canvas removed -> pause video (anti-tamper)
-  |
-  v
-tracker.js listens 'mediashield:player-ready':
-  |-- startTracking(el, token, video, adapter)
-  |-- setInterval(sendHeartbeat, 30000)
-  |
-  v (every 30s)
-  sendHeartbeat(session):
-    |-- adapter.getPosition(), adapter.getDuration(), adapter.isPlaying()
-    |-- document.hasFocus()
-    |-- fetch POST /mediashield/v1/session/heartbeat { token, position, duration, playing, focused }
-    |
-    v (server)
-    SessionController::heartbeat()
-      |-- Rate limit check: max 4/min per user (transient-based)
-      |-- SessionManager::heartbeat(token, position, duration, playing, focused)
-      |     |-- validate_token(token) -- HMAC verification, 24h expiry check
-      |     |-- UPDATE session: last_heartbeat, total_seconds += 30 (if playing), max_position = GREATEST, completion_pct
-      |     |-- If rows > 0 && completion_pct > 0:
-      |           MilestoneTracker::check(video_id, user_id, completion_pct, session_id)
-      |             |-- apply_filters('mediashield_milestone_thresholds', [25,50,75,100], $video_id)
-      |             |-- For each threshold <= completion_pct:
-      |                   INSERT IGNORE into ms_milestones
-      |                   If new row: do_action('mediashield_milestone_reached', ...)
-      |                               do_action('mediashield_milestone_{pct}', ...)
-  |
-  v
-protection.js initializes:
-  |-- Block right-click (contextmenu event)
-  |-- Add controlsList="nodownload" to all <video>
-  |-- Move src to data-ms-src (source hiding)
-  |-- Add "Protected by MediaShield" badge div
-  |-- Block Ctrl+S / Cmd+S globally
-  |
-  v
-On page unload (beforeunload / visibilitychange='hidden'):
-  tracker.js -> endAllSessions()
-    |-- clearInterval for all active sessions
-    |-- navigator.sendBeacon POST /session/end?_wpnonce=... { token }
-    |
-    v (server)
-    SessionController::end_session()
-      |-- SessionManager::end(token)
-      |     |-- validate_token
-      |     |-- UPDATE is_active=0, last_heartbeat=now
-      |     |-- do_action('mediashield_session_ended', ...)
-```
+**Entry points:** Add New Video (`post-new.php?post_type=mediashield_video`), the setup wizard, the Video block, and the `mediashield_create_video` filter for other plugins.
 
----
+### From a link
 
-## Flow 4: Video Upload (Self-Hosted)
+1. The owner pastes a link in the source box (`VideoPostType::render_source_meta_box()`, `includes/CPT/VideoPostType.php:257`) and picks a level in the settings box (`:478`; the list passes `mediashield_protection_levels` at `:513`).
+2. On save, `save_meta_box()` (`VideoPostType.php:1050`) checks the nonce `mediashield_video_meta` and `edit_post`, then saves `_ms_platform`, `_ms_platform_video_id`, `_ms_source_url`, `_ms_protection_level`, `_ms_access_role`, `_ms_duration`. An empty value deletes the key, so a video with no level follows the site default.
+3. A link `Platforms::recognise()` cannot play (`includes/Support/Platforms.php:150`) is not saved; `flag_refused_source()` and `render_refused_source_notice()` tell the owner why (`VideoPostType.php:973`, `:985`). REST saves are refused in `refuse_unplayable_source()` (`:943`).
+4. `normalize_platform()` (`VideoPostType.php:1011`, priority 20) rewrites platform and id from the link, and turns a Bunny dashboard or CDN address into the embed URL.
+5. Later `save_post_mediashield_video` hooks: duration (`includes/CPT/SourceStatus.php:54`), poster fetch (`includes/CPT/Thumbnail.php:50`), library status (`includes/CPT/VideoStatus.php:63`), Media Library file move (`includes/Upload/LibraryFiles.php:190`).
 
-```
-Admin SPA -> POST /mediashield/v1/upload/init (multipart/form-data)
-  |-- UploadController::init_upload()
-  |     |-- Permission: current_user_can('upload_mediashield')
-  |     |-- Validate file present in $_FILES['file']
-  |     |-- Check PHP upload error codes
-  |     |-- UploadManager::upload($tmp_name, $driver_name, $options)
-  |           |-- get_driver($driver_name) -- factory from mediashield_upload_drivers filter
-  |           |-- driver->upload($file_path, $options)
-  |
-  v (SelfHosted driver)
-  SelfHosted::upload():
-    |-- Validate MIME type (mp4, webm, mov, m4v)
-    |-- (size already enforced by PHP upload_max_filesize before this point)
-    |-- wp_unique_filename() for conflict-free name
-    |-- copy() to wp-content/uploads/mediashield/
-    |-- wp_insert_post() -- create mediashield_video CPT
-    |-- update_post_meta (_ms_platform=self, _ms_platform_video_id, _ms_source_url, _ms_protection_level)
-    |-- Return {success, video_id, platform_video_id, embed_url}
-  |
-  v
-  do_action('mediashield_upload_complete', $video_id, $driver_name, $result)
-  |
-  v
-  Return 201: { video_id, platform_video_id, embed_url, status: 'complete' }
-```
+### From a file upload
 
----
+1. The edit-screen uploader (`assets/js/admin-video.js`) posts the file to `POST /mediashield/v1/upload/init` (`includes/REST/UploadController.php:46`).
+2. Permission: `upload_mediashield` (`UploadController.php:97-98`). With `video_id`, the handler also requires `edit_post` on that video (`:141-170`).
+3. The driver comes from the request or `UploadManager::resolve_default_driver()` (`includes/Upload/UploadManager.php:81-94`). Free registers only `self_hosted` (`:34-48`).
+4. `UploadManager::upload()` (`:134`) takes a lock per file, fires `mediashield_upload_started` (`:192`), runs the driver, then `mediashield_upload_failed` or `mediashield_upload_complete` (`:206`, `:217`).
+5. `SelfHosted::upload()` (`includes/Upload/Drivers/SelfHosted.php:72`) validates the type, moves the file into `uploads/mediashield/` under a random name (`:234-253`), records `_ms_owned_file`, and reads the length (`:443`). The response returns the video id and file name (`UploadController.php:198-213`).
 
-## Flow 5: Output Buffer Video Detection (PlayerWrapper)
+### How the level is resolved at render time
 
-```
-template_redirect hook (frontend, non-admin, non-AJAX, non-cron)
-  |-- ms_enabled option check
-  |-- ob_start(PlayerWrapper::process_buffer)
-  |
-  v (on output flush)
-  process_buffer($html):
-    |-- Quick regex check: does HTML contain <iframe, <video, or wistia?
-    |   |-- No: return unmodified HTML
-    |
-    |-- wrap_platform() for each platform pattern:
-    |     YouTube:  /<iframe.*youtube\.com\/embed.*/
-    |     Vimeo:    /<iframe.*player\.vimeo\.com\/video.*/
-    |     Bunny:    /<iframe.*iframe\.mediadelivery\.net.*/
-    |     Wistia:   /<div.*wistia_embed\s+wistia_async_.*/
-    |     Self:     /<video.*>.*<\/video>/
-    |     Custom:   ms_custom_url_patterns option (per-line regex)
-    |
-    |-- wrap_platform($html, $pattern, $platform):
-    |     |-- preg_replace_callback
-    |     |-- Double-wrap prevention (check for ms-protected-player class)
-    |     |-- extract_video_id() from embed URL
-    |     |-- apply_filters('mediashield_player_type', 'standard', 0)
-    |     |-- do_action('mediashield_needs_shaka') for self/bunny
-    |     |-- Replace iframe/video with:
-    |           .ms-protected-player > .ms-player-target + canvas + overlay + fullscreen btn
-    |
-    v
-    Return processed HTML (all embeds wrapped with protection containers)
-```
+`Protection::resolve_level()` (`includes/Player/Protection.php:177`): the per-video `_ms_protection_level`, else `Protection::default_level()` (`:199`, option `ms_default_protection`), else `standard`. The same call is used by the renderer, the auto-wrapper, the session start response and the playlist renderer, so a video plays at one level wherever it appears.
 
----
+## 3. Playback: render, token, session, heartbeat, watermark
 
-## Flow 6: Tag CRUD
+**Entry points:** the `mediashield/video` block, `[mediashield id=""]` (`includes/Block/Shortcode.php:32`), a playlist item, a library video found in page output (`includes/Player/PlayerWrapper.php:194`), and the embed page (`includes/Embed/EmbedPage.php:51`).
 
-```
-Admin SPA Tags page -> REST API calls
-  |
-  |-- GET /tags?per_page=50&page=1&search=...
-  |     TagController::get_items()
-  |     -> TagManager::list($per_page, $page, $search)
-  |     -> SELECT from ms_tags with LIKE search, LIMIT/OFFSET
-  |     -> Response: items[] + X-WP-Total + X-WP-TotalPages headers
-  |
-  |-- POST /tags { name, description }
-  |     TagController::create_item()
-  |     -> TagManager::create($name, $description, $user_id)
-  |     -> sanitize_title() for slug, check duplicate slug
-  |     -> INSERT into ms_tags
-  |     -> 201: created tag object
-  |
-  |-- PATCH /tags/{id} { name?, description? }
-  |     TagController::update_item()
-  |     -> TagManager::update($tag_id, $data)
-  |     -> Check slug uniqueness (excluding self)
-  |     -> UPDATE ms_tags
-  |
-  |-- DELETE /tags/{id}
-  |     TagController::delete_item()
-  |     -> TagManager::delete($tag_id)
-  |     -> DELETE from ms_video_tags WHERE tag_id = ?
-  |     -> DELETE from ms_tags WHERE id = ?
-  |
-  |-- POST /videos/{video_id}/tags { tag_id }
-  |     TagController::assign_video_tag()
-  |     -> TagManager::assign_to_video() -> INSERT IGNORE ms_video_tags
-  |
-  |-- DELETE /videos/{video_id}/tags/{tag_id}
-       TagController::unassign_video_tag()
-       -> TagManager::unassign_from_video() -> DELETE from ms_video_tags
-```
+### Server render
 
----
+1. `Renderer::render()` (`includes/Player/Renderer.php:207`) returns an editor-only notice for a missing, unpublished, trashed or sourceless video (`:210-260`).
+2. `Renderer::addresses()` (`:164`) reads platform, provider id, source URL and stream URL; `stream_url()` passes `mediashield_video_stream_url` (`:151`), which is where Pro supplies a direct Bunny HLS URL.
+3. With MediaShield switched off (`ms_enabled`), the video renders unprotected (`render_unprotected()`, `:82`; filter `mediashield_unprotected_player_html`).
+4. `protect_addresses()` (`:190`): `Protection::filter_player_urls()` (`Protection.php:281`) replaces a self-hosted file address with a signed `/stream/{id}?ms_token=` URL (`StreamController::signed_url()`, `includes/REST/StreamController.php:118-130`) and marks the page not cacheable; then `withhold_addresses()` (`Renderer.php:529`) blanks every address when `AccessControl::can_watch()` refuses this viewer.
+5. Assets are enqueued only now (`Assets::enqueue()`, `includes/Core/Assets.php:309`); HLS players get `hls.js` through `mediashield_needs_shaka` (`Renderer.php:290`).
+6. The markup (`Renderer.php:343-460`) carries `data-video-id`, `data-platform`, `data-protection-level`, ad breaks (`mediashield_video_ad_breaks`, `:338`), `data-guest-allowed` (`guest_allowed_attr()`, `:603`), the refusal for a refused member (`:362-373`), `data-watch-track` (`measures_watch()`, `:566-586`), `data-resume-position` (`SessionManager::resume_position()`, `includes/Access/SessionManager.php:665`) and per-video overrides. Hooks `mediashield_before_player` and `mediashield_after_player` wrap it (`:300`, `:493`).
 
-## Flow 7: Playlist Management
+### Client and REST
 
-```
-Admin SPA Playlists page -> REST API calls
-  |
-  |-- GET /playlists/{id}/items
-  |     PlaylistController::get_items()
-  |     -> Validate playlist CPT exists
-  |     -> JOIN query: ms_playlist_items + posts + postmeta (platform, source_url, duration)
-  |     -> Include thumbnail URL via get_the_post_thumbnail_url()
-  |
-  |-- POST /playlists/{id}/items { video_id, sort_order? }
-  |     PlaylistController::add_item()
-  |     -> Validate playlist + video exist
-  |     -> Auto-assign sort_order = MAX(sort_order) + 1 if not provided
-  |     -> INSERT into ms_playlist_items
-  |
-  |-- DELETE /playlists/{id}/items/{item_id}
-  |     PlaylistController::remove_item()
-  |     -> DELETE from ms_playlist_items WHERE id = ? AND playlist_id = ?
-  |
-  |-- PUT /playlists/{id}/items/reorder { order: [{item_id, sort_order}] }
-       PlaylistController::reorder_items()
-       -> Loop: UPDATE ms_playlist_items SET sort_order = ? WHERE id = ? AND playlist_id = ?
-```
+1. `player-wrapper.js` builds the player. At the first play it calls `POST /session/start` (`assets/js/player-wrapper.js:1699`).
+2. Permission: `SessionController::session_permissions_check()` (`includes/REST/SessionController.php:188-266`). A logged-in user passes; a guest reaches the handler only when the login gate does not apply or the video has an extension access type (filter `mediashield_session_allow_anonymous_start`).
+3. `start_session()` (`SessionController.php:285`): published video check (`:295-298`), `AccessControl::can_watch()` (`:301`, the refusal is `AccessControl::refusal()`), then `SessionManager::start()` (`SessionManager.php:52`).
+4. `SessionManager::start()`: at None and Basic there is no stream limit (`:64-65`). A guest gets its own row (`start_guest_session()`, `:414`). A member's start runs in a transaction that counts the member's other active devices with `FOR UPDATE` (`:190-199`) and refuses at `ms_max_concurrent_streams` (`:261`, action `mediashield_concurrent_limit_reached` `:276`), retrying on deadlock. Success fires `mediashield_session_started` (`:344`, `:447`) and returns an HMAC token over session, video, user and time (`generate_token()`, `:887`).
+5. The start response (`SessionController.php:355-385`) carries the token, resume position, the member's watched share and required share, and the watermark config: site settings from `Watermark::get_config()` (`includes/Player/Watermark.php:39`) plus the viewer's text from `Watermark::viewer_text()` (`:63`, name, and email when `ms_watermark_show_email` is on) and IP when `ms_watermark_show_ip` is on (`SessionController.php:332-340`), through `mediashield_watermark_config` (`:353`). At None and Basic the watermark is off (`:372`). The page itself never carries the viewer's name or IP, so it stays cacheable.
+6. `watermark.js` paints the canvas and swaps position every `ms_watermark_swap_interval` seconds.
+7. `tracker.js` sends `POST /session/heartbeat` every 30 seconds (`assets/js/tracker.js:28`, `:221`) with position, duration, playing, focused and the watched spans.
+8. `heartbeat()` (`SessionController.php:425`): at most 4 beats a minute per signed token, with unsigned tokens sharing one bucket per caller (`:438-449`); then `SessionManager::heartbeat()` (`SessionManager.php:538`): validates the token (`validate_token()`, `:902`, 24 hours), floors duration at the stored `_ms_duration` (`effective_duration()`, `:521`), records watched spans for a member (`WatchedSpans::record()`, `:575`), updates the session row in one `UPDATE ... WHERE is_active = 1` (`:588`), clears a recorded platform refusal (`:610`), checks milestones (`:615`) and fires `mediashield_watched_share` when the share grew (`:645`). The response adds the watched and required shares (`SessionController.php:462-483`).
+9. `POST /session/end` (`SessionController.php:489`, `SessionManager::end()` `:799`) records the last position and closes the row; `mediashield_session_ended` fires (`:834`).
+10. An admin's `POST /session/revoke-user` (`SessionController.php:142-148`, `manage_options`) sets every active row of that member inactive (`SessionManager::revoke_user()`, `:846-869`); later heartbeats match no row and fail.
 
----
+### Self-hosted stream
 
-## Flow 8: Analytics Dashboard
+1. The `<video>` element requests `GET /stream/{id}?ms_token=` (`StreamController.php:63`). The browser cannot send a REST nonce, so the signed token names the viewer (`stream_permissions_check()`, `:191-226`; `EmbedLink::verify()`, `includes/Embed/EmbedLink.php:129`) and `can_watch()` runs for that viewer on every range request.
+2. When a token expires on a page left open, the player asks `GET /stream/{id}/url` (`player-wrapper.js:483`; route `StreamController.php:90`, check `:139-153`) for a new signed address built the same way as the page (`stream_url()`, `:161`).
 
-```
-Admin SPA Dashboard page -> GET /analytics/overview?period=7d
-  |
-  v
-AnalyticsController::get_overview():
-  |-- period_to_interval('7d') -> '7 DAY'
-  |-- Total published videos: wp_count_posts('mediashield_video')
-  |-- Total sessions in period: COUNT(*) from ms_watch_sessions WHERE started_at >= DATE_SUB
-  |-- Avg completion in period: AVG(completion_pct) WHERE completion_pct > 0
-  |-- Active viewers: COUNT(DISTINCT user_id) WHERE is_active=1 AND last_heartbeat >= 5 MIN ago
-  |-- Sessions per day chart: GROUP BY DATE(started_at)
-  |-- Top 5 videos by session count: JOIN posts, GROUP BY video_id, ORDER BY session_count DESC
-  |
-  v
-  Return: total_videos, total_sessions, avg_completion, active_viewers, sessions_chart[], top_videos[]
-```
+### Auto-wrapped embeds
 
----
+`PlayerWrapper::start_buffer()` (`PlayerWrapper.php:40`, on `template_redirect`) buffers pages whose content holds an embed. `process_buffer()` (`:194`) matches YouTube, Vimeo, Bunny, Wistia and `<video>` markup and looks each up in the library (`find_video_post_id()`, `:506`). A match is wrapped in the same player with the same level and address withholding; a miss is left untouched.
 
-## Flow 9: Milestone Tracking
+### Embed page
 
-```
-SessionManager::heartbeat() updates completion_pct
-  |
-  v
-MilestoneTracker::check($video_id, $user_id, $completion_pct, $session_id):
-  |-- apply_filters('mediashield_milestone_thresholds', [25, 50, 75, 100], $video_id)
-  |-- sort thresholds ascending
-  |-- For each threshold:
-  |     |-- If completion_pct < threshold: break (no more reachable)
-  |     |-- INSERT IGNORE into ms_milestones (dedup via UNIQUE KEY: video_id + user_id + milestone_pct)
-  |     |-- If insert succeeded (new milestone):
-  |           |-- do_action('mediashield_milestone_reached', $user_id, $video_id, $pct, $session_id)
-  |           |-- do_action('mediashield_milestone_{pct}', $user_id, $video_id)
-  |
-  v
-  Return array of newly-fired milestone percentages
-```
+A Learnomy lesson's REST payload carries a signed `?mediashield_embed=` link for a viewer who may watch (`includes/Integrations/Learnomy.php:467-510`). `EmbedPage::maybe_render()` (`EmbedPage.php:51`) verifies the token, runs `can_watch()` for the token's viewer (`:71`), renders `Renderer::render()` and sends a bare page framed same-origin only (`:103-114`).
 
----
+## 4. Watch-to-complete
 
-## Flow 10: Cascade Delete (Video/Playlist)
+### Shared measure (Free)
 
-```
-WordPress permanently deletes a post
-  |
-  v
-before_delete_post hook
-  |
-  |-- Cleanup::handle_video_delete($post_id):
-  |     |-- Check post_type == 'mediashield_video'
-  |     |-- DELETE from ms_video_tags WHERE video_id = $post_id
-  |     |-- Collect session IDs: SELECT id FROM ms_watch_sessions WHERE video_id = $post_id
-  |     |-- DELETE from ms_watch_sessions WHERE video_id = $post_id
-  |     |-- DELETE from ms_milestones WHERE video_id = $post_id
-  |     |-- DELETE from ms_playlist_items WHERE video_id = $post_id
-  |     |-- If MEDIASHIELD_PRO_VERSION defined && session_ids not empty:
-  |           |-- DELETE from ms_playback_events WHERE session_id IN (...)
-  |           |-- DELETE from ms_activity_alerts WHERE video_id = $post_id
-  |           |-- DELETE from ms_drm_licenses WHERE video_id = $post_id
-  |           |-- DELETE from ms_heatmap_cache WHERE video_id = $post_id
-  |           |-- DELETE from ms_drm_keys WHERE video_id = $post_id
-  |
-  |-- Cleanup::handle_playlist_delete($post_id):
-        |-- Check post_type == 'mediashield_playlist'
-        |-- DELETE from ms_playlist_items WHERE playlist_id = $post_id
-```
+- Watched time is the merged spans the player reports, checked against the time since the last report and stored per member (`includes/Access/WatchedSpans.php:170-250`). Skipping ahead earns nothing and a rewatch counts once. `WatchedSpans::percent()` (`:284`) gives the share.
+- `SessionManager::watch_requirement()` (`SessionManager.php:774`) answers "has this member watched enough" against `ms_lms_require_watch_pct`.
+- `Renderer::measures_watch()` (`Renderer.php:566`) decides whether None and Basic players still measure, through `mediashield_measure_watch` (`:586`).
 
----
+### Learnomy (Free, `includes/Integrations/Learnomy.php`)
 
-## Flow 11: Cron Cleanup
+Hooks are registered at `:46-58`.
 
-```
-Action Scheduler runs hourly:
-  ms_cleanup_inactive_sessions
-    -> Cleanup::cleanup_inactive_sessions()
-    -> UPDATE ms_watch_sessions SET is_active=0
-       WHERE is_active=1 AND last_heartbeat < 10 min ago
+1. `learnomy_rest_lesson_payload` -> `add_embed_to_payload()` (`:467`): for a protected video lesson that is not locked, and only when the caller may watch, adds `mediashield.embed_url` (signed, 15 minutes), `expires_in` and `poster_url`.
+2. `learnomy_lesson_watched_pct` -> `watched_pct()` (`:275`): the member's watched share for the lesson's video.
+3. `learnomy_lesson_completion_rules` -> `require_watch()` (`:381`): until Learnomy owns the rule, adds a "Watch X% to complete" requirement from the site setting and blocks completion when it is not met, unless enforcement is off or advisory.
+4. `Learnomy::owns_watch_rule()` (`:88`): true once Learnomy 2.4.1 has moved the site % onto each lesson, or when the site % is 0. From then on each lesson's own % decides and MediaShield only reports the share.
+5. `learnomy_protected_video_default_watch_pct` -> `default_watch_pct()` (`:296`): the starting % for new lessons from `ms_learnomy_new_lesson_pct`.
+6. `mediashield_video_access_link` -> `course_link()` (`:324`): the course to name on a refusal.
+7. The player is placed by Learnomy with `[mediashield id="" watch_required=""]` (`includes/Block/Shortcode.php:41-50`); `watch_required` only drives the early report.
 
-Action Scheduler runs monthly:
-  ms_archive_old_sessions
-    -> Cleanup::archive_old_sessions()
-    -> Check ms_watch_sessions_archive table exists
-    -> INSERT INTO archive SELECT * FROM sessions WHERE started_at < 24 months ago
-    -> DELETE FROM sessions WHERE started_at < 24 months ago
-```
+Enrollment itself (who may watch a lesson's video) is decided by the Learnomy plugin through `mediashield_can_watch` and `mediashield_guest_can_watch`.
 
----
+### LearnDash (Pro, `mediashield-pro/includes/LMS/LearnDashAdapter.php`)
 
-## Flow 12: Setup Wizard
+Free supplies the measure and the seams; Pro does the LearnDash work.
 
-```
-First activation:
-  Activator::activate() -> set_transient('ms_activation_redirect', true, 30)
-  |
-  v
-Next admin page load:
-  SetupWizard::maybe_redirect()
-    |-- get_transient('ms_activation_redirect') -- if true:
-    |-- delete_transient
-    |-- Skip if AJAX, cron, CLI, bulk activate, or wizard already completed
-    |-- wp_safe_redirect(admin.php?page=mediashield-wizard)
-  |
-  v
-Wizard page renders:
-  <div id="mediashield-wizard-root">
-  |-- Same React admin bundle loaded with mediashieldAdmin.isWizard = true
-  |-- Wizard.js renders 4 steps:
-  |     1. GeneralStep.js (site config)
-  |     2. PlatformStep.js (platform selection)
-  |     3. WatermarkStep.js (watermark setup)
-  |     4. FirstVideoStep.js (first video upload)
-  |-- Each step auto-saves via PUT /mediashield/v1/settings
-  |-- On finish: POST /mediashield/v1/wizard/complete
-        -> update_option('ms_wizard_completed', true)
-```
+1. `mediashield_milestone_reached` (Free `MilestoneTracker.php:130`) -> `on_milestone()` (`LearnDashAdapter.php:287`): completes the linked lesson once the video reaches its completion threshold.
+2. `mediashield_watched_share` (Free `SessionManager.php:645`) -> `on_watched_share()` (`:323`): with `ms_lms_require_watch_pct` set, completes the lesson on the report that crosses the required share.
+3. `learndash_process_mark_complete` and `learndash_mark_complete_input_button_html` (`:48-49`, `:127`, `:144`) hold Mark Complete until `watch_requirement()` is met (`:102-108`).
+4. `mediashield_measure_watch` (`:53`, `:88`) makes lesson and topic players measure at every level; `mediashield_can_watch` (`:42`, `:409`) adds the enrollment gate.
 
----
+## 5. Milestones
 
-## Flow 13: HMAC Session Token
+1. Every heartbeat with progress calls `MilestoneTracker::check()` (`SessionManager.php:615` -> `includes/Milestones/MilestoneTracker.php:40`).
+2. Guests, and calls with no progress, return at once (`:41`).
+3. Thresholds: 25, 50, 75, 100 through `mediashield_milestone_thresholds` (`:53`, where Pro's `LMSManager` adds the lesson completion threshold), plus the video's own `_ms_milestone_tags` keys (`:56-63`).
+4. Completion is the furthest point over the effective duration (`SessionManager::completion()`, `:499`); the end of a video counts as 100.
+5. Each reached threshold is an `INSERT IGNORE` into `ms_milestones` on a unique key (`MilestoneTracker.php:79-92`). Only a new row puts the configured tag on the member (`_ms_video_tags` user meta, `:110-128`) and fires `mediashield_milestone_reached` and `mediashield_milestone_{pct}` (`:130`, `:142`).
+6. Pro's `AdvancedActions::handle_milestone()` (`mediashield-pro/includes/Milestones/AdvancedActions.php:28`) runs webhook and email actions; the LMS adapters complete lessons.
+7. The Milestones screen reads `GET /analytics/milestones` (`includes/REST/AnalyticsController.php:75`, `:521`).
 
-```
-Token Generation (SessionManager::generate_token):
-  payload = "{session_id}|{video_id}|{user_id}|{unix_timestamp}"
-  hmac = hash_hmac('sha256', payload, AUTH_SALT)
-  token = "{payload}|{hmac}"
-  -> 5 pipe-delimited segments
+## 6. Pro-owned flows (pointers)
 
-Token Validation (SessionManager::validate_token):
-  |-- Split by '|' -- expect exactly 5 parts
-  |-- Extract: session_id, video_id, user_id, ts, hmac
-  |-- Check expiry: (time() - ts) <= 86400 (24 hours)
-  |-- Recompute: expected_hmac = hash_hmac('sha256', "{session_id}|{video_id}|{user_id}|{ts}", AUTH_SALT)
-  |-- hash_equals(expected_hmac, hmac)
-  |-- Return parsed parts or false
-```
-
----
-
-## Flow 14: Access Control Chain
-
-```
-AccessControl::can_watch($video_id, $user_id):
-  |
-  |-- 1. Admin bypass: user_can($user_id, 'manage_options') -> ALLOW
-  |
-  |-- 2. Login gate: ms_require_login option && !$user_id -> DENY
-  |
-  |-- 3. Domain restriction: ms_allowed_domains option
-  |     |-- check_domain():
-  |     |   |-- Get wp_get_referer()
-  |     |   |-- No referer = allow (direct access)
-  |     |   |-- Same domain as home_url = allow
-  |     |   |-- Check against comma-separated whitelist (exact match or subdomain)
-  |     |   |-- No match -> DENY "Playback is not allowed from this domain"
-  |
-  |-- 4. Pro filter: apply_filters('mediashield_can_watch', $result, $video_id, $user_id)
-  |     (Pro adds: role-based access, email gating, etc.)
-  |
-  v
-  Return: { allowed: bool, reason: string }
-```
-
----
-
-## Flow 15: Frontend Asset Enqueue
-
-```
-wp_enqueue_scripts hook (non-admin only):
-  Assets::enqueue_frontend()
-    |-- Check ms_enabled option
-    |-- Enqueue 4 vanilla JS scripts:
-    |   mediashield-player-wrapper (no deps)
-    |   mediashield-watermark (depends on player-wrapper)
-    |   mediashield-tracker (depends on player-wrapper)
-    |   mediashield-protection (depends on player-wrapper)
-    |
-    |-- Enqueue player.css
-    |
-    |-- Build mediashieldConfig:
-    |   restUrl, nonce, isLoggedIn, userId, loginUrl, interval (30000),
-    |   watermark (Watermark::get_config()), protection (Protection::get_config())
-    |
-    |-- wp_localize_script('mediashield-player-wrapper', 'mediashieldConfig', $config)
-```
-
----
-
-## Flow 16: Single Video Page Template
-
-```
-is_singular('mediashield_video')
-  |
-  v
-Plugin::video_template() -> single_template filter
-  |-- Return templates/single-mediashield_video.php
-  |
-  v
-Template renders:
-  |-- Detect block theme (wp_is_block_theme)
-  |-- Block theme: full HTML doc with block_template_part('header'/'footer')
-  |-- Classic theme: get_header() / get_footer()
-  |-- the_loop:
-  |   |-- Renderer::render($video_id) -- protected player
-  |   |-- the_content() -- any additional post content
-  |-- JSON-LD VideoObject schema:
-      @type: VideoObject, name, description, uploadDate, duration (PTxS), thumbnailUrl
-```
+| Flow | Pro side | Free seam it attaches to |
+|---|---|---|
+| Playback events and heatmap aggregation | `mediashield-pro/includes/Analytics/PlaybackRecorder.php:45` records an event per successful heartbeat; `Analytics/Heatmap.php:177` aggregates hourly | Core `rest_request_after_callbacks` on Free's `/mediashield/v1/session/heartbeat` route (`includes/REST/SessionController.php:69`); there is no Free action on heartbeat |
+| Suspicious activity and VPN detection | `Analytics/SuspiciousActivity.php:47`, `Analytics/VpnDetection.php:74` | `mediashield_session_started` (`SessionManager.php:344`, `:447`), `mediashield_devtools_detected` (`ProtectionController.php:154`), `mediashield_dashboard_protection` (`AnalyticsController.php:403`) |
+| Pro admin screens (analytics, export, licence, platforms) | `mediashield-pro/src/admin/index.js:112` | JS filter `mediashield_admin_routes` (`src/admin/App.js:122`) |
+| Pro settings | `Admin/ProSettings.php:29`, `Watermark/AdvancedConfig.php:39-40` | `mediashield_settings_response`, `mediashield_settings_update` (`SettingsController.php:88`, `:116`), `mediashield_watermark_config` (`SessionController.php:353`) |
+| Bunny and other platform connection | `REST/PlatformController.php` (`mediashield-pro/v1/platforms`), `Platform/BunnyUrls.php:50` | `mediashield_video_stream_url` (`Renderer.php:151`), `mediashield_plays_bunny` (`Platforms.php:210`), `mediashield_upload_drivers` (`UploadManager.php:48`), `mediashield_default_upload_driver` (`:94`), `mediashield_video_status` (`VideoStatus.php`) |
+| Upload queue | `Upload/UploadQueue.php` | `mediashield_upload_started`, `_complete`, `_failed` (`UploadManager.php:192-217`) |
+| LMS gates for LearnDash, Tutor LMS, LifterLMS | `LMS/*Adapter.php`, `LMS/LMSManager.php:51-62` | `mediashield_can_watch` (`AccessControl.php:189`), `mediashield_video_access_link` (`:231`), `mediashield_video_watch_url`, `mediashield_video_used_in` (`VideoUsage.php:119`), `mediashield_milestone_thresholds` |
+| Ads per video | `Ads/AdResolver.php` | `mediashield_video_ads` (`AdManagerBridge.php:104`) and the break plan filter |
+| Privacy for Pro tables | `Privacy/ProPrivacyEraser.php` | `mediashield_privacy_before_erase` (`PrivacyEraser.php:83`) |

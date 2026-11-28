@@ -6,6 +6,8 @@
 #
 # 1. The version in the header, MEDIASHIELD_VERSION and readme Stable tag agree.
 # 2. bin/local-ci.sh --no-journeys passes (skip with --skip-ci when CI just ran).
+# 2c. Every guard named in audit/escapes.json exists and every CREATE TABLE is in
+#     audit/tables.lock (checked even with --skip-ci).
 # 3. The admin and block bundles are built (npm run build).
 # 4. A clean copy is staged through .distignore, and Composer installs the
 #    runtime packages only (--no-dev) inside that copy; the dev vendor/ here
@@ -67,6 +69,11 @@ fi
 
 step 2b "Audit record (audit/README.yaml; refresh with /wp-plugin-onboard --refresh)"
 python3 bin/check-audit-index.py --release || fail "audit/ record stale or unindexed"
+
+# Checked here too, so a --skip-ci build still refuses a deleted guard or an unlocked table.
+step 2c "Ledgers (audit/escapes.json guards exist, audit/tables.lock)"
+python3 bin/check-escape-guards.py || fail "an escape-ledger guard is missing"
+php bin/table-lock-check.php . || fail "a CREATE TABLE is not in audit/tables.lock"
 
 step 3 "Build bundles"
 npm run build >/dev/null

@@ -99,6 +99,12 @@ else
   fail "1.0a Audit index"
 fi
 
+# Ledgers: a guard in audit/escapes.json that no longer exists guards nothing,
+# and a new CREATE TABLE needs the owner's yes in audit/tables.lock. The
+# PHPUnit guards themselves run in 1.4, the journey guards in 4.1.
+run_stage "1.0b" "Escape ledger guards exist (audit/escapes.json)" python3 bin/check-escape-guards.py
+run_stage "1.0c" "Table lock (audit/tables.lock)" php bin/table-lock-check.php .
+
 step "1.1" "PHP lint (every changed-source PHP file)"
 PHP_LINT_FAILED=0
 while IFS= read -r -d '' file; do

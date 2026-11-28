@@ -1,16 +1,18 @@
-# MediaShield — Capabilities
+# MediaShield - Capabilities
 
 What this plugin actually does for a site owner, in their language, verified against code.
 
-**Last verified against code:** 2026-08-31 (branch `1.3.0`)
+**Last verified against code:** 2026-11-28 (1.4.4, 8b845f2)
 **Scope:** MediaShield is a **player for cloud video in member-gated courses and lessons**. See [`plan/PRODUCT_SCOPE.md`](plan/PRODUCT_SCOPE.md).
 **Pro capabilities:** [`../mediashield-pro/CAPABILITIES.md`](../mediashield-pro/CAPABILITIES.md)
 
-> **Why this file exists.** The manifest counts routes and tables; it never says what the product *does* for a buyer. Without that, copy drifts from reality — the setup wizard shipped a promise ("videos from all platforms are automatically protected when embedded") that the code did not deliver, and nothing caught it. **This file is the source of truth for store copy, docs, and planning.** If a row here says `NO`, that is a planning input, not an oversight.
+> **Why this file exists.** The manifest counts routes and tables; it never says what the product *does* for a buyer. Without that, copy drifts from reality. **This file is the source of truth for store copy, docs and planning.** A row that says `NO` is a planning input, not an oversight.
 >
-> Status is verified against code, never against `readme.txt`, `docs/`, or `plan/` — those have been wrong.
+> Status is verified against code, never against `readme.txt`, `docs/` or `plan/`.
 
-**Status key:** `YES` shipped and verified · `PARTIAL` works with a named limit · `NO` absent · `BROKEN` present in UI/docs but verifiably does not work
+**Status key:** `YES` shipped and verified · `PARTIAL` works with a named limit · `NO` absent · `BROKEN` present in UI or docs but verifiably does not work
+
+Paths are relative to the plugin root (`includes/` unless shown otherwise).
 
 ---
 
@@ -18,11 +20,15 @@ What this plugin actually does for a site owner, in their language, verified aga
 
 | Can I…? | Status | How it works / the catch | Evidence |
 |---|---|---|---|
-| Put a viewer-identifying watermark on my videos? | **YES** | Name + IP overlaid, position swaps on an interval so it can't be cropped out. | `Player/Watermark.php`, `assets/js/watermark.js` |
-| Stop right-click / keyboard download shortcuts? | **YES** | Deters casual copying. | `assets/js/protection.js:65,74` |
-| Hide the video's source URL? | **PARTIAL** (1.3.0) | **Self-hosted only.** The server now emits an empty `data-source-url` and points playback at the permission-checked `/stream/{id}` endpoint, signed with a short-lived `ms_token`. Both render paths go through one helper (`Protection::filter_player_urls()`) so they cannot drift. **Not applicable to YouTube, Vimeo, Wistia or Bunny** — those embeds expose their own IDs by construction. Before 1.3.0 the setting did nothing: JS stripped `src` after the server had already printed the same URL into `data-source-url`. | `Player/Protection.php:86-115`; `Renderer.php:206`; `PlayerWrapper.php:190` |
-| Protect a video I pasted straight into a post? | **PARTIAL** | **Only videos already in the MediaShield library are protected** — but they are protected wherever they appear. The output-buffer pass matches a platform embed on its platform video ID and a `<video>` tag on its `_ms_source_url`; a hit gets wrapped, a miss passes through untouched by design. So pasting the same YouTube URL into a post does work; pasting a video you never added does not. | `PlayerWrapper.php:165-175`, `find_video_post_id()` |
-| Stop a determined person keeping a copy? | **NO** | The watermark is a **DOM overlay**, not burned into the file. Anyone with the source file has a clean copy. This is the honest ceiling of the product. | — |
+| Choose how strongly each video is protected? | **YES** | Four levels, None, Basic, Standard and Strict, per video with a site default. Basic blocks right-click and download; Standard adds the watermark and tracked playback; Strict adds hidden file address and developer tools detection. | `Player/Protection.php:48-87`, `:177-202` |
+| Put a viewer-identifying watermark on my videos? | **YES** | Standard and Strict. Shows the viewer's name; email and IP are each opt-in (email is off on a new install and stays on for an updated site that had it). The position swaps on an interval, or stays at the edges. The viewer's name is sent only in the session response, never in the cacheable page. | `Player/Watermark.php:39-74`; `REST/SessionController.php:333-340`, `:372`; `Core/Settings.php:110-127` |
+| Stop right-click / keyboard download shortcuts? | **YES** | From Basic up, plus a site-wide switch that also covers None. Deters casual copying. | `Player/Protection.php:213-246`; `assets/js/protection.js` |
+| Detect developer tools? | **YES** | Strict only. The event is reported, rate limited to one per viewer per hour, and can pause the video. | `REST/ProtectionController.php:50-154`; `assets/js/protection.js:249` |
+| Hide the video's source URL? | **PARTIAL** | A self-hosted file MediaShield holds always plays through the signed `/stream/{id}` address, and Strict hides any self-hosted address. A Bunny video playing as a direct stream does not print its embed address. **YouTube, Vimeo and Wistia** still serve the video themselves, so an allowed viewer's page carries the provider id; MediaShield only covers the platform's own links. | `Player/Protection.php:281-370`; `Player/Renderer.php:190`, `:529` |
+| Keep a video's addresses away from people who may not watch it? | **YES** | For a refused viewer every address (source, provider id, signed stream) is blanked in the page, in auto-wrapped embeds, in playlist items and in the REST API; a self-hosted file name is blanked for everyone. | `Player/Renderer.php:529-555`; `CPT/VideoPostType.php:1214`; `REST/LibraryPostsController.php:37-56` |
+| Protect a video I pasted straight into a post? | **PARTIAL** | **Only videos already in the MediaShield library are protected**, but they are protected wherever they appear, including the core YouTube and Vimeo embed blocks. The output-buffer pass matches a platform embed on its video id and a `<video>` tag on its source URL; a miss passes through untouched. | `Player/PlayerWrapper.php:194-250`, `find_video_post_id()` `:506` |
+| Stop a self-hosted file being downloaded by its address? | **PARTIAL** | Files sit in `uploads/mediashield/` under random names behind an Apache deny rule, and Media Library files used by protected videos are moved there. **nginx ignores the deny rule**, so on nginx the file is reachable by anyone who has its exact address; the address is never printed, and a Site Health test tells the owner which case applies and gives the nginx rule. | `Upload/Drivers/SelfHosted.php:72`, `:234-253`; `Upload/LibraryFiles.php:186-199`; `Admin/HealthCheck.php:25-46` |
+| Stop a determined person keeping a copy? | **NO** | The watermark is an overlay, not burned into the file. Anyone with the source file has a clean copy. This is the honest ceiling of the product. | - |
 
 **The honest summary:** MediaShield **deters casual copying** of videos in its library and identifies the viewer if a recording leaks. It does not prevent a determined copier.
 
@@ -32,11 +38,15 @@ What this plugin actually does for a site owner, in their language, verified aga
 
 | Can I…? | Status | How it works / the catch | Evidence |
 |---|---|---|---|
-| Require login before watching? | **YES** | Default on. | `Access/AccessControl.php:40` |
-| Restrict a video to a role? | **YES** | Per-video `_ms_access_role`. | `AccessControl.php` |
-| Restrict embeds to my domains? | **YES** | Allowed-domain whitelist, default-deny on empty referer. | `AccessControl.php` |
-| Stop two people sharing one login? | **YES** | Concurrent stream limit (default 2), enforced per logged-in user under a row lock. Guests are deliberately exempt: they have no account to share, and until 1.3.0 they all collapsed into `user_id = 0`, so the 3rd anonymous viewer *site-wide* was refused and guest B could be handed guest A's session token and resume position. Both fixed — guests now take a dedicated `start_guest_session()` path. | `Access/SessionManager.php:47-131` |
-| Let guests watch by turning "Require login" off? | **YES** (1.3.0) | Works in both directions now. `requireLogin` is in `frontend_config()`, the player reads it, and `session_permissions_check()` lets an anonymous `/session/start` through when the gate is off — so the guest gets a real session, not a 401 behind a hidden overlay. Their views and watch time are recorded. | `Core/Settings.php:408`; `player-wrapper.js:822`; `REST/SessionController.php:176-224` |
+| Require login before watching? | **YES** | Default on. Administrators always pass. | `Access/AccessControl.php:142-150`, `:321-340`; `Core/Settings.php:84-87` |
+| Let one video be a free preview for guests while login stays required? | **YES** | An integration (Learnomy free-preview lessons) or custom code answers `mediashield_guest_can_watch` for that video on that page. Role, domain and LMS checks still apply. | `Access/AccessControl.php:321-340`; `REST/SessionController.php:188-266` |
+| Let guests watch by turning "Require login" off? | **YES** | The player skips the login overlay, `/session/start` accepts the guest, and their views and watch time are recorded. | `Player/Renderer.php:603`; `REST/SessionController.php:188-266`; `Access/SessionManager.php:414` |
+| Restrict a video to a role? | **YES** | Per-video role. | `Access/AccessControl.php:353-375` |
+| Restrict embeds to my domains? | **YES** | Allowed-domain list on the Referer. The site's own pages and a logged-in member's requests always pass; a page framed elsewhere is refused. | `Access/AccessControl.php:387-480` |
+| Gate a video by course enrollment? | **PARTIAL** | Free provides the `mediashield_can_watch` gate. Learnomy enforces its own enrollment through it; LearnDash, Tutor LMS and LifterLMS enrollment is **Pro**. | `Access/AccessControl.php:189`; `../mediashield-pro/includes/LMS/LearnDashAdapter.php:42` |
+| Tell a refused member why and where to get access? | **YES** | The player names the course and shows a View course button from the integration, or the owner's own membership URL and button text. | `Access/AccessControl.php:189-240`, `:276-310`; `Integrations/Learnomy.php:324`; `Core/Settings.php:213-245` |
+| Stop two people sharing one login? | **YES** | Concurrent stream limit (default 2) counts the member's other devices under a row lock. Guests are exempt, and None and Basic videos are not counted. | `Access/SessionManager.php:59-65`, `:190-199`, `:261-276` |
+| Stop a member's playback right now? | **YES** | Viewers screen, Stop playback, ends that member's active sessions. | `REST/SessionController.php:142-148`; `Access/SessionManager.php:846-869` |
 
 ---
 
@@ -44,13 +54,24 @@ What this plugin actually does for a site owner, in their language, verified aga
 
 | Can I…? | Status | How it works / the catch | Evidence |
 |---|---|---|---|
-| See views, sessions, completion rates? | **YES** | Dashboard + per-video and per-user drill-down. Genuinely good. | `REST/AnalyticsController.php` |
-| Trust completion % on self-hosted video? | **YES** | The stored Duration is an anti-spoof floor, not a prerequisite: at 0, completion uses the length the player reports (`video.duration` once metadata loads). Rapid-seek detection uses the same effective duration (1.3.1). | `Access/SessionManager.php` (`effective_duration()`) |
-| Fire automation at 25/50/75/100%? | **YES** | Milestone actions + hooks. Deduped correctly. | `Milestones/MilestoneTracker.php` |
-| Learn anything about a guest viewer? | **PARTIAL** (1.3.0) | Sessions, views and watch time **are** recorded for guests: heartbeat and end authenticate on the HMAC session token rather than on being logged in. **Milestones still do not fire for guests** (`MilestoneTracker::check()` returns early on `user_id <= 0`), and every guest is `user_id = 0`, so there is no per-person guest history. | `REST/SessionController.php:148-170`; `Milestones/MilestoneTracker.php:42` |
-| Export my watch data? | **PARTIAL** (Pro only) | CSV export is a **Pro** feature; free has no export UI. As of 1.3.0 the watch-session and milestone exports are **uncapped** and keyset-paged rather than buffered. The users aggregate cannot be keyset-paged (it GROUPs and sorts on a computed column) so it keeps a **200,000-row ceiling — which now writes a truncation note into the file itself** instead of quietly handing over a short one. The old "50,000 rows, no warning" behaviour is gone. | `../mediashield-pro/includes/Export/CsvExporter.php:50,355-370` |
-| Keep more than 2 years of history? | **YES by default** (1.3.0) | Archiving is now **opt-in**: `ms_session_retention_months` defaults to `0` = keep everything, and rows archived by the old automatic 24-month rule are walked back into the live table on upgrade. **The catch if you do opt in:** no analytics read path queries the archive, so anything archived still leaves every report. Only GDPR export and erase read it. | `Cron/Cleanup.php:482-497`, `restore_archived_sessions()`; `grep watch_sessions_archive` in `REST/` = 0 |
-| Honour a GDPR erasure request? | **YES** (1.3.0) | Both the live table and the archive are anonymized, and the data export folds the archive in via `UNION ALL` when it exists. Before 1.3.0 IPs and user agents survived erasure in the archive while WordPress reported success. | `Privacy/PrivacyEraser.php:97-130`; `Privacy/PrivacyExporter.php:143-170` |
+| See views, sessions, completion rates? | **YES** | Dashboard, per-video and per-viewer drill-down, paged viewer list and history. A view is one viewer per video in the period; a session counts only once it played. | `REST/AnalyticsController.php:48-165`; `Access/SessionManager.php:715`, `:750` |
+| Trust completion % on self-hosted video? | **YES** | The stored duration is a floor, not a prerequisite: with none stored, the length the player reports is used. Lengths are read on save and backfilled in the background. | `Access/SessionManager.php:499-524`; `Upload/Drivers/SelfHosted.php:443`, `:507` |
+| Fire automation at 25/50/75/100%? | **YES** | Milestone actions and hooks, deduplicated by a unique key. A milestone can also put a tag on the member. | `Milestones/MilestoneTracker.php:40-142` |
+| Learn anything about a guest viewer? | **PARTIAL** | Sessions, views and watch time are recorded for guests. **Milestones never fire for guests**, and every guest is user 0, so there is no per-person guest history. | `Access/SessionManager.php:414`; `Milestones/MilestoneTracker.php:41` |
+| See where each video is used? | **YES** | Every post, page and Learnomy lesson that plays the video, drafts included, from a stored index. | `CPT/VideoUsage.php:119`, `:332-339`; `REST/VideoListController.php:104-115` |
+| Export my watch data? | **PARTIAL** (Pro only) | CSV and PDF export are **Pro**; Free has no export. Pro's session and milestone exports are uncapped; the users aggregate stops at 200,000 rows and says so in the file. | `../mediashield-pro/includes/Export/CsvExporter.php:50`, `:143` |
+| Keep more than 2 years of history? | **YES** | Keeps everything by default (retention 0). **If the owner sets a retention period**, archived rows leave every report; only GDPR export and erase read the archive. | `Core/Settings.php:151-157`; `Cron/Cleanup.php:632-641` |
+| Honour a GDPR erasure request? | **YES** | Live sessions and the archive are anonymised, milestones and member tags removed; the export includes the archive. | `Privacy/PrivacyEraser.php:111-163`; `Privacy/PrivacyExporter.php:205-220` |
+
+---
+
+## Courses and lessons
+
+| Can I…? | Status | How it works / the catch | Evidence |
+|---|---|---|---|
+| Require a share of a lesson's video to be watched before Complete? | **YES** (Learnomy) / Pro (LearnDash) | Only time actually watched counts, merged across sittings, so dragging to the end earns nothing. Learnomy: Free supplies the share and, until Learnomy 2.4.1 owns the rule per lesson, the site-wide rule. LearnDash Mark Complete gating is **Pro**. | `Access/WatchedSpans.php:170-300`; `Access/SessionManager.php:774`; `Integrations/Learnomy.php:88`, `:275`, `:381`; `../mediashield-pro/includes/LMS/LearnDashAdapter.php:127`, `:323` |
+| Auto-complete a lesson when the video is watched? | **PARTIAL** (Pro only) | Free fires `mediashield_milestone_reached` and `mediashield_watched_share`; the LearnDash, Tutor LMS and LifterLMS adapters that complete lessons are **Pro**. Learnomy completes on its own rules. | `Milestones/MilestoneTracker.php:130`; `Access/SessionManager.php:645` |
+| Play a protected video in a native app? | **PARTIAL** | A Learnomy lesson's REST payload carries a signed 15-minute embed link for a viewer who may watch; the page refuses framing by other sites. **The catch:** the page's player runs as the browser's own login, not the viewer named in the link, so a web view without the site's login cookie is treated as a guest. | `Integrations/Learnomy.php:467-510`; `Embed/EmbedPage.php:51-114`; `Embed/EmbedLink.php:55-129` |
 
 ---
 
@@ -58,12 +79,17 @@ What this plugin actually does for a site owner, in their language, verified aga
 
 | Can I…? | Status | How it works / the catch | Evidence |
 |---|---|---|---|
-| Upload a video file from the admin? | **YES** (1.3.0) | Videos > Add New has a file picker with progress. Before 1.3.0 there was none, and `/upload/init` rejected every real upload anyway - it typed the file from PHP's temp path, which has no extension. Both fixed. | `CPT/VideoPostType.php`; `Upload/Drivers/SelfHosted.php` |
-| Stop a self-hosted file being downloaded by its address? | **DEPENDS ON THE SERVER** | MediaShield writes an `.htaccess` deny rule into the uploads folder. That is Apache-only - **nginx ignores it**, and on nginx the file is served with no access check at all (measured: HTTP 200 for the file, 403 for the gated endpoint). Filenames now carry a random token so addresses cannot be guessed, and a Site Health check tells the owner which situation they are in and supplies the nginx rule. Neither is access control. | `Upload/Drivers/SelfHosted.php`; `Admin/HealthCheck.php` |
-| Use my existing video host? | **YES** | YouTube, Vimeo, Bunny Stream, Wistia, or a direct file URL. This is the real strength — keep your hosting. | `Player/PlayerWrapper.php` |
-| Place a video on a page? | **YES** | Gutenberg block or `[mediashield id=X]`. A wrong/unpublished ID now explains itself to editors. | `Block/`, `Player/Renderer.php` |
-| Use a page builder (Elementor/Divi)? | **PARTIAL** | There is **no builder widget or element** — nothing appears in the Elementor/Divi panel, and the CPT is non-public so there is no URL fallback. But a builder that outputs a normal `<video>` or platform iframe for a video already in your library **is** picked up by the output-buffer pass and wrapped, matched on platform video ID or `_ms_source_url`. Workable, not integrated. | `VideoPostType.php:78,85`; `PlayerWrapper.php:130-175` |
-| Find a video in a large library? | **PARTIAL** | The SPA Videos list has real pagination + search. The CPT is `show_in_menu: false`, so the native WP list table at `edit.php?post_type=mediashield_video` is still unlinked; the SPA links only to `post-new.php` (Add New). | `Videos.js:252`; `VideoPostType.php:84` |
+| Upload a video file from the admin? | **PARTIAL** | Add New Video has a file picker with progress, size check and the target named. **No chunked upload** in Free, so the server's PHP upload limit is a hard ceiling. Only administrators can upload until the owner grants `upload_mediashield` to another role. | `REST/UploadController.php:46-220`; `Upload/Drivers/SelfHosted.php:72`; `Core/Activator.php:67` |
+| Let instructors add their own videos? | **YES** | A role given `upload_mediashield` gets a Videos menu with Add New and sees only its own videos. | `Admin/Menu.php:56-67`, `:107` |
+| Use my existing video host? | **YES** | YouTube, Vimeo, Wistia, Bunny Stream embeds, or a direct file URL (MP4, WebM, HLS). Bunny dashboard and CDN addresses are recognised. Direct Bunny HLS playback and cloud uploads are **Pro**. | `Support/Platforms.php:103-200`; `CPT/VideoPostType.php:1011` |
+| Place a video on a page? | **YES** | Video block or `[mediashield id=X]`. A wrong, unpublished, trashed or sourceless video explains itself to editors and shows visitors nothing. | `Block/VideoBlock.php:43`; `Block/Shortcode.php:32`; `Player/Renderer.php:207-260` |
+| Group videos into a playlist? | **YES** | Playlist block or `[mediashield_playlist id=X]`. Every item plays in the protected player; autoplay with countdown, loop and shuffle per playlist; password-protected playlists are honoured. | `Player/PlaylistRenderer.php:22-73`; `REST/PlaylistController.php:47-120` |
+| Give members a "My Videos" page? | **YES** | Block or `[mediashield_my_videos]`, with All, In progress and Completed filters and 12 per page. | `Block/MyVideosBlock.php:28-66`; `src/blocks/my-videos/render.php:81-99` |
+| Organise videos with tags? | **YES** | Owner tags, renamable, with a Videos list filter, kept apart from member milestone tags. Renaming or deleting needs Manage categories. | `REST/TagController.php:53-210`; `Tags/TagManager.php` |
+| Find a video in a large library? | **YES** | Videos screen pages, searches, filters by status, platform, protection and tag, and bulk trashes, restores or changes protection. | `src/admin/pages/Videos.js`; `REST/VideoListController.php:59-115` |
+| Use a page builder (Elementor/Divi)? | **PARTIAL** | **No builder widget or element.** A builder that outputs a normal `<video>` or platform iframe for a library video is picked up by the output-buffer pass and protected. Workable, not integrated. | `Player/PlayerWrapper.php:194-250` |
+| Let another plugin add a video? | **YES** | `mediashield_create_video` takes the same path as Add New, with the caller's own rights. | `CPT/VideoCreator.php:20-190` |
+| Know when a platform stops playing a video? | **YES** | The player reports a refusal, MediaShield confirms it with the platform, and the Videos list shows it as unavailable; it clears once the video plays again. | `REST/SourceReportController.php:37-80`; `CPT/SourceStatus.php:51`; `Access/SessionManager.php:610` |
 
 ---
 
@@ -71,17 +97,19 @@ What this plugin actually does for a site owner, in their language, verified aga
 
 | Can they…? | Status | How it works / the catch | Evidence |
 |---|---|---|---|
-| Play, pause, seek, fullscreen? | **YES** | Plus a custom fullscreen button. | `player-wrapper.js:930` |
-| Resume where they left off? | **YES** | Default on. | `ms_player_resume` |
-| Change playback speed? | **PARTIAL** | Setting exists — but the custom fullscreen button **sits on top of Chrome's ⋮ menu**, which is where native speed *and* PiP live. We take away what the browser gave them free. | `ms_player_speed_control` |
-| Keep the video visible while scrolling? | **YES** | Sticky player. | `ms_player_sticky` |
-| Be stopped from skipping ahead? | **YES** (1.3.0) | Seeking past the furthest point watched is blocked; rewinding still works. Site-wide setting plus a per-video override, like every other player feature. The behaviour shipped in an earlier version with no way to switch it on. | `ms_player_prevent_forward_seek`; `Player/FeatureOverrides.php:57`; `player-wrapper.js:622` |
-| **Turn on captions/subtitles?** | **NO** | **No `<track>`, no `.vtt`, no `textTrack` anywhere.** We cannot render captions even if the customer supplies a file. | exhaustive search of player JS |
-| Pick a quality / watch on weak mobile data? | **NO** | No transcoding, no adaptive bitrate, no quality UI. One file, one bitrate. | — |
-| Pop the video out (picture-in-picture)? | **NO** | No `requestPictureInPicture`, and our button covers the browser's own. | — |
-| Jump to a chapter? | **NO** | No occurrence of "chapter" in either plugin. | — |
-| Read the player in their own language? | **YES** (1.4.0) | Every viewer-facing string (login message, badge, resume prompt, end screen, speed and sticky labels, error messages, ad labels) is translated in PHP and handed to the player scripts through `mediashieldConfig.messages`. The owner-editable messages are translated while still at their default and left alone once the owner changes them. **The catch:** the plugin ships a `.pot` only, no translations, so a site needs a language pack or its own `.po`. | `Core/Settings.php` (`frontend_config()`, `message()`); `assets/js/player-wrapper.js` (`t()`) |
-| Watch an HLS/DASH self-hosted video? | **PARTIAL** (1.3.0) | **HLS now works everywhere.** `hls.js` 1.5.20 is bundled (`assets/vendor/hls.min.js`), registered separately, and enqueued both from the `mediashield_needs_shaka` action and from `Assets::enqueue()` — the flag used to be set one step too late, so no streaming library ever loaded and HLS played only in Safari. **DASH is still dead everywhere**: nothing ships a DASH player. | `Core/Assets.php:44-58,149-155,190-197` |
+| Play, pause, seek, fullscreen? | **YES** | One MediaShield control bar; the browser's own controls are off, and fullscreen keeps the watermark. | `assets/js/player-wrapper.js:313-320`, `:1104-1200` |
+| Resume where they left off? | **YES** | Default on, per-video override. A "Resume from" chip shows the place before playback starts. | `Access/SessionManager.php:665`; `Player/Renderer.php:450`; `Core/Settings.php:262` |
+| Change playback speed? | **YES** | Speed menu in the control bar, site setting and per-video override. | `assets/js/player-wrapper.js:1023-1035`; `Player/FeatureOverrides.php:41-62` |
+| Keep the video visible while scrolling? | **YES** | Sticky player, site setting and per-video override. | `Core/Settings.php:254`; `Player/FeatureOverrides.php:41-62` |
+| Be stopped from skipping ahead? | **YES** | Seeking past the furthest point watched is blocked; rewinding still works. Site setting and per-video override. | `Core/Settings.php:250`; `Player/FeatureOverrides.php:57` |
+| Turn on captions/subtitles? | **PARTIAL** | The control bar shows a captions button when the video carries a subtitle track, such as an HLS stream with subtitles. **There is no field to attach a `.vtt` file** to a video, so an uploaded MP4 has no captions. | `assets/js/player-wrapper.js:1160-1178` |
+| Pick a quality / watch on weak mobile data? | **PARTIAL** | A quality menu (with Auto) appears when an HLS stream offers more than one rendition. **No transcoding**: one uploaded file is one bitrate; rungs exist only if the host (Bunny) made them. | `assets/js/player-wrapper.js:1180-1190` |
+| Pop the video out (picture-in-picture)? | **NO** | Turned off on purpose: the browser's picture-in-picture window shows the video without the watermark. | `assets/js/player-wrapper.js:319-320` |
+| Jump to a chapter? | **NO** | No chapters or markers in either plugin. | - |
+| Read the player in their own language? | **YES** | Every viewer-facing string is translated in PHP and handed to the scripts; owner-edited messages are left as written. The plugin ships a `.pot`, so a site needs a language pack. | `Core/Settings.php:522-540`; `assets/js/player-wrapper.js` (`t()`) |
+| Watch an HLS/DASH self-hosted video? | **PARTIAL** | **HLS works everywhere** through the bundled `hls.js`. **DASH plays only if the site itself loads Shaka Player**; MediaShield does not ship one. | `Core/Assets.php` (`mediashield-hls`); `assets/js/player-wrapper.js:356`, `:551-560` |
+| See the site's brand colour on the player? | **YES** | Brand colour setting with a live preview. | `Core/Settings.php:271`; `Core/Assets.php:184` |
+| Sit through in-video ads? | **YES** (with WB Ad Manager) | Pre-roll and mid-roll breaks from WB Ad Manager, with skip delay and markers. No-op without that plugin; per-video ad choice is **Pro**. | `Integrations/AdManagerBridge.php:34-104`; `assets/js/ad-breaks.js` |
 
 ---
 
@@ -89,17 +117,9 @@ What this plugin actually does for a site owner, in their language, verified aga
 
 Ranked by how likely a buyer is to *assume* it already exists.
 
-1. **Captions / subtitles.** Every competitor has them; several auto-generate. We cannot accept a `.vtt` at all. The declared market is **courses** — WCAG 2.1 **Level A** 1.2.2 requires captions on prerecorded video, and the EAA has applied to EU digital products since June 2025. This fails an institutional procurement checklist before protection is ever discussed. **This is the single largest gap in the product.**
-2. ~~**Uploading a video from the admin.**~~ **Fixed in 1.3.0** - Videos > Add New now has a file picker. Still no chunked upload, so the server's limit (typically 64-128 MB on shared hosting) remains a hard ceiling that a 20-minute lesson can exceed; the error now names the actual limit rather than a number nobody configured.
-3. **Adaptive streaming / quality selector.** HLS *playback* works from 1.3.0, but we do not transcode and there is no quality UI — so a single 1080p file is still unwatchable on weak mobile data with no lower rung to fall to. Owners get rungs only if their host (Bunny) made them.
-4. **Picture-in-picture** — and our redundant fullscreen button actively occludes the browser's native PiP/speed menu. Cheapest fix on this list.
-5. **Chapters / markers.** A 40-minute lesson without them is a scrub-hunt.
-6. ~~**Playlist autoplay / countdown.**~~ **Done in 1.4.0** - admin control added, and the playlist now plays every item in the ordinary protected player (session, watermark, tracking, access rules), so autoplay advances on every platform. Before 1.4.0 the playlist printed a bare iframe with none of that.
-7. ~~**A translated player.**~~ **Done in 1.4.0** - the player's text is translatable; no translations are bundled yet.
-8. **Page-builder support.** A large share of WP course sites are Elementor or Divi.
-
----
-
-## The pattern behind most of the BROKEN rows
-
-Several findings share one shape: **a control is rendered, a value is stored, and no consumer ever reads it.** Still live at 1.3.0: `ms_default_upload_target` (Pro) and `ms_lms_enrollment_check` (Pro), plus playlist autoplay/countdown — the engine is written and the admin only *reads* the flags, no UI writes them. Closed since: `data-ms-untracked` (removed), `ms_bunny_webhook_key` (now self-provisioning and actually verified), `ms_custom_url_patterns` and `ms_max_upload_size` (both removed). Nothing in CI asserts that a rendered control has a live consumer — which is exactly what `/wp-contract-audit` catches and is evidently not gating this plugin.
+1. **Captions on uploaded video.** A captions button appears only when the stream carries subtitles; there is no way to attach a `.vtt`. The declared market is **courses**: WCAG 2.1 Level A 1.2.2 requires captions on prerecorded video, and the EAA has applied to EU digital products since June 2025. This fails an institutional procurement checklist before protection is ever discussed. **This is the single largest gap in the product.**
+2. **Large uploads.** No chunked upload in Free, so the server's limit (often 64-128 MB on shared hosting) is a hard ceiling that a 20-minute lesson can exceed.
+3. **Adaptive streaming for uploads.** No transcoding, so a single 1080p upload has no lower rung on weak mobile data. Owners get rungs only from a host that makes them.
+4. **Chapters / markers.** A 40-minute lesson without them is a scrub-hunt.
+5. **Page-builder support.** A large share of WP course sites are Elementor or Divi.
+6. **Picture-in-picture.** Off by design, to keep the watermark; worth stating plainly in store copy.
