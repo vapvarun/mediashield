@@ -1,183 +1,135 @@
-# MediaShield -- Video Protection for WordPress
+# MediaShield
 
-Protect your video content with dynamic watermarking, session tracking, and multi-platform support. Host videos on Bunny Stream, YouTube, Vimeo, or Wistia -- MediaShield wraps the player with protection while videos stream from their CDN. No video files stored on your server.
+**Protect the paid video on your WordPress site and see who actually watches it.**
 
-## Get it
+MediaShield is for course creators and membership sites that sell video. It puts a protected player around the videos you already host, stamps each viewer's identity on screen, limits account sharing, and shows you how far members get. You keep your video host. MediaShield handles who can watch and what happened.
 
-MediaShield is free. MediaShield Pro adds advanced protection, analytics and platform tools.
+MediaShield is free. [MediaShield Pro](https://wbcomdesigns.com/downloads/mediashield-pro/) adds deeper analytics, platform import and LMS tools.
 
-- Download: [wbcomdesigns.com/downloads/mediashield](https://wbcomdesigns.com/downloads/mediashield/)
-- Pro: [wbcomdesigns.com/downloads/mediashield-pro](https://wbcomdesigns.com/downloads/mediashield-pro/)
+![MediaShield dashboard](docs/website/images/dashboard.webp)
 
-## Free vs Pro Comparison
+## What you get
 
-| Feature | Free | Pro |
-|---------|:----:|:---:|
-| **Video Protection** | | |
-| Dynamic watermark (username + IP) | Yes | Yes |
-| Configurable watermark (7 fields: email, timestamp, user ID, custom text...) | -- | Yes |
-| Right-click blocking | Yes | Yes |
-| DevTools detection | Yes | Yes |
-| Source URL hiding | Yes | Yes |
-| Concurrent stream limiting | Yes | Yes |
-| Domain whitelisting | Yes | Yes |
-| | | |
-| **Player** | | |
-| YouTube, Vimeo, Wistia, Bunny, self-hosted | Yes | Yes |
-| Speed control (self-hosted/Bunny) | Yes | Yes |
-| Keyboard shortcuts (Space, arrows, M, F) | Yes | Yes |
-| Sticky/floating player on scroll | Yes | Yes |
-| End screen CTA (per-video customizable) | Yes | Yes |
-| Per-video player overrides | Yes | Yes |
-| Gutenberg blocks (Video, Playlist, My Videos) | Yes | Yes |
-| `[mediashield]` shortcode | Yes | Yes |
-| | | |
-| **Platform Integration** | | |
-| Embed from URL (paste & auto-detect) | Yes | Yes |
-| Browse & bulk import from Bunny library | -- | Yes |
-| Browse & bulk import from YouTube channel | -- | Yes |
-| Browse & bulk import from Vimeo account | -- | Yes |
-| Browse & bulk import from Wistia projects | -- | Yes |
-| Multiple library connections per platform | -- | Yes |
-| Upload videos directly to platforms | -- | Yes |
-| Bunny webhook (encoding status updates) | -- | Yes |
-| | | |
-| **Analytics** | | |
-| Dashboard (views, sessions, completion) | Yes | Yes |
-| Per-video stats | Yes | Yes |
-| Per-user engagement | Yes | Yes |
-| Playback heatmaps (10s position buckets) | -- | Yes |
-| Realtime viewer dashboard (15s refresh) | -- | Yes |
-| Playlist funnel (drop-off analysis) | -- | Yes |
-| Device/browser breakdown | -- | Yes |
-| CSV export | -- | Yes |
-| Async PDF reports | -- | Yes |
-| Weekly digest email | -- | Yes |
-| | | |
-| **Access Control** | | |
-| Require login | Yes | Yes |
-| Role-based restriction (per-video) | Yes | Yes |
-| LMS enrollment check (LearnDash, Tutor, Lifter) | -- | Yes |
-| | | |
-| **LMS Integration** | | |
-| Embed in any LMS lesson (shortcode/block) | Yes | Yes |
-| Per-video milestone tags (10/25/50/75/100%) | Yes | Yes |
-| Link video to LMS lesson | -- | Yes |
-| Auto-mark lesson complete on video completion | -- | Yes |
-| Configurable completion threshold (50-100%) | -- | Yes |
-| Enrollment-based video access | -- | Yes |
-| LearnDash adapter (verified v5.0.4) | -- | Yes |
-| Tutor LMS adapter | -- | Yes |
-| LifterLMS adapter | -- | Yes |
-| Third-party LMS adapter API | -- | Yes |
-| | | |
-| **Security** | | |
-| HMAC session tokens (no DB lookup) | Yes | Yes |
-| Suspicious activity detection (multi-IP, VPN) | -- | Yes |
-| Suspicious activity alerts + dashboard | -- | Yes |
-| User whitelisting (mark as safe) | -- | Yes |
-| PWA offline playback (service worker) | -- | Yes |
-| Signed/token-authenticated CDN URLs | -- | Yes |
-| | | |
-| **Milestone Actions** | | |
-| Track completion (25/50/75/100%) | Yes | Yes |
-| Per-video tag assignments to users | Yes | Yes |
-| Fire webhook on milestone | -- | Yes |
-| Send email on milestone | -- | Yes |
-| Tag user on milestone (CRM-ready) | -- | Yes |
-| | | |
-| **Admin** | | |
-| React admin SPA (7 pages) | Yes | -- |
-| Pro admin pages (+8 pages) | -- | Yes |
-| Video preview lightbox | Yes | Yes |
-| Shortcode/block/PHP embed copy box | Yes | Yes |
-| Auto-save settings with debounce | Yes | Yes |
-| Setup wizard (4 steps) | Yes | Yes |
-| Pro upsell indicators (locked nav items) | Yes | -- |
-| | | |
-| **Developer** | | |
-| 8+ actions, 8+ filters | Yes | Yes |
-| Template override from theme | Yes | Yes |
-| Conditional asset loading | Yes | Yes |
-| Error boundary (no white-screen crashes) | Yes | Yes |
-| REST API (23 free + 22 pro endpoints) | Yes | Yes |
-| Third-party LMS adapter registration | -- | Yes |
-| `mediashield_lms_adapters_loaded` hook | -- | Yes |
-| | | |
-| **Compliance** | | |
-| GDPR privacy exporter | Yes | Yes |
-| GDPR privacy eraser | Yes | Yes |
-| Pro table export/erase | -- | Yes |
-| Clean uninstall (tables, options, caps) | Yes | Yes |
-| Frontend upload (`[mediashield_upload]`) | -- | Yes |
+### Protection for your videos
+
+- **Viewer watermark.** Each viewer's name and email show on the video, and you can add their IP address. The position moves on a timer, so a leaked recording points back to one account.
+- **Download deterrents.** Right-click blocking, keyboard shortcut blocking, developer tools detection and source URL hiding for self-hosted files.
+- **Limits on shared logins.** Set how many videos one account can stream at once. The default is 2.
+- **Control over who can watch.** Require login, restrict a video to a WordPress role, or allow only approved domains. You can also let guests watch, and their views still count.
+- **Protection levels.** Choose how strict a video is, site-wide or per video.
+
+MediaShield deters casual copying and identifies the viewer if a recording leaks. It does not stop someone who has the original file. If you need encryption, use your video host's own DRM.
+
+### Bring your own video host
+
+- YouTube, Vimeo, Bunny Stream and Wistia links.
+- Self-hosted MP4, WebM, MOV and M4V files, uploaded from Videos, Add New. They play through a permission-checked address, so the file path stays out of the page.
+- Videos from your library are protected wherever they appear, including pages built with Elementor, Beaver Builder, Divi and WPBakery.
+- Place a video with the Video, Playlist or My Videos block, or with a shortcode.
+
+### Built for courses
+
+- **Watch-to-complete for Learnomy.** A lesson can require a percentage of its video to be watched before Complete unlocks. Only time spent watching counts, so dragging to the end does not unlock it.
+- **Free-preview lessons.** Guests can watch lessons that your LMS integration opens to them.
+- **Works alongside other LMS plugins.** Use the `mediashield_milestone_reached` action to connect LearnDash, LifterLMS, Tutor LMS and Sensei completion.
+- **Milestones and tags.** Track 25, 50, 75 and 100 percent completion and tag members when they reach them, for LMS and CRM use.
+- **My Videos.** Members see their own watch history and can resume where they stopped.
+
+![A protected lesson player](docs/website/images/protected-lesson-player.webp)
+
+### Know what happens
+
+- A dashboard with views, sessions, completion rates, active viewers and top videos.
+- Per-user drill-down on the Viewers screen, with the option to end a member's active sessions.
+- Analytics retention you control. The default keeps everything.
+
+### Player and admin
+
+- One MediaShield control bar, speed control, keyboard shortcuts, resume, sticky player, end screen call to action and a brand color.
+- Per-video overrides for player settings.
+- A four-step setup wizard and a Videos list with thumbnails, filters, bulk actions and tags.
+
+### Privacy
+
+- Built-in personal data exporter and eraser for the WordPress privacy tools.
+- Erasure anonymizes watch sessions and keeps aggregate totals.
+
+## Free and Pro
+
+| | Free | Pro |
+|---|:---:|:---:|
+| Watermark with name, email and optional IP | Yes | Yes |
+| Seven watermark fields (adds user ID, timestamp, site name, custom text) | | Yes |
+| Download deterrents, stream limits, login, role and domain rules | Yes | Yes |
+| YouTube, Vimeo, Bunny Stream, Wistia and self-hosted playback | Yes | Yes |
+| Browse and bulk import from Bunny, YouTube, Vimeo and Wistia | | Yes |
+| Upload to Bunny, YouTube, Vimeo and Wistia from WordPress | | Yes |
+| Dashboard, per-video stats, per-user history | Yes | Yes |
+| Milestone tracking and member tags | Yes | Yes |
+| Watch-to-complete for Learnomy lessons | Yes | Yes |
+| Link videos to LearnDash, LifterLMS and Tutor LMS lessons, with auto-complete | | Yes |
+| Playback heatmaps and realtime viewers | | Yes |
+| Suspicious activity alerts | | Yes |
+| Milestone actions: tag, email, webhook | | Yes |
+| CSV and PDF export, weekly digest email | | Yes |
 
 ## Requirements
 
-- WordPress 6.5+
-- PHP 8.1+
+- WordPress 6.5 or higher
+- PHP 8.1 or higher
 
-## Installation
+## Install
 
-1. Upload `mediashield` to `/wp-content/plugins/`
-2. Activate via Plugins menu
-3. Go to MediaShield > Dashboard
-4. Connect a video platform (Pro) or add videos manually
+1. Upload the `mediashield` folder to `/wp-content/plugins/`.
+2. Activate MediaShield from the Plugins menu.
+3. Follow the setup wizard.
+4. Add your first video under MediaShield, Videos.
+5. Optional: install and activate MediaShield Pro, matching the free plugin's version.
 
-## Documentation
+## Links
 
+- Free download: [wbcomdesigns.com/downloads/mediashield](https://wbcomdesigns.com/downloads/mediashield/)
+- MediaShield Pro: [wbcomdesigns.com/downloads/mediashield-pro](https://wbcomdesigns.com/downloads/mediashield-pro/)
 - Docs: [docs.wbcomdesigns.com/wordpress-family/mediashield](https://docs.wbcomdesigns.com/wordpress-family/mediashield/)
 - Release notes: [wbcomdesigns.com/release-notes/mediashield](https://wbcomdesigns.com/release-notes/mediashield/)
+- Support: [wbcomdesigns.com/support](https://wbcomdesigns.com/support/)
+- Bug reports and feature requests: [GitHub issues](https://github.com/vapvarun/mediashield/issues)
 
-In this repo:
+## For developers
 
-- [Installation & Setup](docs/free/installation.md)
-- [Configuration](docs/free/configuration.md)
-- [Shortcodes & Blocks](docs/free/shortcodes-blocks.md)
-- [Hooks & Filters](docs/free/hooks-filters.md)
-- [FAQ](docs/free/faq.md)
-- [Pro: Getting Started](docs/pro/getting-started.md)
-- [Pro: Platform Connections](docs/pro/platform-connections.md)
-- [Pro: DRM Setup](docs/pro/drm-setup.md)
-- [Pro: Analytics](docs/pro/analytics.md)
-- [Pro: Hooks & Filters](docs/pro/hooks-filters-pro.md)
-
-## For Developers
-
-### Hooks & Filters
+- **REST API.** 23 routes under `mediashield/v1` for tags, sessions, playlists, uploads, streaming, settings and analytics. See [REST API](docs/website/developer-guide/03-rest-api.md).
+- **Hooks.** 15 actions and 29 filters. See [Hooks and filters](docs/website/developer-guide/02-hooks-and-filters.md).
+- **More.** [Overview](docs/website/developer-guide/01-overview.md), [extension architecture](docs/website/developer-guide/05-extension-architecture.md), [background jobs and WP-CLI](docs/website/developer-guide/07-background-jobs-and-wp-cli.md) and [JavaScript events](docs/website/developer-guide/08-javascript-events-and-config.md).
 
 ```php
-// Control video access
-add_filter( 'mediashield_can_watch', function( $allowed, $video_id, $user_id ) {
-    // Custom access logic
+// Custom access logic.
+add_filter( 'mediashield_can_watch', function ( $allowed, $video_id, $user_id ) {
     return $allowed;
 }, 10, 3 );
 
-// Customize player HTML
-add_filter( 'mediashield_player_html', function( $html, $video_id, $atts ) {
-    return $html;
-}, 10, 3 );
+// Turn off automatic video detection on a page.
+add_filter( 'mediashield_enable_output_buffer', function ( $enabled ) {
+    return is_checkout() ? false : $enabled;
+} );
 
-// Disable output buffer on specific pages
-add_filter( 'mediashield_enable_output_buffer', function( $enabled ) {
-    if ( is_checkout() ) {
-        return false;
-    }
-    return $enabled;
-});
-
-// Per-video milestone tag assigned
-add_action( 'mediashield_milestone_reached', function( $user_id, $video_id, $pct, $session_id ) {
-    // Integrate with LMS, CRM, etc.
+// React when a member reaches a milestone.
+add_action( 'mediashield_milestone_reached', function ( $user_id, $video_id, $pct, $session_id ) {
+    // Connect your LMS or CRM.
 }, 10, 4 );
 ```
 
-See [Full Hooks Reference](docs/free/hooks-filters.md) for all available hooks.
+Local setup:
 
-## Support
+```bash
+composer install   # PHP dev dependencies
+npm install        # admin app dependencies
+composer check     # lint, WordPress Coding Standards, PHPStan
+npm run build      # production bundle to build/
+npm run start      # dev watch mode
+```
 
-- [Support ticket](https://wbcomdesigns.com/support/)
-- [Bug reports and feature requests](https://github.com/vapvarun/mediashield/issues)
+See [DEVELOPING.md](DEVELOPING.md) for the full workflow.
 
 ## License
 
-GPL v2 or later
+GPL v2 or later. See https://www.gnu.org/licenses/gpl-2.0.html.

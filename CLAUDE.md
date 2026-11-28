@@ -569,7 +569,7 @@ Hot paths gated:
 
 Budgets are calibrated for a typical Local-by-Flywheel MySQL 8 box. If a query exceeds budget, `composer scale:bench` exits 1 and the local-CI gate (stage 5.1) blocks the push. Teardown is idempotent — synthetic rows are keyed by `user_id >= 1000000` and a CPT title literal.
 
-Tighten budgets when refactoring a hot path. Loosen only with a written rationale in `plan/INVARIANTS.yaml` (add a `B`-group invariant or a release note in `plan/RELEASE_FIX_PLAN.md`).
+Tighten budgets when refactoring a hot path. Loosen only with a written rationale in `plan/INVARIANTS.yaml` (add a `B`-group invariant, or say why in the release notes).
 
 ---
 
@@ -614,22 +614,16 @@ Tighten budgets when refactoring a hot path. Loosen only with a written rational
 
 ### Planning Docs (`plan/`)
 
+Shipped plans were removed on 2026-11-28; read any of them in git history (`git log --diff-filter=D --name-only -- plan/`). New work starts a new plan, listed in `plan/README.yaml`.
+
 | Document | Path | Description |
 |----------|------|-------------|
-| Release Fix Plan | `plan/RELEASE_FIX_PLAN.md` | Critical/high issues found during audit |
 | QA Checklist (Free) | `plan/QA_CHECKLIST_FREE.md` | Manual QA checklist for free plugin |
 | QA Checklist (Pro) | `plan/QA_CHECKLIST_PRO.md` | Manual QA checklist for pro plugin |
 | QA Functional Checklist | `plan/QA_FUNCTIONAL_CHECKLIST.md` | Unified functional QA grouped by feature area |
 | QA Buyer Expectations | `plan/QA_BUYER_EXPECTATIONS.md` | Buyer-perspective acceptance criteria |
 | QA Release Prospect | `plan/QA_RELEASE_PROSPECT.md` | Pre-release prospect checklist |
-| Design Spec | `plan/DESIGN_SPEC.md` | Original design specification |
-| Design Spec v2 | `plan/DESIGN_SPEC_v2.md` | Updated design specification |
-| Implementation Plan | `plan/IMPLEMENTATION_PLAN.md` | Original implementation plan |
-| Implementation Plan v2 | `plan/IMPLEMENTATION_PLAN_v2.md` | Updated implementation plan |
-| 1.1.0 Player Config Filter | `plan/1.1.0-player-config-filter.md` | FREE-slice plan for `mediashield_player_config` filter + stable JS event contract |
 | Architecture | `plan/architecture/PLUGIN_ARCHITECTURE.md` | High-level architecture, module graph |
-| Pro CLAUDE.md | `plan/PRO_CLAUDE.md` | Pro plugin developer reference (moved from pro) |
-| Pro Docs | `plan/pro-docs/` | Pro plugin planning docs (moved from pro) |
 
 > The canonical feature audit and code-flow maps now live in the top-level `audit/` directory (`audit/FEATURE_AUDIT.md`, `audit/CODE_FLOWS.md`, `audit/manifest.json`, `audit/ROLE_MATRIX.md`, `audit/graph.html`), not under `plan/audit/`.
 
@@ -645,7 +639,6 @@ Tighten budgets when refactoring a hot path. Loosen only with a written rational
 | 2026-07-17 | includes/Core/Settings.php, includes/Upload/Drivers/SelfHosted.php, includes/REST/UploadController.php, src/admin/pages/Settings.js, uninstall.php, docs/, audit/ | Removed the `ms_max_upload_size` setting. It was megabytes everywhere except the check that enforced it, so a default install advertised 500 MB and rejected anything over 500 bytes. WordPress enforces the server limit before MediaShield sees the file, so the setting could only ever restrict further — the question is gone, not repaired. Settings 24→23. |
 | 2026-07-17 | includes/Player/PlayerWrapper.php, includes/Player/Renderer.php, includes/Player/PlaylistRenderer.php | Card 10033964248 — only wrap videos MediaShield manages (untracked embeds now pass through untouched; self-hosted matched on source URL); `ms_enabled` off now renders plain playable markup instead of an empty shell. Added `mediashield_unprotected_player_html` filter + `Renderer::render_unprotected()`. Removed dead `data-ms-untracked`. Hooks 31→32. |
 | 2026-05-11 | audit/manifest.json, audit/manifest.summary.json, audit/derived/, audit/wppqa-baseline-2026-05-11/, audit/FEATURE_AUDIT.md | wp-plugin-onboard refresh: v1→v2.2 manifest (added category_sources, static_analysis, summary, derived/cross-plugin-coupling), wppqa baseline (1 HIGH nonce-no-cap blocking release), Phase 4.7 local-CI scaffold (separate commit) |
-| 2026-05-11 | plan/1.1.0-player-config-filter.md | FREE-slice plan — `mediashield_player_config` filter + stable JS event contract for 1.1.0 |
 | 2026-05-05 | audit/manifest.json, audit/graph.html, audit/ROLE_MATRIX.md | Canonical audit onboard — manifest, Cytoscape graph, role matrix |
 | 2026-05-03 | dist/, languages/, Gruntfile.js | Plain-English docs + WPCS auto-fixes + Grunt dist excludes |
 | 2026-05-01 | .github/, audit/ | Moved CI from GitHub Actions to local-only |
