@@ -648,6 +648,15 @@
 		return url.toString();
 	}
 
+	// One number per Bunny iframe on the page. player.js pairs a player with
+	// its iframe by matching the 'ready' message's src (the embed page's own
+	// location) to iframe.src, so the same video twice on one page gave two
+	// iframes one src: both players took the first iframe's ready and the
+	// second never subscribed, recording nothing (Basecamp 10549332378). A
+	// '#ms<n>' fragment makes each src unique; it is never sent to Bunny, so
+	// tokens and caching are unaffected.
+	var iframeSeq = 0;
+
 	var IframeAdapter = {
 		create: function ( target, sourceUrl, options ) {
 			options = options || {};
@@ -668,7 +677,8 @@
 			};
 
 			var iframe = document.createElement( 'iframe' );
-			iframe.src = bunnyEmbedUrl( sourceUrl, options );
+			var embedUrl = bunnyEmbedUrl( sourceUrl, options );
+			iframe.src   = embedUrl + ( -1 === embedUrl.indexOf( '#' ) ? '#ms' + ( ++iframeSeq ) : '' );
 			iframe.setAttribute( 'frameborder', '0' );
 			// No fullscreen permission, as for Vimeo (MSUX-15): Bunny's player
 			// then draws no fullscreen button under MediaShield's, which is the
@@ -1544,6 +1554,7 @@
 					applyPlayerFeatures( el, adapter );
 					if ( measuresWatch( el, videoId ) ) {
 						el._msTrackingOnly = true;
+						offerResume( el, adapter );
 						startOnFirstPlay( el, videoId, adapter );
 					}
 				} );
@@ -1587,6 +1598,7 @@
 				applyPlayerFeatures( el, playerAdapter );
 				if ( measuresWatch( el, videoId ) ) {
 					el._msTrackingOnly = true;
+					offerResume( el, playerAdapter );
 					startOnFirstPlay( el, videoId, playerAdapter );
 				}
 			} );
@@ -1602,15 +1614,27 @@
 			if ( ! ( playerAdapter._video instanceof HTMLVideoElement ) && shielded( el ) ) {
 				addPlatformShields( el, playerAdapter );
 			}
-			// Where this member stopped, printed by the server so the offer
-			// needs no viewing (Renderer, data-resume-position).
-			var target = el.querySelector( '.ms-player-target' );
-			var resumeAt = target ? parseFloat( target.dataset.resumePosition ) || 0 : 0;
-			if ( resumeAt > 0 && resumeEnabled( el ) ) {
-				showResumePrompt( el, resumeAt, playerAdapter );
-			}
+			offerResume( el, playerAdapter );
 			startOnFirstPlay( el, videoId, playerAdapter );
 		} );
+	}
+
+	/**
+	 * Offer "Resume from m:ss" where this member stopped, printed by the
+	 * server so the offer needs no viewing (Renderer, data-resume-position).
+	 * Standard and Strict always; None and Basic only when a lesson's watch
+	 * rule measures watching, because only then is a stop point recorded
+	 * (Basecamp 10549332499; plain Basic still records nothing).
+	 *
+	 * @param {HTMLElement} el      Player container.
+	 * @param {Object}      adapter Platform adapter.
+	 */
+	function offerResume( el, adapter ) {
+		var target   = el.querySelector( '.ms-player-target' );
+		var resumeAt = target ? parseFloat( target.dataset.resumePosition ) || 0 : 0;
+		if ( resumeAt > 0 && resumeEnabled( el ) ) {
+			showResumePrompt( el, resumeAt, adapter );
+		}
 	}
 
 	/**
