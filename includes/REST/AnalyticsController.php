@@ -155,6 +155,19 @@ class AnalyticsController extends WP_REST_Controller {
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_my_videos' ),
 				'permission_callback' => array( $this, 'logged_in_check' ),
+				'args'                => array(
+					'page'     => array(
+						'type'    => 'integer',
+						'default' => 1,
+						'minimum' => 1,
+					),
+					'per_page' => array(
+						'type'    => 'integer',
+						'default' => 50,
+						'minimum' => 1,
+						'maximum' => 100,
+					),
+				),
 			)
 		);
 	}
@@ -747,7 +760,11 @@ class AnalyticsController extends WP_REST_Controller {
 	}
 
 	/**
-	 * GET /analytics/my-videos — current user's watch history.
+	 * GET /analytics/my-videos — current user's watch history, one page.
+	 *
+	 * Paged like the My Videos block (Basecamp 10554261167): ?page= and
+	 * ?per_page= (default 50, at most 100), the total in X-WP-Total and
+	 * X-WP-TotalPages. The body stays a plain list of videos.
 	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response
@@ -756,26 +773,31 @@ class AnalyticsController extends WP_REST_Controller {
 		global $wpdb;
 
 		$user_id  = get_current_user_id();
+		$per_page = min( 100, max( 1, (int) $request->get_param( 'per_page' ) ) );
+		$page     = max( 1, (int) $request->get_param( 'page' ) );
 		$sessions = "{$wpdb->prefix}ms_watch_sessions";
 		$played_s = SessionManager::played_sql( 's' ); // Only videos the member played (played_sql()).
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT s.video_id, p.post_title,
+		$grouped  = "SELECT s.video_id, p.post_title,
 						MAX( s.completion_pct ) AS completion_pct,
 						MAX( s.max_position ) AS max_position,
 						SUM( s.total_seconds ) AS total_seconds,
 						MAX( s.last_heartbeat ) AS last_watched
 				 FROM {$sessions} s
-				 INNER JOIN {$wpdb->posts} p ON s.video_id = p.ID AND p.post_status = 'publish'
+				 INNER JOIN {$wpdb->posts} p ON s.video_id = p.ID AND p.post_type = 'mediashield_video' AND p.post_status = 'publish'
 				 WHERE s.user_id = %d AND {$played_s}
-				 GROUP BY s.video_id
-				 ORDER BY last_watched DESC",
-				$user_id
+				 GROUP BY s.video_id";
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- Custom table; $grouped holds only table names and played_sql(). Served by idx_user.
+		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM ( {$grouped} ) t", $user_id ) );
+		$rows  = $total ? $wpdb->get_results(
+			$wpdb->prepare(
+				"{$grouped} ORDER BY last_watched DESC, s.video_id DESC LIMIT %d OFFSET %d",
+				$user_id,
+				$per_page,
+				( $page - 1 ) * $per_page
 			)
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		) : array();
+		// phpcs:enable
 
 		$items = array_map(
 			function ( $row ) {
@@ -794,7 +816,10 @@ class AnalyticsController extends WP_REST_Controller {
 			! empty( $rows ) ? $rows : array()
 		);
 
-		return rest_ensure_response( $items );
+		$response = rest_ensure_response( $items );
+		$response->header( 'X-WP-Total', (string) $total );
+		$response->header( 'X-WP-TotalPages', (string) max( 1, (int) ceil( $total / $per_page ) ) );
+		return $response;
 	}
 
 	/**
