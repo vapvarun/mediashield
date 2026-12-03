@@ -43,7 +43,7 @@ final class Abilities {
 			return;
 		}
 		$categories = array(
-			'mediashield-viewing'   => array( __( 'Video viewing', 'mediashield' ), __( 'What a member watched and where to resume.', 'mediashield' ) ),
+			'mediashield-viewing'   => array( __( 'Watch history', 'mediashield' ), __( 'What a member watched and where to resume.', 'mediashield' ) ),
 			'mediashield-library'   => array( __( 'Video library', 'mediashield' ), __( 'Add, protect, tag and organise protected videos and playlists.', 'mediashield' ) ),
 			'mediashield-analytics' => array( __( 'Video analytics', 'mediashield' ), __( 'Who watches what, how far, and any suspicious activity.', 'mediashield' ) ),
 		);
@@ -110,7 +110,7 @@ final class Abilities {
 			'mediashield/list-viewers'          => array( 'GET', $ns . '/analytics/users', 'mediashield-analytics', __( 'List viewers', 'mediashield' ), __( 'Members who watched videos, with their totals, one page at a time.', 'mediashield' ) ),
 			'mediashield/read-viewer'           => array( 'GET', $ns . '/analytics/users/(?P<user_id>\d+)', 'mediashield-analytics', __( 'Read a viewer\'s history', 'mediashield' ), __( 'What one member watched and how far.', 'mediashield' ) ),
 			'mediashield/read-milestones'       => array( 'GET', $ns . '/analytics/milestones', 'mediashield-analytics', __( 'Read watch milestones', 'mediashield' ), __( 'How many viewers reached 25, 50, 75 and 100 percent.', 'mediashield' ) ),
-			'mediashield/end-member-sessions'   => array( 'POST', $ns . '/session/revoke-user', 'mediashield-analytics', __( 'End a member\'s viewing sessions', 'mediashield' ), __( 'Stop every video a member is watching now, for example on a shared account.', 'mediashield' ), array( 'destructive' => true ) ),
+			'mediashield/end-member-sessions'   => array( 'POST', $ns . '/session/revoke-user', 'mediashield-analytics', __( 'End a member\'s playback sessions', 'mediashield' ), __( 'Stop every video a member is watching now, for example on a shared account.', 'mediashield' ), array( 'destructive' => true ) ),
 		);
 
 		/**
