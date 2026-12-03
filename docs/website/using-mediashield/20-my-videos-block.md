@@ -14,7 +14,7 @@ Members see their own progress without asking you. It suits course dashboards an
 
 - Watch history exists only for videos at **Standard** or **Strict** protection. Videos at None or Basic never appear.
 - Only published videos are listed.
-- A title links somewhere only when an integration supplies the page that shows the video. Learnomy does this for lessons. Without one, titles are plain text. See below.
+- Every title links to where the member watches the video, and so does Resume. See below.
 
 ## Add it to a page
 
@@ -49,6 +49,7 @@ Videos have no public page of their own, so MediaShield cannot link to one. In 1
 | Your setup | What members get |
 |------------|------------------|
 | An integration supplies the page, such as the Learnomy lesson that holds the video, or (with Pro) the LearnDash, Tutor LMS or LifterLMS lesson picked in the video's LMS box | The title and Resume link to that page. The player there offers to resume by itself |
+| No integration, but a published page or post shows the video (the Videos list's "Used in") and the member may read it | Since 1.4.5 the title and Resume link to the first such page |
 | Nothing supplies a page, and no page shows the video | Since 1.4.4 the title and Resume open the video on a page of its own, made for that member (the same page the embed links for apps open). The link lasts 12 hours; reloading My Videos makes a fresh one |
 
 To link to your own pages, a developer adds the filter. See [Hooks and Filters](../developer-guide/02-hooks-and-filters.md).

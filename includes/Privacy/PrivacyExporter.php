@@ -100,9 +100,11 @@ class PrivacyExporter {
 				// Group 3b — seconds watched and where the member stopped, per
 				// video (WatchedSpans), one user-meta row, bounded by the
 				// videos watched.
-				foreach ( (array) get_user_meta( (int) $user->ID, \MediaShield\Access\WatchedSpans::META_KEY, true ) as $video_id => $entry ) {
-					if ( ! is_int( $video_id ) ) {
-						continue; // A lesson's copy ("<video>@<lesson>"); the video's own row holds all of it.
+				$watched = get_user_meta( (int) $user->ID, \MediaShield\Access\WatchedSpans::META_KEY, true );
+				// No history (or erased) is '' and (array) '' is [ 0 => '' ]: export nothing (Basecamp 10572509254).
+				foreach ( is_array( $watched ) ? $watched : array() as $video_id => $entry ) {
+					if ( ! is_int( $video_id ) || $video_id < 1 || ! is_array( $entry ) ) {
+						continue; // A lesson's copy ("<video>@<lesson>") or a broken entry; the video's own row holds all of it.
 					}
 					$stop    = \MediaShield\Access\WatchedSpans::stop( (int) $user->ID, (int) $video_id );
 					$items[] = array(

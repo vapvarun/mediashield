@@ -166,6 +166,8 @@ Per-lesson watch progress, protection that covers every lesson on a file, and sa
 * Fix      - Viewers > Stop playback now stops the video: the member's player pauses within about 30 seconds with a short note, and a protected file stops streaming.
 * Fix      - A video added on the classic Add New Video screen with no title takes the platform's title or the file name, instead of saving as "(no title)".
 * Fix      - The Videos screen's protection filter and bulk action show the current site default right after it changes in Settings.
+* Fix      - The personal data export no longer lists an empty "Time Watched" row for a member with no watch history.
+* Fix      - My Videos titles are 40px tap targets on phones, like the filters and Resume.
 * Fix      - Restoring a video or playlist from the Trash brings it back with the status it had, instead of as a draft that every embed reported as unavailable.
 * Fix      - Deactivating or uninstalling clears every MediaShield background job.
 * Fix      - Asking for a video that does not exist answers "Video not found." instead of "not allowed".

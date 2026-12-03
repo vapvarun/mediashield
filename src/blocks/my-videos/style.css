@@ -258,4 +258,11 @@
 	.ms-my-videos__grid {
 		grid-template-columns: 1fr;
 	}
+
+	/* A 40px tap target like the filters and Resume, same look (Basecamp 10572529645). */
+	.ms-my-videos__title a {
+		display: flex;
+		align-items: center;
+		min-height: 40px;
+	}
 }
