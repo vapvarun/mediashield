@@ -998,7 +998,9 @@
       },
       {
         "hook": "mediashield_watched_share",
-        "listeners": ["mediashield-pro: LMS\\LearnDashAdapter::on_watched_share"]
+        "listeners": [
+          "mediashield-pro: LMS\\LearnDashAdapter::on_watched_share"
+        ]
       },
       {
         "hook": "mediashield_user_access_revoked",
@@ -3123,5 +3125,19 @@
     "delta_1_4_4_free_review": "Hand delta (Free 1.4.4 ponytail review, player/sessions/spans): new filter mediashield_measure_watch( false, video_id, post_id ) fired by private Renderer::measures_watch(); data-watch-track printed only when it returns true (Pro LearnDashAdapter::measure_on_lessons answers true on sfwd-lessons/sfwd-topic). WatchedSpans::MEASURED video meta _ms_measured_duration ([user_id => reported seconds] from at most 5 members; reports over 86400 s, or over 2x the median once 3 are kept, ignored; public WatchedSpans::measured( video ) = lower median; seeded from the member's legacy d; WatchedSpans::register() deletes it on added/updated/deleted_post_meta of VideoStatus::SOURCE_KEYS); percent() reads it when _ms_duration is 0. SessionManager::heartbeat(): guests and span-less players add LEAST(30, seconds since last_heartbeat) while playing instead of a flat 30; a heartbeat with progress calls new SourceStatus::clear_if_playing(). SourceStatus::check() asks Vimeo with the stored _ms_source_url and Referer home_url(); Vimeo 403, or 404 with a hashed link, is null; report() keeps the platform's answer (yes|no|unknown) in transient ms_source_check_{id} for 600 s whatever it was, so the platform is called at most once per interval; edit_post is read before the lock, so an editor records an 'unknown' at once; a recorded video clears on 'yes'. VideoCreator::create() saves pending without publish_posts. Final check: SourceStatus::fill_duration() (save_post_mediashield_video 25, rest_after_insert_mediashield_video 20) stores Vimeo's oEmbed duration in _ms_duration when it is 0 (shared private SourceStatus::ask() with check()); Shortcode answers mediashield_shortcode_source_url through a get_post_metadata filter for that render only and no longer writes _ms_source_url per view. player-wrapper.js: YouTube _playing changes only on PLAYING and PAUSED/ENDED; tracking-only players are never held (releaseTrackingOnly() removed); the first-play poll is el._msFirstPlayWatch at 1000 ms, cleared by begin() and rebuildPlayer(). No new routes, options or tables.",
     "honest_upload_143": "1.4.3 (Basecamp 10530929713): UploadManager::upload() takes a MySQL named lock per video (or per user+file) and refuses a concurrent upload with code upload_in_progress (REST 409); /upload/init answers 413 file_too_large when the body exceeded post_max_size. Uploader localizes maxUploadBytes/uploadTarget and checks size before sending.",
     "videos_list_143": "1.4.3 (Basecamp 10530930295): REST\\VideoListController adds ms_list field + ms_platform/ms_protection args on wp/v2/mediashield-videos and POST /videos/bulk; CPT\\VideoUsage batches 'used in' per list page."
+  },
+  "abilities": {
+    "file": "includes/REST/Abilities.php",
+    "filter": "mediashield_abilities",
+    "categories": [
+      "mediashield-viewing",
+      "mediashield-library",
+      "mediashield-analytics"
+    ],
+    "free_count": 28,
+    "pro_file": "mediashield-pro/includes/REST/Abilities.php",
+    "pro_count": 19,
+    "test": "tests/abilities/test-abilities.php",
+    "note": "Each ability runs its REST route in process; permission = the route permission_callback; input = route args. Since 1.4.5 (Basecamp 10565224174)."
   }
 }

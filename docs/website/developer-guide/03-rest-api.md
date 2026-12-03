@@ -152,3 +152,27 @@ Video and playlist meta (`_ms_platform`, `_ms_source_url`, `_ms_protection_level
 Who sees the video meta (since 1.4.2): the addresses that lead to the media (`_ms_source_url`, `_ms_platform_video_id`, `_ms_stream_url`) are returned only to people who can edit that video (`edit_post`). People who can write posts but not edit this video get the other meta, which the Video block picker shows. Visitors and members get no `meta` at all. This holds for every response shape, including `_fields`, `context=edit`, `_embed` and list requests. Writing any video meta needs `edit_post` on that video. The playlist items route (`GET /playlists/{id}/items`) applies the same rule to each item's `source_url`. Player markup never carries a self-hosted video's stored file name (`data-platform-video-id` is empty for `self`) or a direct URL into `uploads/mediashield/`; playback uses the signed `/stream/{id}` URL.
 
 A Media Library file that a self-hosted video plays from is moved into `uploads/mediashield/` and its Media Library item becomes private (see [Background Jobs and WP-CLI](07-background-jobs-and-wp-cli.md)), so `/wp/v2/media` no longer lists it for anyone who cannot read private media.
+
+---
+
+## Abilities (WordPress 6.9+)
+
+Since 1.4.5, every member and owner outcome above is also a WordPress ability, so an AI agent or the WordPress Abilities API can run it. Each ability runs its REST route in the same request: the route's own permission check, validation and messages apply, and the ability's input is the route's own arguments. Run one with `POST /wp-json/wp-abilities/v1/abilities/{name}/run` and `{ "input": { ... } }`, or `GET` for a read that needs no input. MediaShield Pro adds its abilities only while Pro is active.
+
+| Who | Ability | What it does |
+|---|---|---|
+| Member | `mediashield/list-my-videos` | Videos the member watched, how far, and where to resume |
+| Editor (`edit_posts`) | `mediashield/list-videos`, `count-videos`, `read-video`, `find-video-usage` | Read the library, a video's summary and where it is placed |
+| Editor | `mediashield/add-video`, `update-video` | Add a video from its link, or change its title, protection level, required role or length |
+| Editor | `mediashield/set-video-protection`, `restore-videos`, `trash-videos` (destructive) | Up to 100 videos at a time |
+| Editor | `mediashield/list-tags`, `create-tag`, `tag-video`, `untag-video`, `delete-tag` (destructive) | Organise the library |
+| Editor | `mediashield/list-playlists`, `list-playlist-videos`, `add-playlist-video`, `reorder-playlist`, `remove-playlist-video` (destructive) | Build playlists |
+| Administrator | `mediashield/read-settings`, `update-settings` | Default protection, watermark, sessions and lesson completion |
+| Administrator | `mediashield/read-analytics`, `read-video-stats`, `list-viewers`, `read-viewer`, `read-milestones` | Who watched what, and how far |
+| Administrator | `mediashield/end-member-sessions` (destructive) | Stop every video a member is watching now |
+| Administrator (Pro) | `mediashield-pro/read-video-heatmap`, `read-playlist-funnel`, `read-device-breakdown`, `list-live-viewers` | Pro analytics |
+| Administrator (Pro) | `mediashield-pro/list-suspicious-activity`, `dismiss-suspicious-alert`, `mark-member-safe` | Suspicious-activity alerts |
+| Administrator (Pro) | `mediashield-pro/read-milestone-actions`, `update-milestone-actions` | What happens at each watch milestone |
+| Administrator (Pro) | `mediashield-pro/list-platforms`, `list-uploads`, `list-{bunny,youtube,vimeo,wistia}-videos`, `import-{bunny,youtube,vimeo,wistia}-videos` | Browse and import from connected video platforms |
+
+Add your own through the `mediashield_abilities` filter: `name => [ method, full route, category, label, description, [ 'destructive' => bool, 'fixed' => input ] ]`. The player's own routes (sessions, stream, devtools beacon, chunked upload) are not abilities: they are called by the player, not by a person.

@@ -1,0 +1,157 @@
+<?php
+/**
+ * MediaShield abilities, run through /wp-abilities/v1 (1.4.5, Basecamp 10565224174).
+ *
+ * Fails on 1.4.4 (no abilities). Checks: every ability registers, the right ones are
+ * destructive, reads run with no input as admin, subscribers and visitors are refused
+ * where the route refuses them, a member reads their own videos, a missing video gives
+ * the route's 404 and message, and add / protect / tag / trash work end to end.
+ * Creates one video, one tag and one subscriber (qa-rft-msab*) and deletes them by id.
+ *
+ * Run: wp eval-file wp-content/plugins/mediashield/tests/abilities/test-abilities.php
+ *
+ * @package MediaShield\Tests
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+$fails = 0;
+$check = static function ( string $label, bool $ok, $got = '' ) use ( &$fails ) {
+	if ( ! $ok ) {
+		++$fails;
+	}
+	echo ( $ok ? 'PASS ' : 'FAIL ' ) . $label . ( '' !== (string) $got ? '  [got: ' . substr( is_string( $got ) ? $got : wp_json_encode( $got ), 0, 140 ) . ']' : '' ) . "\n";
+};
+
+// One ability run over REST, the way an AI client calls it.
+$run = static function ( string $name, int $user, array $input = array(), string $method = 'GET' ): WP_REST_Response {
+	wp_set_current_user( $user );
+	$request = new WP_REST_Request( $method, '/wp-abilities/v1/abilities/' . $name . '/run' );
+	if ( 'GET' === $method || 'DELETE' === $method ) {
+		$input && $request->set_query_params( array( 'input' => $input ) );
+	} else {
+		// Core reads POST input from the JSON body.
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body( wp_json_encode( array( 'input' => (object) $input ) ) );
+	}
+	return rest_do_request( $request );
+};
+
+$video_id = 0;
+$tag_id   = 0;
+$sub      = wp_insert_user(
+	array(
+		'user_login' => 'qa-rft-msab-sub',
+		'user_pass'  => wp_generate_password(),
+		'user_email' => 'qa-rft-msab-sub@example.test',
+		'role'       => 'subscriber',
+	)
+);
+
+try {
+	$check( 'test subscriber created', ! is_wp_error( $sub ) && $sub > 0, is_wp_error( $sub ) ? $sub->get_error_message() : $sub );
+	$sub = is_wp_error( $sub ) ? 0 : (int) $sub;
+	// A plain subscriber: some sites grant extra caps at runtime (this bench gives every member edit_posts).
+	add_filter(
+		'user_has_cap',
+		static function ( array $caps, array $req, array $args ) use ( $sub ): array {
+			return (int) ( $args[1] ?? 0 ) === $sub ? array_intersect_key( $caps, array( 'read' => 1, 'level_0' => 1, 'subscriber' => 1 ) ) : $caps;
+		},
+		PHP_INT_MAX,
+		3
+	);
+
+	wp_set_current_user( 1 );
+	$names = array_values( array_filter( array_keys( wp_get_abilities() ), static fn( $n ) => str_starts_with( $n, 'mediashield/' ) ) );
+	$pro   = array_values( array_filter( array_keys( wp_get_abilities() ), static fn( $n ) => str_starts_with( $n, 'mediashield-pro/' ) ) );
+	$check( 'Free abilities registered', count( $names ) >= 28, count( $names ) );
+	$check( 'Pro abilities registered when Pro is active', ! defined( 'MEDIASHIELD_PRO_VERSION' ) || count( $pro ) >= 19, count( $pro ) );
+
+	foreach ( array( 'mediashield/trash-videos', 'mediashield/delete-tag', 'mediashield/untag-video', 'mediashield/remove-playlist-video', 'mediashield/end-member-sessions' ) as $n ) {
+		$check( "$n is destructive", ! empty( wp_get_ability( $n )->get_meta()['annotations']['destructive'] ) );
+	}
+	$check( 'list-videos is readonly, not destructive', ! empty( wp_get_ability( 'mediashield/list-videos' )->get_meta()['annotations']['readonly'] ) && empty( wp_get_ability( 'mediashield/list-videos' )->get_meta()['annotations']['destructive'] ) );
+
+	// Every read that needs no input runs with a plain GET as admin; visitors are refused.
+	foreach ( array_merge( $names, $pro ) as $n ) {
+		$ability = wp_get_ability( $n );
+		$schema  = $ability->get_input_schema();
+		if ( empty( $ability->get_meta()['annotations']['readonly'] ) || ! array_key_exists( 'default', $schema ) ) {
+			continue;
+		}
+		$res = $run( $n, 1 );
+		$ok  = 200 === $res->get_status() || ( str_starts_with( $n, 'mediashield-pro/list-' ) && in_array( $res->get_status(), array( 400, 404, 409, 422, 424, 502 ), true ) ); // A platform not connected here answers with its own reason.
+		$check( "$n runs with no input (admin)", $ok, $res->get_status() . ' ' . wp_json_encode( $res->get_data() ) );
+		if ( 'mediashield/list-my-videos' !== $n ) {
+			$check( "$n refused for a subscriber", 200 !== $run( $n, $sub )->get_status() );
+		}
+		$check( "$n refused when logged out", 200 !== $run( $n, 0 )->get_status() );
+	}
+
+	$res = $run( 'mediashield/list-my-videos', $sub );
+	$check( 'a member reads their own videos', 200 === $res->get_status(), $res->get_status() );
+
+	// The route's own error, not an empty 500.
+	$res = $run( 'mediashield/add-playlist-video', 1, array( 'playlist_id' => 999999999, 'video_id' => 1 ), 'POST' );
+	$d   = (array) $res->get_data();
+	$check( 'unknown playlist: the route\'s own status and message', $res->get_status() >= 400 && $res->get_status() < 500 && '' !== (string) ( $d['message'] ?? '' ), $res->get_status() . ' ' . wp_json_encode( $d ) );
+
+	// Owner flow: add a video, protect it, tag it, trash it.
+	$res      = $run(
+		'mediashield/add-video',
+		1,
+		array(
+			'title'  => 'qa-rft-msab video',
+			'status' => 'publish',
+			'meta'   => array(
+				'_ms_platform'          => 'youtube',
+				'_ms_platform_video_id' => 'aqz-KE-bpKQ',
+				'_ms_source_url'        => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+			),
+		),
+		'POST'
+	);
+	$video_id = (int) ( $res->get_data()['id'] ?? 0 );
+	$check( 'add-video creates a library video', 201 === $res->get_status() || ( 200 === $res->get_status() && $video_id > 0 ), $res->get_status() . ' ' . $video_id );
+	$check( 'a subscriber cannot add a video', 200 !== $run( 'mediashield/add-video', $sub, array( 'title' => 'x' ), 'POST' )->get_status() );
+
+	if ( $video_id ) {
+		$res = $run( 'mediashield/set-video-protection', 1, array( 'ids' => array( $video_id ), 'level' => 'standard' ), 'POST' );
+		$check( 'set-video-protection stores the level', 200 === $res->get_status() && 'standard' === get_post_meta( $video_id, '_ms_protection_level', true ), $res->get_status() . ' ' . get_post_meta( $video_id, '_ms_protection_level', true ) );
+		$check( 'set-video-protection does not take an action input', ! isset( wp_get_ability( 'mediashield/set-video-protection' )->get_input_schema()['properties']['action'] ) );
+
+		$res = $run( 'mediashield/read-video', 1, array( 'id' => $video_id ) );
+		$check( 'read-video answers for the new video', 200 === $res->get_status(), $res->get_status() );
+
+		$res    = $run( 'mediashield/create-tag', 1, array( 'name' => 'qa-rft-msab tag' ), 'POST' );
+		$tag_id = (int) ( ( (array) $res->get_data() )['id'] ?? 0 );
+		$check( 'create-tag', $tag_id > 0, $res->get_status() . ' ' . wp_json_encode( $res->get_data() ) );
+		if ( $tag_id ) {
+			$res = $run( 'mediashield/tag-video', 1, array( 'video_id' => $video_id, 'tag_id' => $tag_id ), 'POST' );
+			$check( 'tag-video', $res->get_status() < 300, $res->get_status() . ' ' . wp_json_encode( $res->get_data() ) );
+			$res = $run( 'mediashield/untag-video', 1, array( 'video_id' => $video_id, 'tag_id' => $tag_id ), 'DELETE' );
+			$check( 'untag-video', $res->get_status() < 300, $res->get_status() . ' ' . wp_json_encode( $res->get_data() ) );
+		}
+
+		$check( 'a subscriber cannot trash a video', 200 !== $run( 'mediashield/trash-videos', $sub, array( 'ids' => array( $video_id ) ), 'POST' )->get_status() );
+		$res = $run( 'mediashield/trash-videos', 1, array( 'ids' => array( $video_id ) ), 'POST' );
+		$check( 'trash-videos moves it to the trash', 200 === $res->get_status() && 'trash' === get_post_status( $video_id ), $res->get_status() . ' ' . get_post_status( $video_id ) );
+	}
+} catch ( \Throwable $e ) {
+	$check( 'no exception', false, $e->getMessage() . ' @' . $e->getFile() . ':' . $e->getLine() );
+} finally {
+	wp_set_current_user( 1 );
+	if ( $video_id ) {
+		wp_delete_post( $video_id, true );
+	}
+	if ( $tag_id ) {
+		$run( 'mediashield/delete-tag', 1, array( 'id' => $tag_id ), 'DELETE' );
+	}
+	if ( $sub > 0 ) {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $sub );
+	}
+	wp_set_current_user( 1 );
+	echo 'cleanup: video ' . ( $video_id && ! get_post( $video_id ) ? 'deleted' : ( $video_id ? 'LEFT ' . $video_id : 'none' ) ) . ', test users left=' . count( get_users( array( 'search' => 'qa-rft-msab*', 'search_columns' => array( 'user_login' ) ) ) ) . "\n";
+	echo $fails ? "RESULT: $fails FAILED\n" : "RESULT: ALL PASS\n";
+}
