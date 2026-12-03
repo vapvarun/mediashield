@@ -61,7 +61,7 @@ Run each under: connection dropped (`route.abort`), a 502 HTML page, an 8-10 s s
 | A5 | Videos list: GET /wp/v2/mediashield-videos | PASS (no count, Try again) | PASS (no count, Try again) | not walked | not walked | not walked |
 | A6/M2 | POST /mediashield/v1/session/start, heartbeat, end | PASS (start: calm sentence + Try again, retry plays) | PASS (start + heartbeat: calm sentence + Try again) | not walked | not walked | not walked |
 | A6/M2 | GET /mediashield/v1/stream/{id}/url refresh | not walked | not walked | not walked | not walked | not walked |
-| A7 | GET /analytics/overview, /analytics/users, viewer detail | not walked | Fixed in fff8a05 (calm sentence + Try again on every admin screen), re-walk pending (card:10573079081) | not walked | not walked | not walked |
+| A7 | GET /analytics/overview, /analytics/users, viewer detail | not walked | PASS on re-walk 2026-12-04 (fff8a05): calm sentence + Try again; range change re-requests (card:10573079081) | not walked | not walked | not walked |
 | A8 | revoke session (POST /session/revoke-user); Tools export/erase (core AJAX) | PASS (revoke: calm sentence, Stop playback stays, retry stops) | not walked | not walked | not walked | not walked |
 | A10 | Bunny connect, Save and test | not walked | not walked | not walked | not walked | not walked |
 | M5 | My Videos paging | not walked | not walked | not walked | not walked | not walked |
