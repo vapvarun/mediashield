@@ -29,6 +29,7 @@ Chart.register( LineController, LineElement, PointElement, LinearScale, Category
 import Icon from '../components/Icon';
 import FirstRunSteps, { showFirstRun } from '../components/FirstRunSteps';
 import { restUrl } from '../utils/rest';
+import LoadError from '../components/LoadError';
 
 const config = window.mediashieldAdmin || {};
 
@@ -132,6 +133,8 @@ const Dashboard = () => {
 	const [ data, setData ] = useState( null );
 	const [ loading, setLoading ] = useState( true );
 	const [ error, setError ] = useState( '' );
+	// Try again re-runs the load without a page reload (Basecamp 10573079081).
+	const [ attempt, setAttempt ] = useState( 0 );
 	const chartRef = useRef( null );
 	const chartInstance = useRef( null );
 
@@ -163,7 +166,7 @@ const Dashboard = () => {
 		return () => {
 			cancelled = true;
 		};
-	}, [ period ] );
+	}, [ period, attempt ] );
 
 	// Check whether we have real chart data.
 	const chartData = data?.sessions_chart || [];
@@ -311,9 +314,7 @@ const Dashboard = () => {
 			) }
 
 			{ error && (
-				<div className="mediashield-notice mediashield-notice--error">
-					{ error }
-				</div>
+				<LoadError message={ error } onRetry={ () => setAttempt( ( n ) => n + 1 ) } />
 			) }
 
 			{ ! loading && ! error && showFirstRun( data?.first_run ) && (

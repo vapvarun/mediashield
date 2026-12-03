@@ -13,6 +13,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { decodeEntities } from '@wordpress/html-entities';
 import Icon from '../components/Icon';
 import PlaylistItemsModal from '../components/PlaylistItemsModal';
+import LoadError from '../components/LoadError';
 
 const config = window.mediashieldAdmin || {};
 const PER_PAGE = 20;
@@ -86,9 +87,7 @@ const Playlists = () => {
 			) }
 
 			{ error && (
-				<div className="mediashield-notice mediashield-notice--error">
-					{ error }
-				</div>
+				<LoadError message={ error } onRetry={ () => setRefresh( ( n ) => n + 1 ) } />
 			) }
 
 			{ ! loading && ! error && (

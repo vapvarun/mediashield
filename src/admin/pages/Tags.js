@@ -16,6 +16,7 @@ import { store as noticesStore } from '@wordpress/notices';
 import apiFetch from '@wordpress/api-fetch';
 import { restUrl } from '../utils/rest';
 import Icon from '../components/Icon';
+import LoadError from '../components/LoadError';
 
 const config = window.mediashieldAdmin || {};
 const PER_PAGE = 50;
@@ -182,9 +183,7 @@ const Tags = () => {
 			) }
 
 			{ error && (
-				<div className="mediashield-notice mediashield-notice--error">
-					{ error }
-				</div>
+				<LoadError message={ error } onRetry={ fetchTags } />
 			) }
 
 			{ ! loading && ! error && (
