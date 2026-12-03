@@ -50,6 +50,43 @@ class VideoPostType {
 		// who only need the structured fields we already render. Users who
 		// want it back can flip it on via Screen Options at any time.
 		add_action( 'add_meta_boxes_mediashield_video', array( __CLASS__, 'hide_default_meta_boxes' ), 100 );
+		// WordPress 5.6+ restores every trashed post as a draft, and a draft video
+		// is unavailable in every embed. Restore to the status it had (Basecamp 10570411548).
+		add_filter( 'wp_untrash_post_status', array( __CLASS__, 'untrash_to_previous_status' ), 10, 3 );
+	}
+
+	/**
+	 * Permission for a REST route about one video: someone allowed to use the
+	 * route hears "Video not found." (404) for a missing id, never a misleading
+	 * "not allowed"; anyone else learns nothing about which ids exist.
+	 *
+	 * @param int    $video_id Video id from the route.
+	 * @param bool   $allowed  Whether the caller may use this route at all.
+	 * @param string $item_cap Per-video capability to check, '' for none.
+	 * @return bool|\WP_Error
+	 */
+	public static function rest_video_gate( int $video_id, bool $allowed, string $item_cap = '' ) {
+		if ( ! $allowed ) {
+			return false;
+		}
+		if ( 'mediashield_video' !== get_post_type( $video_id ) ) {
+			return new \WP_Error( 'mediashield_video_not_found', __( 'Video not found.', 'mediashield' ), array( 'status' => 404 ) );
+		}
+		return '' === $item_cap || current_user_can( $item_cap, $video_id );
+	}
+
+	/**
+	 * Which status a restored MediaShield video or playlist returns to: the one
+	 * it had before it was trashed. Other post types keep WordPress's default.
+	 *
+	 * @param string $new_status      Status WordPress would restore to (draft).
+	 * @param int    $post_id         Post being restored.
+	 * @param string $previous_status Status stored when it was trashed.
+	 * @return string
+	 */
+	public static function untrash_to_previous_status( $new_status, $post_id, $previous_status ) {
+		$ours = in_array( get_post_type( (int) $post_id ), array( 'mediashield_video', 'mediashield_playlist' ), true );
+		return $ours && '' !== (string) $previous_status ? (string) $previous_status : $new_status;
 	}
 
 	/**

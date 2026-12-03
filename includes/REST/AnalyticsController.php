@@ -68,7 +68,9 @@ class AnalyticsController extends WP_REST_Controller {
 			array(
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_video_stats' ),
-				'permission_callback' => array( $this, 'admin_check' ),
+				'permission_callback' => function ( WP_REST_Request $request ) {
+					return \MediaShield\CPT\VideoPostType::rest_video_gate( (int) $request['id'], $this->admin_check( $request ) );
+				},
 			)
 		);
 

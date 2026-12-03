@@ -110,8 +110,7 @@ class VideoListController extends WP_REST_Controller {
 					return rest_ensure_response( array( 'places' => VideoUsage::all_for_video( (int) $request['id'] ) ) );
 				},
 				'permission_callback' => static function ( WP_REST_Request $request ) {
-					$id = (int) $request['id'];
-					return 'mediashield_video' === get_post_type( $id ) && current_user_can( 'edit_post', $id );
+					return \MediaShield\CPT\VideoPostType::rest_video_gate( (int) $request['id'], current_user_can( 'edit_posts' ), 'edit_post' );
 				},
 				'args'                => array(
 					'id' => array(

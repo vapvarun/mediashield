@@ -86,7 +86,7 @@ class VideoSummaryController extends WP_REST_Controller {
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'summary_response' ),
 				'permission_callback' => static function ( WP_REST_Request $request ) {
-					return current_user_can( 'edit_posts' ) && current_user_can( 'read_post', (int) $request['id'] );
+					return \MediaShield\CPT\VideoPostType::rest_video_gate( (int) $request['id'], current_user_can( 'edit_posts' ), 'read_post' );
 				},
 				'args'                => array(
 					// The post being edited, left out of "used on N other pages".
