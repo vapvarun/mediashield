@@ -89,6 +89,8 @@ class Plugin {
 		// REST API.
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
 		add_filter( 'rest_post_dispatch', array( $this, 'no_store_rest_response' ), 10, 3 );
+		// Every member and owner outcome as a WordPress ability (WordPress 6.9+).
+		\MediaShield\REST\Abilities::register();
 
 		// Gutenberg blocks + shortcode.
 		VideoBlock::register();

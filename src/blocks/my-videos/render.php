@@ -240,7 +240,7 @@ $view_url = static fn( string $f, int $p = 1 ): string => add_query_arg(
 			<?php endif; ?>
 			<span class="ms-my-videos__page-info">
 				<?php
-				/* translators: 1: current page, 2: total pages. */
+				/* translators: 1: current page, 2: total number of pages */
 				printf( esc_html__( 'Page %1$d of %2$d', 'mediashield' ), (int) $page, (int) $pages );
 				?>
 			</span>

@@ -134,7 +134,8 @@
         "GET /mediashield/v1/videos/(?P<id>\\d+)/stats": {
             "audience": "admin",
             "capability": "manage_options",
-            "permission_callback": "MediaShield\\REST\\AnalyticsController::admin_check",
+            "note": "manage_options (AnalyticsController::admin_check) AND the id is a video; a missing video answers 404 (VideoPostType::rest_video_gate).",
+            "permission_callback": "Closure",
             "object_id": true,
             "writes": false
         },

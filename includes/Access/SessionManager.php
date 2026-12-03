@@ -23,6 +23,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class SessionManager {
 
+	/** User meta: when Viewers > Stop playback last ended this member's viewings (Unix time). */
+	public const STOPPED_META = '_ms_playback_stopped_at';
+
 	/**
 	 * Tries of a member's session start when the database ends it as a deadlock victim.
 	 */
@@ -245,14 +248,14 @@ class SessionManager {
 				$wpdb->query( 'COMMIT' );
 				$report();
 
-				WatchedSpans::start( $user_id, $video_id );
+				WatchedSpans::start( $user_id, $video_id, self::progress_context( $video_id ) );
 
 				return array(
-					'session_token'   => self::generate_token( (int) $existing->id, $video_id, $user_id, $existing->started_at ),
+					'session_token'   => self::generate_token( (int) $existing->id, $video_id, $user_id, $existing->started_at, self::progress_context( $video_id ) ),
 					'session_id'      => (int) $existing->id,
 					// The place from the last viewing that played, not this
 					// session's own (a reload without play left it at 0).
-					'resume_position' => self::resume_enabled( $video_id ) ? self::last_played_position( $video_id, $user_id ) : 0.0,
+					'resume_position' => self::resume_enabled( $video_id ) ? self::last_played_position( $video_id, $user_id, self::progress_context( $video_id ) ) : 0.0,
 					'is_resumed'      => true,
 				);
 			}
@@ -283,7 +286,7 @@ class SessionManager {
 			// Resume from the last viewing that actually played. Every page view
 			// opens a session at 0, so "the newest session" lost the place after
 			// one visit without pressing play (Basecamp 10531602227).
-			$resume_position = self::resume_enabled( $video_id ) ? self::last_played_position( $video_id, $user_id ) : 0.0;
+			$resume_position = self::resume_enabled( $video_id ) ? self::last_played_position( $video_id, $user_id, self::progress_context( $video_id ) ) : 0.0;
 
 			// Parse device info from user agent.
 			$device_type = self::parse_device_type( $ua );
@@ -327,9 +330,9 @@ class SessionManager {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Transaction commit.
 			$wpdb->query( 'COMMIT' );
 			$report();
-			WatchedSpans::start( $user_id, $video_id );
+			WatchedSpans::start( $user_id, $video_id, self::progress_context( $video_id ) );
 
-			$token = self::generate_token( $session_id, $video_id, $user_id, $now );
+			$token = self::generate_token( $session_id, $video_id, $user_id, $now, self::progress_context( $video_id ) );
 
 			/**
 			 * Fires when a new watch session starts.
@@ -571,8 +574,9 @@ class SessionManager {
 		// from every report: heartbeat, pause-time beats and the end beacon.
 		$user_id  = (int) $parsed['user_id'];
 		// The member's watched share before this report, for mediashield_watched_share below.
-		$share_before = ( $user_id > 0 && $spans ) ? WatchedSpans::percent( $user_id, (int) $parsed['video_id'] ) : 0;
-		$accepted = $user_id > 0 ? WatchedSpans::record( $user_id, (int) $parsed['video_id'], $spans ?? array(), $effective_duration, $position ) : 0.0;
+		// Measured where it plays: a lesson's own share, so watching the video elsewhere never stands in for it.
+		$share_before = ( $user_id > 0 && $spans ) ? WatchedSpans::percent( $user_id, (int) $parsed['video_id'], 0.0, (string) $parsed['context'] ) : 0;
+		$accepted = $user_id > 0 ? WatchedSpans::record( $user_id, (int) $parsed['video_id'], $spans ?? array(), $effective_duration, $position, $parsed['context'] ) : 0.0;
 		// A guest or a player without span reports: the time since the last
 		// report, at most one 30 s beat, while playing. A flat 30 per beat
 		// stored a 6 s guest viewing as 30 s, since the early beat at 5 s
@@ -626,23 +630,25 @@ class SessionManager {
 		// 10552055677). Only on a report that added watched time, so a
 		// paused player or a finished lesson costs nothing.
 		if ( $rows > 0 && $accepted > 0 ) {
-			$share_after = WatchedSpans::percent( $user_id, (int) $parsed['video_id'] );
+			$share_after = WatchedSpans::percent( $user_id, (int) $parsed['video_id'], 0.0, (string) $parsed['context'] );
 			if ( $share_after > $share_before ) {
 				/**
 				 * Fires when a member's watched share of a video grows.
 				 *
 				 * The share is time actually watched (WatchedSpans::percent()),
 				 * the measure of "Require X% watched", not the furthest point.
+				 * With a context (a lesson) it is that lesson's own share (1.4.5).
 				 *
 				 * @since 1.4.4
 				 *
 				 * @param int $user_id      Member.
 				 * @param int $video_id     Video CPT post ID.
-				 * @param int $share_after  Watched percent now.
-				 * @param int $share_before Watched percent before this report.
-				 * @param int $session_id   Session row ID.
+				 * @param int $share_after  Watched percent now, where it played.
+				 * @param int $share_before Watched percent before this report, where it played.
+				 * @param int    $session_id   Session row ID.
+				 * @param string $context      Where it played ("learndash_lesson:42"), '' for the video alone (since 1.4.5).
 				 */
-				do_action( 'mediashield_watched_share', $user_id, (int) $parsed['video_id'], $share_after, $share_before, (int) $parsed['session_id'] );
+				do_action( 'mediashield_watched_share', $user_id, (int) $parsed['video_id'], $share_after, $share_before, (int) $parsed['session_id'], (string) $parsed['context'] );
 			}
 		}
 
@@ -662,11 +668,11 @@ class SessionManager {
 	 * @param int $user_id  Viewer.
 	 * @return float Seconds.
 	 */
-	public static function resume_position( int $video_id, int $user_id ): float {
+	public static function resume_position( int $video_id, int $user_id, string $context = '' ): float {
 		if ( $user_id <= 0 || ! self::resume_enabled( $video_id ) ) {
 			return 0.0;
 		}
-		return self::last_played_position( $video_id, $user_id );
+		return self::last_played_position( $video_id, $user_id, $context );
 	}
 
 	/**
@@ -682,17 +688,18 @@ class SessionManager {
 	 *
 	 * @since 1.4.3
 	 *
-	 * @param int $video_id Video CPT post ID.
-	 * @param int $user_id  Viewer.
+	 * @param int    $video_id Video CPT post ID.
+	 * @param int    $user_id  Viewer.
+	 * @param string $context  A lesson ("learnomy_lesson:42"): its own stop, 0 when it has none.
 	 * @return float Seconds.
 	 */
-	public static function last_played_position( int $video_id, int $user_id ): float {
+	public static function last_played_position( int $video_id, int $user_id, string $context = '' ): float {
 		if ( $video_id <= 0 || $user_id <= 0 ) {
 			return 0.0;
 		}
-		$stop = WatchedSpans::stop( $user_id, $video_id );
-		if ( null !== $stop ) {
-			return $stop;
+		$stop = WatchedSpans::stop( $user_id, $video_id, $context );
+		if ( null !== $stop || '' !== $context ) {
+			return (float) $stop;
 		}
 		global $wpdb;
 		$table  = $wpdb->prefix . 'ms_watch_sessions';
@@ -771,12 +778,12 @@ class SessionManager {
 	 * @param int $user_id  Member; 0 (a guest) has watched nothing.
 	 * @return array{required: int, watched: int, met: bool}|null Null when the rule is off or there is no video.
 	 */
-	public static function watch_requirement( int $video_id, int $user_id ): ?array {
+	public static function watch_requirement( int $video_id, int $user_id, string $context = '' ): ?array {
 		$required = (int) \MediaShield\Core\Settings::get( 'ms_lms_require_watch_pct' );
 		if ( $required <= 0 || $video_id <= 0 ) {
 			return null;
 		}
-		$watched = $user_id > 0 ? WatchedSpans::percent( $user_id, $video_id ) : 0;
+		$watched = $user_id > 0 ? WatchedSpans::percent( $user_id, $video_id, 0.0, $context ) : 0;
 		return array(
 			'required' => $required,
 			'watched'  => $watched,
@@ -846,6 +853,10 @@ class SessionManager {
 	public static function revoke_user( int $user_id ): int {
 		global $wpdb;
 
+		// Every viewing and stream link opened before now ends: the player's next
+		// heartbeat is told so and pauses, and the stream refuses its next range.
+		update_user_meta( $user_id, self::STOPPED_META, time() );
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom table bulk update.
 		$count = (int) $wpdb->query(
 			$wpdb->prepare(
@@ -884,12 +895,24 @@ class SessionManager {
 	 * @param string $created_ts Created timestamp (MySQL datetime).
 	 * @return string HMAC token.
 	 */
-	private static function generate_token( int $session_id, int $video_id, int $user_id, string $created_ts ): string {
+	private static function generate_token( int $session_id, int $video_id, int $user_id, string $created_ts, string $context = '' ): string {
 		$ts      = strtotime( $created_ts );
-		$payload = "{$session_id}|{$video_id}|{$user_id}|{$ts}";
+		$payload = "{$session_id}|{$video_id}|{$user_id}|{$ts}" . ( '' !== $context ? "|{$context}" : '' );
 		$hmac    = hash_hmac( 'sha256', $payload, AUTH_SALT );
 
 		return "{$payload}|{$hmac}";
+	}
+
+	/**
+	 * Was this member's playback stopped (Viewers > Stop playback) at or after $since?
+	 *
+	 * @param int $user_id Member.
+	 * @param int $since   Unix time the viewing or stream link started.
+	 * @return bool
+	 */
+	public static function playback_stopped_since( int $user_id, int $since ): bool {
+		$stopped = $user_id > 0 ? (int) get_user_meta( $user_id, self::STOPPED_META, true ) : 0;
+		return $stopped > 0 && $stopped >= $since;
 	}
 
 	/**
@@ -902,16 +925,22 @@ class SessionManager {
 	public static function validate_token( string $token, int $max_age_seconds = 86400 ) {
 		$parts = explode( '|', $token );
 
-		if ( count( $parts ) !== 5 ) {
+		// Five parts, or six with the lesson the player is in (1.4.5).
+		if ( count( $parts ) !== 5 && count( $parts ) !== 6 ) {
 			return false;
 		}
 
-		list( $session_id, $video_id, $user_id, $ts, $hmac ) = $parts;
+		$hmac    = array_pop( $parts );
+		$context = 5 === count( $parts ) ? array_pop( $parts ) : '';
+		list( $session_id, $video_id, $user_id, $ts ) = $parts;
+		if ( '' !== $context && null === AccessControl::parse_context( $context ) ) {
+			return false;
+		}
 
 		// Sign the fields exactly as received. Casting the timestamp first let
 		// "1700000000x" and "+1700000000" validate as the same token, so one
 		// session had endless spellings (and endless rate-limit buckets).
-		$payload       = "{$session_id}|{$video_id}|{$user_id}|{$ts}";
+		$payload       = "{$session_id}|{$video_id}|{$user_id}|{$ts}" . ( '' !== $context ? "|{$context}" : '' );
 		$expected_hmac = hash_hmac( 'sha256', $payload, AUTH_SALT );
 
 		if ( ! hash_equals( $expected_hmac, $hmac ) ) {
@@ -929,7 +958,50 @@ class SessionManager {
 			'video_id'   => (int) $video_id,
 			'user_id'    => (int) $user_id,
 			'created_ts' => gmdate( 'Y-m-d H:i:s', $ts ),
+			'context'    => $context,
 		);
+	}
+
+	/**
+	 * The lesson a viewing belongs to, for its own progress, or '' for a
+	 * standalone video (a post's context is the page, not a lesson).
+	 *
+	 * Kept only when an integration vouches that the lesson exists and plays
+	 * this video (`mediashield_progress_context_valid`). Anything else, a
+	 * made-up `ms_context` included, records on the video alone, so a member
+	 * cannot grow their watch record without limit (Basecamp 10571128863).
+	 *
+	 * @param int $video_id Video CPT post ID.
+	 * @return string "type:id" or ''.
+	 */
+	public static function progress_context( int $video_id ): string {
+		$context = AccessControl::context();
+		if ( 'post' === $context['type'] || $context['id'] <= 0 || $video_id <= 0 ) {
+			return '';
+		}
+		// Start, resume, the token and the REST answer all ask: vouch once a request.
+		static $answers = array();
+		$key            = $video_id . '|' . AccessControl::context_string();
+		if ( isset( $answers[ $key ] ) ) {
+			return $answers[ $key ];
+		}
+		/**
+		 * Is this watch context a real lesson that plays this video?
+		 *
+		 * Integrations that put the player in their lessons answer for their own
+		 * context type (Learnomy: learnomy_lesson, LearnDash: learndash_lesson).
+		 * Default false: an unknown context records on the video alone.
+		 *
+		 * @since 1.4.5
+		 *
+		 * @param bool   $valid    Default false.
+		 * @param string $type     Context type, e.g. 'learnomy_lesson'.
+		 * @param int    $id       Context id.
+		 * @param int    $video_id Video CPT post ID.
+		 */
+		$valid           = (bool) apply_filters( 'mediashield_progress_context_valid', false, $context['type'], $context['id'], $video_id );
+		$answers[ $key ] = $valid ? AccessControl::context_string() : '';
+		return $answers[ $key ];
 	}
 
 	/**

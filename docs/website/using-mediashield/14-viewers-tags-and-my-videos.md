@@ -47,7 +47,7 @@ Place the **MediaShield My Videos** block (search the inserter for "My Videos"),
 [mediashield_my_videos]
 ```
 
-It shows a grid of the videos the signed-in member has watched, with a progress bar and the filters All, In Progress and Completed. Visitors who are not logged in are asked to log in. Only videos that are published and recorded at Standard or Strict appear. Titles link to a watch page only when an integration supplies one. Full steps are in [Show Members Their Progress with My Videos](20-my-videos-block.md).
+It shows a grid of the videos the signed-in member has watched, with a progress bar and the filters All, In Progress and Completed. Visitors who are not logged in are asked to log in. Only videos that are published and recorded at Standard or Strict appear. Each title and its Resume button link to where the member watches the video: the lesson an integration names, otherwise the first published page or post that shows it, otherwise a page of its own. Full steps are in [Show Members Their Progress with My Videos](20-my-videos-block.md).
 
 ## What viewers see
 

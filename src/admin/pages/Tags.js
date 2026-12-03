@@ -16,6 +16,7 @@ import { store as noticesStore } from '@wordpress/notices';
 import apiFetch from '@wordpress/api-fetch';
 import { restUrl } from '../utils/rest';
 import Icon from '../components/Icon';
+import LoadError from '../components/LoadError';
 
 const config = window.mediashieldAdmin || {};
 const PER_PAGE = 50;
@@ -182,9 +183,7 @@ const Tags = () => {
 			) }
 
 			{ error && (
-				<div className="mediashield-notice mediashield-notice--error">
-					{ error }
-				</div>
+				<LoadError message={ error } onRetry={ fetchTags } />
 			) }
 
 			{ ! loading && ! error && (
@@ -286,7 +285,7 @@ const Tags = () => {
 					{ totalPages > 1 && (
 						<nav className="mediashield-pagination" aria-label={ __( 'Tag pages', 'mediashield' ) }>
 							<span className="mediashield-pagination__info">
-								{ sprintf( /* translators: 1: current page, 2: number of pages. */ __( 'Page %1$d of %2$d', 'mediashield' ), page, totalPages ) }
+								{ sprintf( /* translators: 1: current page, 2: total number of pages */ __( 'Page %1$d of %2$d', 'mediashield' ), page, totalPages ) }
 							</span>
 							<div className="mediashield-pagination__buttons">
 								<Button variant="secondary" size="small" disabled={ page <= 1 } onClick={ () => setPage( ( p ) => Math.max( 1, p - 1 ) ) }>

@@ -28,10 +28,28 @@ use MediaShield\Support\Platforms;
 class PlayerWrapper {
 
 	/**
+	 * The embeds the wrapper recognises, platform => pattern. Iframe patterns
+	 * capture the src in group 1. One list for the page buffer and for content
+	 * rendered elsewhere (withhold_in_content()), so the two never disagree.
+	 */
+	private const EMBED_PATTERNS = array(
+		'youtube' => '/<iframe[^>]*\ssrc=["\']([^"\']*(?:youtube\.com\/embed|youtube-nocookie\.com\/embed)[^"\']*)["\'][^>]*><\/iframe>/i',
+		'vimeo'   => '/<iframe[^>]*\ssrc=["\']([^"\']*player\.vimeo\.com\/video[^"\']*)["\'][^>]*><\/iframe>/i',
+		'bunny'   => '/<iframe[^>]*\ssrc=["\']([^"\']*(?:iframe|player)\.mediadelivery\.net[^"\']*)["\'][^>]*><\/iframe>/i',
+		'wistia'  => '/<div[^>]*class=["\'][^"\']*wistia_embed\s+wistia_async_([a-z0-9]+)[^"\']*["\'][^>]*>.*?<\/div>/is',
+		'self'    => '/<video[^>]*>.*?<\/video>/is',
+	);
+
+	/**
 	 * Register the output buffer hook.
 	 */
 	public static function register(): void {
 		add_action( 'template_redirect', array( __CLASS__, 'start_buffer' ) );
+		// Post content leaves the single page too: archives, search, feeds, the
+		// REST API's content.rendered, excerpts. Withhold a gated video there
+		// as well (Basecamp 10571128793). Late, after oEmbed and blocks render.
+		add_filter( 'the_content', array( __CLASS__, 'withhold_in_content' ), 99 );
+		add_filter( 'the_excerpt', array( __CLASS__, 'withhold_in_content' ), 99 );
 	}
 
 	/**
@@ -203,40 +221,10 @@ class PlayerWrapper {
 		// Video content detected in output buffer — enqueue assets.
 		Assets::enqueue();
 
-		// YouTube iframes (including nocookie).
-		$html = self::wrap_platform(
-			$html,
-			'/<iframe[^>]*\ssrc=["\']([^"\']*(?:youtube\.com\/embed|youtube-nocookie\.com\/embed)[^"\']*)["\'][^>]*><\/iframe>/i',
-			'youtube'
-		);
-
-		// Vimeo iframes.
-		$html = self::wrap_platform(
-			$html,
-			'/<iframe[^>]*\ssrc=["\']([^"\']*player\.vimeo\.com\/video[^"\']*)["\'][^>]*><\/iframe>/i',
-			'vimeo'
-		);
-
-		// Bunny Stream iframes.
-		$html = self::wrap_platform(
-			$html,
-			'/<iframe[^>]*\ssrc=["\']([^"\']*(?:iframe|player)\.mediadelivery\.net[^"\']*)["\'][^>]*><\/iframe>/i',
-			'bunny'
-		);
-
-		// Wistia embeds.
-		$html = self::wrap_platform(
-			$html,
-			'/<div[^>]*class=["\'][^"\']*wistia_embed\s+wistia_async_([a-z0-9]+)[^"\']*["\'][^>]*>.*?<\/div>/is',
-			'wistia'
-		);
-
-		// Self-hosted <video> tags.
-		$html = self::wrap_platform(
-			$html,
-			'/<video[^>]*>.*?<\/video>/is',
-			'self'
-		);
+		// YouTube (incl. nocookie), Vimeo, Bunny Stream, Wistia, self-hosted <video>.
+		foreach ( self::EMBED_PATTERNS as $platform => $pattern ) {
+			$html = self::wrap_platform( $html, $pattern, $platform );
+		}
 
 		return $html;
 	}
@@ -278,14 +266,7 @@ class PlayerWrapper {
 					}
 				}
 
-				// Self-hosted <video> tags carry no platform ID, so identify them by
-				// their source URL — which is what the CPT stores for them.
-				$src_url           = ( 'self' === $platform )
-					? self::extract_source_url( $embed )
-					: ( $matches[1] ?? '' );
-				$platform_video_id = self::extract_video_id( $src_url, $platform );
-
-				$video_post_id = self::find_video_post_id( $platform, $platform_video_id, $src_url );
+				list( $video_post_id, $src_url, $platform_video_id ) = self::resolve_embed( $matches, $platform );
 
 				// Not a MediaShield-managed video. Leave the markup exactly as the
 				// theme or another plugin emitted it: wrapping a video we do not own
@@ -353,8 +334,8 @@ class PlayerWrapper {
 				// path: the client never learns it should show that gate, so
 				// the visitor just meets a player that refuses to stream. Same
 				// filter, same attribute, so both render paths agree.
-				$access_type      = (string) apply_filters( 'mediashield_player_access_type', '', $video_post_id );
-				$access_type_attr = '' !== $access_type
+				$access_type       = (string) apply_filters( 'mediashield_player_access_type', '', $video_post_id );
+				$access_type_attr  = '' !== $access_type
 					? ' data-access-type="' . esc_attr( $access_type ) . '"'
 					: '';
 				$access_type_attr .= Renderer::guest_allowed_attr( $video_post_id );
@@ -405,6 +386,82 @@ class PlayerWrapper {
 			},
 			$html
 		);
+	}
+
+	/**
+	 * Which library video an embed is: [ video post ID (0 when not ours), source URL, platform video ID ].
+	 *
+	 * @param array  $matches  The pattern's match (group 1 is an iframe's src).
+	 * @param string $platform Platform identifier.
+	 * @return array{0:int,1:string,2:string}
+	 */
+	private static function resolve_embed( array $matches, string $platform ): array {
+		// Self-hosted <video> tags carry no platform ID, so identify them by
+		// their source URL — which is what the CPT stores for them.
+		$src_url           = ( 'self' === $platform ) ? self::extract_source_url( $matches[0] ) : (string) ( $matches[1] ?? '' );
+		$platform_video_id = self::extract_video_id( $src_url, $platform );
+		return array( self::find_video_post_id( $platform, $platform_video_id, $src_url ), $src_url, $platform_video_id );
+	}
+
+	/**
+	 * Withhold a gated video's embed from post content rendered off its own page.
+	 *
+	 * The page buffer wraps embeds on the single post, where the player shows
+	 * the gate. Everywhere else the same content leaves as plain HTML: archives,
+	 * search, feeds, excerpts and the REST API's content.rendered. There a
+	 * viewer who may not watch gets a short line and a link to the post instead
+	 * of the embed address, decided by the same AccessControl::can_watch() the
+	 * player uses (Basecamp 10571128793). Videos the viewer may watch, and
+	 * embeds that are not library videos, are left exactly as they are.
+	 *
+	 * @param mixed $content Rendered content.
+	 * @return mixed
+	 */
+	public static function withhold_in_content( $content ) {
+		if ( ! get_option( 'ms_enabled', true ) || ! is_string( $content ) || '' === $content || ! preg_match( '/<(iframe|video|div[^>]*wistia)/i', $content ) ) {
+			return $content;
+		}
+		// On the post's own page the output buffer wraps the embed in the gated
+		// player, so leave it to that. Asked of the page, not the loop, so page
+		// builders are covered. With the buffer off (blocks-only sites) nothing
+		// else gates it, so withhold it here too, without a link to this page.
+		$own_page = is_singular() && (int) get_the_ID() === (int) get_queried_object_id();
+		/** This filter is documented in includes/Player/PlayerWrapper.php (start_buffer). */
+		if ( $own_page && apply_filters( 'mediashield_enable_output_buffer', true ) ) {
+			return $content;
+		}
+		$link = $own_page ? '' : (string) get_permalink();
+		foreach ( self::EMBED_PATTERNS as $platform => $pattern ) {
+			$content = (string) preg_replace_callback(
+				$pattern,
+				static function ( $matches ) use ( $platform, $link ) {
+					$video_id = self::resolve_embed( $matches, $platform )[0];
+					if ( 0 === $video_id || self::viewer_may_watch( $video_id ) ) {
+						return $matches[0];
+					}
+					return '<p class="ms-gated-embed">' . esc_html__( 'This video is for members.', 'mediashield' )
+						. ( '' !== $link ? ' <a href="' . esc_url( $link ) . '">' . esc_html__( 'Watch it on the site', 'mediashield' ) . '</a>' : '' )
+						. '</p>';
+				},
+				$content
+			);
+		}
+		return $content;
+	}
+
+	/**
+	 * May the current viewer watch this video? One answer per video per request.
+	 *
+	 * @param int $video_id Video CPT post ID.
+	 * @return bool
+	 */
+	private static function viewer_may_watch( int $video_id ): bool {
+		static $answers = array();
+		$key            = get_current_user_id() . '|' . $video_id;
+		if ( ! isset( $answers[ $key ] ) ) {
+			$answers[ $key ] = (bool) \MediaShield\Access\AccessControl::can_watch( $video_id, get_current_user_id() )['allowed'];
+		}
+		return $answers[ $key ];
 	}
 
 	/**

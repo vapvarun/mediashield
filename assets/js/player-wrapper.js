@@ -648,6 +648,15 @@
 		return url.toString();
 	}
 
+	// One number per Bunny iframe on the page. player.js pairs a player with
+	// its iframe by matching the 'ready' message's src (the embed page's own
+	// location) to iframe.src, so the same video twice on one page gave two
+	// iframes one src: both players took the first iframe's ready and the
+	// second never subscribed, recording nothing (Basecamp 10549332378). A
+	// '#ms<n>' fragment makes each src unique; it is never sent to Bunny, so
+	// tokens and caching are unaffected.
+	var iframeSeq = 0;
+
 	var IframeAdapter = {
 		create: function ( target, sourceUrl, options ) {
 			options = options || {};
@@ -668,12 +677,15 @@
 			};
 
 			var iframe = document.createElement( 'iframe' );
-			iframe.src = bunnyEmbedUrl( sourceUrl, options );
+			var embedUrl = bunnyEmbedUrl( sourceUrl, options );
+			iframe.src   = embedUrl + ( -1 === embedUrl.indexOf( '#' ) ? '#ms' + ( ++iframeSeq ) : '' );
 			iframe.setAttribute( 'frameborder', '0' );
-			// No fullscreen permission, as for Vimeo (MSUX-15): Bunny's player
-			// then draws no fullscreen button under MediaShield's, which is the
-			// one that keeps the watermark (Basecamp 10552105205).
-			iframe.setAttribute( 'allow', 'autoplay; picture-in-picture; encrypted-media' );
+			// No fullscreen or picture-in-picture permission, as for Vimeo
+			// (MSUX-15, pip=0): both would show the video without the watermark.
+			// MediaShield's fullscreen button is the one that keeps it
+			// (Basecamp 10552105205, 10570406778). Picture-in-picture is allowed
+			// in a frame by default, so it is refused by name.
+			iframe.setAttribute( 'allow', "autoplay; encrypted-media; picture-in-picture 'none'" );
 			iframe.style.width = '100%';
 			iframe.style.height = '100%';
 			iframe.style.border = '0';
@@ -1544,6 +1556,7 @@
 					applyPlayerFeatures( el, adapter );
 					if ( measuresWatch( el, videoId ) ) {
 						el._msTrackingOnly = true;
+						offerResume( el, adapter );
 						startOnFirstPlay( el, videoId, adapter );
 					}
 				} );
@@ -1587,6 +1600,7 @@
 				applyPlayerFeatures( el, playerAdapter );
 				if ( measuresWatch( el, videoId ) ) {
 					el._msTrackingOnly = true;
+					offerResume( el, playerAdapter );
 					startOnFirstPlay( el, videoId, playerAdapter );
 				}
 			} );
@@ -1602,15 +1616,27 @@
 			if ( ! ( playerAdapter._video instanceof HTMLVideoElement ) && shielded( el ) ) {
 				addPlatformShields( el, playerAdapter );
 			}
-			// Where this member stopped, printed by the server so the offer
-			// needs no viewing (Renderer, data-resume-position).
-			var target = el.querySelector( '.ms-player-target' );
-			var resumeAt = target ? parseFloat( target.dataset.resumePosition ) || 0 : 0;
-			if ( resumeAt > 0 && resumeEnabled( el ) ) {
-				showResumePrompt( el, resumeAt, playerAdapter );
-			}
+			offerResume( el, playerAdapter );
 			startOnFirstPlay( el, videoId, playerAdapter );
 		} );
+	}
+
+	/**
+	 * Offer "Resume from m:ss" where this member stopped, printed by the
+	 * server so the offer needs no viewing (Renderer, data-resume-position).
+	 * Standard and Strict always; None and Basic only when a lesson's watch
+	 * rule measures watching, because only then is a stop point recorded
+	 * (Basecamp 10549332499; plain Basic still records nothing).
+	 *
+	 * @param {HTMLElement} el      Player container.
+	 * @param {Object}      adapter Platform adapter.
+	 */
+	function offerResume( el, adapter ) {
+		var target   = el.querySelector( '.ms-player-target' );
+		var resumeAt = target ? parseFloat( target.dataset.resumePosition ) || 0 : 0;
+		if ( resumeAt > 0 && resumeEnabled( el ) ) {
+			showResumePrompt( el, resumeAt, adapter );
+		}
 	}
 
 	/**
@@ -1818,6 +1844,16 @@
 				} );
 			} );
 	}
+
+	// Viewers > Stop playback (tracker.js): pause, and cover the player with a calm line.
+	document.addEventListener( 'mediashield:session-ended', function ( e ) {
+		var el = e.target;
+		if ( el._msAdapter && el._msAdapter.pause ) {
+			try { el._msAdapter.pause(); } catch ( err ) { console.warn( 'MediaShield: pause failed', err ); }
+		}
+		el.querySelectorAll( 'video' ).forEach( function ( v ) { v.pause(); } );
+		showErrorOverlay( el, t( 'sessionEnded', 'This video was stopped by the site. Reload the page to watch it again if you still have access.' ) );
+	} );
 
 	/**
 	 * A member may not watch: the reason and one next step.

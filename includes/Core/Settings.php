@@ -595,6 +595,8 @@ class Settings {
 				// Shown while a stalled single-file stream is reset (Basecamp 10506484970).
 				'reconnecting'    => __( 'Reconnecting…', 'mediashield' ),
 				'loadFailed'      => __( 'This video could not be loaded. If you are the site owner, check the video URL in the admin.', 'mediashield' ),
+				// Viewers > Stop playback ended this viewing (Basecamp 10572492013).
+				'sessionEnded'    => __( 'This video was stopped by the site. Reload the page to watch it again if you still have access.', 'mediashield' ),
 				'concurrentLimit' => __( 'You are playing too many videos at once. Close another video first.', 'mediashield' ),
 				'playlistFailed'  => __( 'This video could not be loaded. Please try again.', 'mediashield' ),
 				'badge'           => __( 'Protected by MediaShield', 'mediashield' ),

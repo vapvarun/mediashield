@@ -1,7 +1,7 @@
 <?php
 /**
- * mediashield_create_video's `replacing` (1.4.4): the reference about to
- * switch to the new video does not keep its file in place.
+ * mediashield_create_video asked again (1.4.5): a file left in place because
+ * the site still used it moves once every use points at the video.
  *
  * @package MediaShield\Tests
  */
@@ -11,8 +11,9 @@ namespace MediaShield\Tests\Unit;
 use WP_UnitTestCase;
 
 /**
- * Learnomy's "Protect this video" switches the lesson only after MediaShield
- * succeeds, so while it asks, the lesson still names the file.
+ * Learnomy's "Protect this video" asks for the video, points every lesson
+ * playing the file at it, then asks again. Protection is per file: no
+ * reference is singled out (owner, 2026-12-03).
  *
  * In its own process: the \\Learnomy\\table() stub would otherwise stay
  * defined for later tests, whose Learnomy lookups would then find no table.
@@ -20,7 +21,7 @@ use WP_UnitTestCase;
  * @runTestsInSeparateProcesses
  * @preserveGlobalState disabled
  */
-class CreateVideoReplacingTest extends WP_UnitTestCase {
+class CreateVideoAskAgainTest extends WP_UnitTestCase {
 
 	/**
 	 * A real video file (copied into the test container; MS_TEST_VIDEO points elsewhere).
@@ -50,7 +51,7 @@ class CreateVideoReplacingTest extends WP_UnitTestCase {
 		$file = getenv( 'MS_TEST_VIDEO' ) ? (string) getenv( 'MS_TEST_VIDEO' ) : self::VIDEO_FILE;
 		$this->assertFileExists( $file );
 		$uploads = wp_upload_dir();
-		$dest    = trailingslashit( $uploads['path'] ) . 'replacing-' . wp_generate_password( 6, false ) . '.mp4';
+		$dest    = trailingslashit( $uploads['path'] ) . 'ask-again-' . wp_generate_password( 6, false ) . '.mp4';
 		copy( $file, $dest );
 		$this->attachment = self::factory()->attachment->create_object(
 			$dest,
@@ -88,22 +89,25 @@ class CreateVideoReplacingTest extends WP_UnitTestCase {
 		return self::factory()->post->create( array( 'post_content' => '<!-- wp:video --><figure class="wp-block-video"><video src="' . esc_url( $this->url ) . '"></video></figure><!-- /wp:video -->' ) );
 	}
 
-	private function create( array $replacing = array() ) {
-		$args = array( 'attachment_id' => $this->attachment );
-		if ( $replacing ) {
-			$args['replacing'] = $replacing;
-		}
-		return apply_filters( 'mediashield_create_video', null, $args );
+	private function create() {
+		return apply_filters( 'mediashield_create_video', null, array( 'attachment_id' => $this->attachment ) );
 	}
 
 	private function moved( int $video ): bool {
 		return false !== strpos( (string) get_post_meta( $video, '_ms_source_url', true ), 'mediashield/v1/stream/' . $video );
 	}
 
+	/** Point every lesson that plays the file at the video, as Learnomy does. */
+	private function switch_lessons( int $video ): void {
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}lrn_lessons SET video_url = %s, media_id = NULL WHERE video_url = %s", (string) $video, $this->url ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
 	/**
-	 * Without `replacing`, the lesson naming the file keeps it in place.
+	 * Lessons still play the file: it stays where it is.
 	 */
-	public function test_a_file_a_lesson_uses_stays_without_replacing(): void {
+	public function test_a_file_lessons_use_stays(): void {
+		$this->lesson();
 		$this->lesson();
 		$id = $this->create();
 		$this->assertIsInt( $id );
@@ -111,59 +115,43 @@ class CreateVideoReplacingTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Used only by the lesson switching to the video: protected. Fails before 1.4.4's `replacing`.
+	 * Every lesson switched, then asked again: the file is protected. Fails on 1.4.4,
+	 * which re-checked only when the caller named one `replacing` reference.
 	 */
-	public function test_a_file_used_only_by_the_replacing_lesson_is_protected(): void {
-		$lesson = $this->lesson();
-		$id     = $this->create( array( 'type' => 'learnomy_lesson', 'id' => $lesson ) );
-		$this->assertIsInt( $id );
-		$this->assertTrue( $this->moved( $id ) );
+	public function test_asked_again_after_every_lesson_switched_the_file_moves(): void {
+		$this->lesson();
+		$this->lesson();
+		$first = $this->create();
+		$this->assertFalse( $this->moved( $first ) );
+
+		$this->switch_lessons( $first );
+		$again = $this->create();
+		$this->assertSame( $first, $again );
+		$this->assertTrue( $this->moved( $first ) );
 		$this->assertSame( 'private', get_post_status( $this->attachment ) );
 	}
 
 	/**
-	 * Also used by a post: the file stays where it is.
+	 * A post outside Learnomy still embeds the file: it stays, whatever the lessons do.
 	 */
 	public function test_a_file_also_used_by_a_post_stays(): void {
-		$lesson = $this->lesson();
+		$this->lesson();
 		$this->post_using_file();
-		$id = $this->create( array( 'type' => 'learnomy_lesson', 'id' => $lesson ) );
-		$this->assertIsInt( $id );
+		$id = $this->create();
+		$this->switch_lessons( $id );
+		$this->create();
 		$this->assertFalse( $this->moved( $id ) );
 		$this->assertSame( 'in_use', get_post_meta( $id, '_ms_library_file', true ) );
 	}
 
 	/**
-	 * Also used by another lesson: the file stays where it is.
+	 * A lesson's text that links the file keeps it in place too.
 	 */
-	public function test_a_file_also_used_by_another_lesson_stays(): void {
-		$lesson = $this->lesson();
-		$this->lesson();
-		$id = $this->create( array( 'type' => 'learnomy_lesson', 'id' => $lesson ) );
+	public function test_a_file_a_lesson_body_links_stays(): void {
+		global $wpdb;
+		$wpdb->insert( $wpdb->prefix . 'lrn_lessons', array( 'video_url' => '', 'content' => '<a href="' . esc_url( $this->url ) . '">clip</a>' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$id = $this->create();
+		$this->create();
 		$this->assertFalse( $this->moved( $id ) );
-	}
-
-	/**
-	 * The 'post' type: a WordPress post about to switch is not a use. Fails before 1.4.4.
-	 */
-	public function test_the_post_type_skips_that_post_only(): void {
-		$post = $this->post_using_file();
-		$id   = $this->create( array( 'type' => 'post', 'id' => $post ) );
-		$this->assertIsInt( $id );
-		$this->assertTrue( $this->moved( $id ) );
-	}
-
-	/**
-	 * A video already made for the file and left in place because of the
-	 * lesson is protected when the lesson asks again with `replacing`.
-	 */
-	public function test_an_existing_in_use_video_is_checked_again(): void {
-		$lesson = $this->lesson();
-		$first  = $this->create();
-		$this->assertFalse( $this->moved( $first ) );
-
-		$again = $this->create( array( 'type' => 'learnomy_lesson', 'id' => $lesson ) );
-		$this->assertSame( $first, $again );
-		$this->assertTrue( $this->moved( $first ) );
 	}
 }

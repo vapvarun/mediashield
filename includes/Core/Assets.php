@@ -282,10 +282,12 @@ class Assets {
 		);
 
 		// The owner's brand colour, when set. Buttons, the active speed option,
-		// focus rings and the playlist's current row all read this one token.
-		$accent = (string) Settings::get( 'ms_player_accent_color' );
-		if ( '' !== $accent ) {
-			wp_add_inline_style( 'mediashield-player', '.ms-protected-player,.ms-playlist-player{--ms-accent:' . sanitize_hex_color( $accent ) . '}' );
+		// focus rings and the playlist's current row all read it, ahead of the
+		// theme's button colours; button text is whichever of white or black
+		// reads on it.
+		$accent = sanitize_hex_color( (string) Settings::get( 'ms_player_accent_color' ) );
+		if ( $accent ) {
+			wp_add_inline_style( 'mediashield-player', '.ms-protected-player,.ms-playlist-player{--ms-accent:' . $accent . ';--ms-accent-fill:' . $accent . ';--ms-on-accent:' . self::text_on( $accent ) . '}' );
 		}
 
 		// Localize config for all scripts. Player options + messages come from
@@ -296,6 +298,27 @@ class Assets {
 		$config['protection'] = Protection::get_config();
 
 		wp_localize_script( 'mediashield-player-wrapper', 'mediashieldConfig', $config );
+	}
+
+	/**
+	 * Which text colour reads on a fill: white or black, the one with more
+	 * contrast (WCAG relative luminance).
+	 *
+	 * @param string $hex Fill colour, #rgb or #rrggbb.
+	 * @return string '#ffffff' or '#000000'.
+	 */
+	public static function text_on( string $hex ): string {
+		$hex = ltrim( $hex, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		$lum = 0.0;
+		foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $weight ) {
+			$c    = hexdec( substr( $hex, $i * 2, 2 ) ) / 255;
+			$lum += $weight * ( $c <= 0.03928 ? $c / 12.92 : ( ( $c + 0.055 ) / 1.055 ) ** 2.4 );
+		}
+		// White's ratio is 1.05 / (L + 0.05), black's is (L + 0.05) / 0.05.
+		return ( 1.05 / ( $lum + 0.05 ) ) >= ( ( $lum + 0.05 ) / 0.05 ) ? '#ffffff' : '#000000';
 	}
 
 	/**

@@ -110,35 +110,9 @@ class LibraryFiles {
 	private const REPAIR_JOB = 'ms_repair_library_files';
 
 	/**
-	 * The one reference the in-use check skips while another plugin switches
-	 * it to a new video: { type: 'post'|'learnomy_lesson'|…, id: int }, or
-	 * empty (while_replacing()).
-	 *
-	 * @var array
+	 * Deferred in-use re-check for one video (args: video id, attempt).
 	 */
-	private static $replacing = array();
-
-	/**
-	 * Run $work while the in-use check skips one reference: the post or row
-	 * that is about to play the new video instead of the file
-	 * (mediashield_create_video's `replacing`). Every other use still keeps
-	 * the file in place.
-	 *
-	 * @since 1.4.4
-	 *
-	 * @param array    $replacing { type: string, id: int }; empty skips nothing.
-	 * @param callable $work      What to run.
-	 * @return mixed What $work returned.
-	 */
-	public static function while_replacing( array $replacing, callable $work ) {
-		$before          = self::$replacing;
-		self::$replacing = $replacing;
-		try {
-			return $work();
-		} finally {
-			self::$replacing = $before;
-		}
-	}
+	public const RECHECK_JOB = 'ms_recheck_library_file';
 
 	/**
 	 * May the current user hand this Media Library file to MediaShield?
@@ -163,8 +137,44 @@ class LibraryFiles {
 	}
 
 	/**
-	 * Check a video left 'in_use' again (inside while_replacing(), once the
-	 * reference that kept it is the one being switched).
+	 * Queue a check of a video's file for later: a caller that names the use it
+	 * is replacing (`replacing`) may switch that use in a later request.
+	 * First at +2 minutes; run_recheck() tries once more at +30 if still in use.
+	 *
+	 * @since 1.4.5
+	 *
+	 * @param int $video_id Video post ID.
+	 * @param int $attempt  1 or 2.
+	 */
+	public static function schedule_recheck( int $video_id, int $attempt = 1 ): void {
+		$args  = array( $video_id, $attempt );
+		$delay = 1 === $attempt ? 2 * MINUTE_IN_SECONDS : 30 * MINUTE_IN_SECONDS;
+		if ( function_exists( 'as_schedule_single_action' ) ) {
+			if ( ! as_has_scheduled_action( self::RECHECK_JOB, $args, 'mediashield' ) ) {
+				as_schedule_single_action( time() + $delay, self::RECHECK_JOB, $args, 'mediashield' );
+			}
+		} elseif ( ! wp_next_scheduled( self::RECHECK_JOB, $args ) ) {
+			wp_schedule_single_event( time() + $delay, self::RECHECK_JOB, $args );
+		}
+	}
+
+	/**
+	 * Run a deferred re-check; still in use after the first, try once more later.
+	 *
+	 * @param int $video_id Video post ID.
+	 * @param int $attempt  1 or 2.
+	 */
+	public static function run_recheck( $video_id, $attempt = 1 ): void {
+		self::recheck_in_use( (int) $video_id );
+		if ( 1 === (int) $attempt && 'in_use' === get_post_meta( (int) $video_id, self::STATE, true ) ) {
+			self::schedule_recheck( (int) $video_id, 2 );
+		}
+	}
+
+	/**
+	 * Check a video left 'in_use' again (asked again once the caller has
+	 * pointed its uses at the video: VideoCreator::create(), the Learnomy
+	 * lesson-saved hook, or the deferred job).
 	 *
 	 * @since 1.4.4
 	 *
@@ -186,6 +196,7 @@ class LibraryFiles {
 		add_action( self::JOB, array( __CLASS__, 'run_batch' ) );
 		add_action( 'init', array( __CLASS__, 'ensure_job' ), 20 );
 		add_action( self::REPAIR_JOB, array( __CLASS__, 'repair_batch' ) );
+		add_action( self::RECHECK_JOB, array( __CLASS__, 'run_recheck' ), 10, 2 );
 		// After VideoPostType::normalize_platform() (20) has settled the platform.
 		add_action( 'save_post_mediashield_video', array( __CLASS__, 'on_save' ), 30 );
 		add_action(
@@ -508,7 +519,6 @@ class LibraryFiles {
 		$like     = '%' . $wpdb->esc_like( $paths[0] ) . '%';
 		$like_esc = '%' . $wpdb->esc_like( $paths[1] ) . '%';
 		$id       = (string) $attachment;
-		$skip     = 'post' === ( self::$replacing['type'] ?? '' ) ? absint( self::$replacing['id'] ?? 0 ) : 0; // The post switching to the new video is not a use.
 		$unsure   = __( 'a part of your site MediaShield could not check', 'mediashield' );
 		$acf      = $wpdb->esc_like( 'field_' ) . '%'; // An ACF field key, in a value's "_" twin row.
 		$limit    = 50;
@@ -517,8 +527,8 @@ class LibraryFiles {
 		$args  = array( $like, $like_esc, '%' . $wpdb->esc_like( '"id":' . $id ) . '%', '%' . $wpdb->esc_like( '"mediaId":' . $id ) . '%' );
 		$posts = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT ID, post_content FROM {$wpdb->posts} WHERE ( post_content LIKE %s OR post_content LIKE %s OR post_content LIKE %s OR post_content LIKE %s ) AND post_type <> 'revision' AND post_status NOT IN ('trash', 'auto-draft') AND ID NOT IN (%d, %d, %d) LIMIT %d",
-				...array_merge( $args, array( $video_id, $attachment, $skip, $limit ) )
+				"SELECT ID, post_content FROM {$wpdb->posts} WHERE ( post_content LIKE %s OR post_content LIKE %s OR post_content LIKE %s OR post_content LIKE %s ) AND post_type <> 'revision' AND post_status NOT IN ('trash', 'auto-draft') AND ID NOT IN (%d, %d) LIMIT %d",
+				...array_merge( $args, array( $video_id, $attachment, $limit ) )
 			)
 		);
 		if ( self::query_failed() ) {
@@ -548,14 +558,13 @@ class LibraryFiles {
 				"SELECT m.post_id FROM {$wpdb->postmeta} m WHERE ( meta_value LIKE %s OR meta_value LIKE %s
 					OR ( meta_key = '_thumbnail_id' AND meta_value = %s )
 					OR ( meta_key = '_elementor_data' AND ( meta_value LIKE %s OR meta_value LIKE %s ) )
-					OR ( ( meta_value = %s OR meta_value LIKE %s ) AND EXISTS ( SELECT 1 FROM {$wpdb->postmeta} f WHERE f.post_id = m.post_id AND f.meta_key = CONCAT( '_', m.meta_key ) AND f.meta_value LIKE %s ) ) ) AND meta_key <> %s AND post_id NOT IN (%d, %d, %d) LIMIT 1",
+					OR ( ( meta_value = %s OR meta_value LIKE %s ) AND EXISTS ( SELECT 1 FROM {$wpdb->postmeta} f WHERE f.post_id = m.post_id AND f.meta_key = CONCAT( '_', m.meta_key ) AND f.meta_value LIKE %s ) ) ) AND meta_key <> %s AND post_id NOT IN (%d, %d) LIMIT 1",
 				...array_merge(
 					$args,
 					array(
 						self::RESTORE, // Our own record of where an earlier file came from is not a use.
 						$video_id,
 						$attachment,
-						$skip,
 					)
 				)
 			)
@@ -601,12 +610,10 @@ class LibraryFiles {
 		 * @param string $relative   File path relative to the uploads folder.
 		 * @param int    $attachment Media Library item (always set since 1.4.3: a file with none is never moved).
 		 * @param int    $video_id   Video being protected.
-		 * @param array  $replacing  Since 1.4.4. { type: string, id: int } of the one
-		 *                           reference being switched to this video, which
-		 *                           is not a use (skip your own row of that type
-		 *                           and id); empty otherwise.
+		 * @param array  $unused     Always empty since 1.4.5 (was 1.4.4's `replacing`), kept so 5-argument callbacks still run.
 		 */
-		return (string) apply_filters( 'mediashield_library_file_in_use', '', $relative, $attachment, $video_id, self::$replacing );
+		// The fifth argument (1.4.4's `replacing`) is gone; an empty array keeps a 5-argument callback from failing.
+		return (string) apply_filters( 'mediashield_library_file_in_use', '', $relative, $attachment, $video_id, array() );
 	}
 
 	/**
@@ -630,10 +637,9 @@ class LibraryFiles {
 	 * @param string   $table    Full table name.
 	 * @param string[] $columns  Columns that may hold the file URL.
 	 * @param string   $relative File path relative to the uploads folder.
-	 * @param int      $skip_id  Since 1.4.4. A row (by its `id` column) that is not a use, 0 for none.
 	 * @return bool True when a row names the file, or the query failed: when in doubt the file stays.
 	 */
-	public static function table_mentions_file( string $table, array $columns, string $relative, int $skip_id = 0 ): bool {
+	public static function table_mentions_file( string $table, array $columns, string $relative ): bool {
 		global $wpdb;
 		$like = '%' . $wpdb->esc_like( $relative ) . '%';
 		$args = array( $table );
@@ -641,10 +647,6 @@ class LibraryFiles {
 			array_push( $args, $column, $like );
 		}
 		$where = implode( ' OR ', array_fill( 0, count( $columns ), '%i LIKE %s' ) );
-		if ( $skip_id > 0 ) {
-			$where  = '( ' . $where . ' ) AND id <> %d';
-			$args[] = $skip_id;
-		}
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Reference scan, results must be live; $where is only %i/%s placeholders.
 		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i WHERE {$where} LIMIT 1", ...$args ) );
@@ -662,16 +664,11 @@ class LibraryFiles {
 	 *
 	 * @param string $table  Full table name.
 	 * @param string $column Column holding the id.
-	 * @param int    $id      Id to look for, such as a Media Library item.
-	 * @param int    $skip_id Since 1.4.4. A row (by its `id` column) that is not a use, 0 for none.
+	 * @param int    $id     Id to look for, such as a Media Library item.
 	 * @return bool
 	 */
-	public static function table_has_value( string $table, string $column, int $id, int $skip_id = 0 ): bool {
+	public static function table_has_value( string $table, string $column, int $id ): bool {
 		global $wpdb;
-		if ( $skip_id > 0 ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reference scan; results must be live.
-			return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i WHERE %i = %d AND id <> %d LIMIT 1', $table, $column, $id, $skip_id ) );
-		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reference scan; results must be live.
 		return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i WHERE %i = %d LIMIT 1', $table, $column, $id ) );
 	}

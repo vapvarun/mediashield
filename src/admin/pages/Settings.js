@@ -28,6 +28,7 @@ import ColorField from '../components/ColorField';
 import { protectionLevels } from '../utils/protection';
 import '../components/upsell.css';
 import './settings.css';
+import LoadError from '../components/LoadError';
 
 const config = window.mediashieldAdmin || {};
 const lmsConfig = window.mediashieldProLMS || {};
@@ -421,6 +422,7 @@ const Settings = () => {
 	const [ settings, setSettings ] = useState( null );
 	const [ loading, setLoading ] = useState( true );
 	const [ error, setError ] = useState( '' );
+	const [ attempt, setAttempt ] = useState( 0 );
 	const debounceRef = useRef( null );
 	// The values the server last confirmed. A save that fails puts these
 	// back, so a control never shows a value that was not saved.
@@ -439,6 +441,8 @@ const Settings = () => {
 
 	useEffect( () => {
 		let cancelled = false;
+		setLoading( true );
+		setError( '' );
 
 		apiFetch( {
 			url: `${ config.restUrl }settings`,
@@ -460,7 +464,7 @@ const Settings = () => {
 		return () => {
 			cancelled = true;
 		};
-	}, [] );
+	}, [ attempt ] );
 
 	// Changes made within DEBOUNCE_MS of each other are saved together. The
 	// timer used to carry only the last key, so the earlier change was lost
@@ -590,9 +594,7 @@ const Settings = () => {
 	if ( error ) {
 		return (
 			<div className="mediashield-page mediashield-settings">
-				<div className="mediashield-notice mediashield-notice--error">
-					{ error }
-				</div>
+				<LoadError message={ error } onRetry={ () => setAttempt( ( n ) => n + 1 ) } />
 			</div>
 		);
 	}

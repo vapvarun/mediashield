@@ -4,7 +4,7 @@ Tags: video protection, watermark, video analytics, video player, video security
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.4.4
+Stable tag: 1.4.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -150,6 +150,34 @@ Yes. MediaShield is multisite-aware with per-site tables using `$wpdb->prefix`. 
 6. Session tracking with concurrent stream management
 
 == Changelog ==
+
+= 1.4.5 - December 2026 =
+
+Per-lesson watch progress, protection that covers every lesson on a file, and safer gated embeds. Released with MediaShield Pro 1.4.5.
+
+* New      - Every member and owner outcome runs as a WordPress ability, so AI agents and automations can list, protect, tag and report on videos through the same permission checks as the screens.
+* New      - Protecting a file that several Learnomy lessons use moves it into protected storage once every lesson on it plays the protected video.
+* Improve  - The same video on two lessons keeps a separate watch record for each lesson, so watching one never completes the other. My Videos and analytics still count the video as a whole.
+* Improve  - The same Bunny video placed twice on one page records progress from either player.
+* Improve  - A Basic-protection video with a watch rule offers Resume at the last position.
+* Improve  - Buttons in the player and My Videos take their fill and text from the theme's button colours, so they stay readable in dark mode, and an owner's player accent gets the text colour that contrasts with it.
+* Improve  - The fullscreen button no longer covers Bunny, Vimeo or Wistia controls, and Bunny videos no longer offer picture-in-picture, which showed the video without its watermark.
+* Improve  - The My Videos route is paged and reports totals.
+* Fix      - Viewers > Stop playback now stops the video: the member's player pauses within about 30 seconds with a short note, and a protected file stops streaming.
+* Fix      - A video added on the classic Add New Video screen with no title takes the platform's title or the file name, instead of saving as "(no title)".
+* Fix      - The Videos screen's protection filter and bulk action show the current site default right after it changes in Settings.
+* Fix      - The personal data export no longer lists an empty "Time Watched" row for a member with no watch history.
+* Fix      - My Videos titles are 40px tap targets on phones, like the filters and Resume.
+* Fix      - Analytics, Viewers, Milestones, Playlists, Tags and Settings offer Try again after a failed request, and the range buttons work again without a reload.
+* Fix      - After Stop playback, the member's Viewers row stops showing "Watching now" straight away.
+* Fix      - Restoring a video or playlist from the Trash brings it back with the status it had, instead of as a draft that every embed reported as unavailable.
+* Fix      - Deactivating or uninstalling clears every MediaShield background job.
+* Fix      - Asking for a video that does not exist answers "Video not found." instead of "not allowed".
+* Security - A gated video placed as a raw embed is withheld from viewers who may not watch it on archives, search, feeds, excerpts and REST responses, not only on its own post.
+* Security - A watch record is kept only for a lesson its integration confirms plays the video, with at most 50 lesson records per member and video.
+* Dev      - New filters mediashield_progress_context_valid and mediashield_post_shows_video, and the background job ms_recheck_library_file.
+* Compat   - Learnomy 2.4.1 and 2.4.2: per-lesson watch progress and protect-everywhere work with both. With Learnomy 2.4.1 the file moves once the lesson is saved.
+* Compat   - Aligned with MediaShield Pro 1.4.5. Install both updates together.
 
 = 1.4.4 - November 2026 =
 
@@ -482,11 +510,14 @@ Bug fixes, accessibility and UX polish, a complete documentation set, and new de
 
 == Upgrade Notice ==
 
+= 1.4.5 =
+Protected videos stay protected wherever they are embedded, restoring from the Trash keeps a video live, and Learnomy lessons keep their own watch progress. Update Pro to 1.4.5 at the same time.
+
 = 1.4.4 =
 A guided first run, a calmer player, clearer video and tag lists, and a safer update for member tags. Update Pro to 1.4.4 at the same time.
 
 = 1.4.3 =
-A new player, admin menu, dashboard and watched-percentage rule for lessons, plus fixes so uploaded videos play with Hide Video Source URL off and other plugins' video files are no longer moved. Updated sites are offered the new watermark and badge defaults once. Update Pro to 1.4.3 at the same time.
+A new player, admin menu, dashboard and lesson watch rule, plus fixes so uploaded videos play with Hide Video Source URL off and other plugins' files stay put. Updated sites are offered the new watermark defaults once. Update Pro to 1.4.3 at the same time.
 
 = 1.4.2 =
 Security release: self-hosted videos picked from the Media Library move into the protected folder so non-buyers cannot download them. A notice lists what moved. Update Pro to 1.4.2 at the same time.

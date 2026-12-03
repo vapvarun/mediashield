@@ -124,7 +124,7 @@ class EmbedLink {
 	 * Read a token back, if it is intact and still in date.
 	 *
 	 * @param string $token Raw token from the query string.
-	 * @return array{video_id:int,user_id:int}|null Null when unusable.
+	 * @return array{video_id:int,user_id:int,expires:int}|null Null when unusable.
 	 */
 	public static function verify( string $token ): ?array {
 		$parts = explode( '.', $token );
@@ -160,6 +160,7 @@ class EmbedLink {
 		return array(
 			'video_id' => $video_id,
 			'user_id'  => $user_id,
+			'expires'  => $expires,
 		);
 	}
 

@@ -351,7 +351,8 @@ class UsageIndexTest extends WP_UnitTestCase {
 		$this->assertCount( 7, $response->get_data()['places'], 'Every place, the draft too.' );
 
 		$page = new \WP_REST_Request( 'GET', '/mediashield/v1/videos/' . self::factory()->post->create() . '/used-in' );
-		$this->assertSame( 403, rest_get_server()->dispatch( $page )->get_status(), 'Only a video.' );
+		// Since 1.4.5 a route about one video answers 404 when the id is not a video (81d35a5).
+		$this->assertSame( 404, rest_get_server()->dispatch( $page )->get_status(), 'Only a video.' );
 
 		$list = rest_get_server()->dispatch( new \WP_REST_Request( 'GET', '/wp/v2/mediashield-videos/' . $video ) )->get_data();
 		$this->assertTrue( $list['ms_list']['used_in_more'] ?? false, 'The list row says there are more.' );

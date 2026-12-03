@@ -83,6 +83,43 @@ class Cleanup {
 	}
 
 	/**
+	 * Every background job Free schedules, recurring and one-off. Deactivation
+	 * and uninstall clear each one, so none fires for a plugin that is gone
+	 * (Basecamp 10554261161). A new job is added here in the same change;
+	 * tests/unit/ScheduledJobsListedTest.php fails when one is missing.
+	 */
+	public const JOBS = array(
+		'ms_cleanup_inactive_sessions',
+		'ms_archive_old_sessions',
+		'ms_restore_archived_sessions',
+		'ms_index_usage',
+		'ms_fetch_poster',
+		'ms_rename_id_posters',
+		'ms_separate_member_tags',
+		'ms_backfill_lengths',
+		'ms_protect_library_files',
+		'ms_repair_library_files',
+		'ms_recheck_library_file',
+		'ms_claim_uploaded_files',
+	);
+
+	/**
+	 * Clear every job in JOBS, with any arguments, from WP-Cron and Action
+	 * Scheduler, and anything else queued in the 'mediashield' group.
+	 */
+	public static function unschedule_all(): void {
+		foreach ( self::JOBS as $hook ) {
+			wp_unschedule_hook( $hook );
+			if ( function_exists( 'as_unschedule_all_actions' ) ) {
+				as_unschedule_all_actions( $hook );
+			}
+		}
+		if ( function_exists( 'as_unschedule_all_actions' ) ) {
+			as_unschedule_all_actions( '', array(), 'mediashield' );
+		}
+	}
+
+	/**
 	 * Schedule recurring cleanup actions.
 	 *
 	 * Prefers Action Scheduler when available, falls back to WP-Cron.

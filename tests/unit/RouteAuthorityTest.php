@@ -230,6 +230,29 @@ class RouteAuthorityTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Check 3c, per role: an "admin" route refuses a plain subscriber, a
+	 * signed-in member with no capability beyond read (Basecamp 10549586486:
+	 * the matrix proved only declared-callback and signed-out).
+	 */
+	public function test_admin_routes_refuse_a_subscriber(): void {
+		$subscriber = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$problems   = array();
+
+		foreach ( $this->live_routes() as $key => $live ) {
+			if ( 'admin' !== ( $this->manifest[ $key ]['audience'] ?? '' ) || ! is_callable( $live['callback'] ) ) {
+				continue;
+			}
+			wp_set_current_user( $subscriber );
+			if ( true === call_user_func( $live['callback'], new WP_REST_Request( $live['methods'][0], $live['route'] ) ) ) {
+				$problems[] = $key . ' lets a subscriber through but is declared "admin"';
+			}
+		}
+		wp_set_current_user( 0 );
+
+		$this->assertSame( array(), $problems, implode( "\n", $problems ) );
+	}
+
+	/**
 	 * Check 4, the teeth: routes a guest may reach must refuse a private video.
 	 */
 	public function test_guest_reachable_routes_refuse_a_private_video(): void {

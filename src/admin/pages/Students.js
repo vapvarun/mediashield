@@ -15,6 +15,7 @@ import { store as noticesStore } from '@wordpress/notices';
 import apiFetch from '@wordpress/api-fetch';
 import Icon from '../components/Icon';
 import { restUrl } from '../utils/rest';
+import LoadError from '../components/LoadError';
 
 const config = window.mediashieldAdmin || {};
 
@@ -151,12 +152,7 @@ const StudentDetail = ( { userId, onBack } ) => {
 			) }
 
 			{ error && (
-				<div className="mediashield-notice mediashield-notice--error" role="alert">
-					{ error }{ ' ' }
-					<Button variant="secondary" onClick={ () => setAttempt( ( n ) => n + 1 ) }>
-						{ __( 'Try again', 'mediashield' ) }
-					</Button>
-				</div>
+				<LoadError message={ error } onRetry={ () => setAttempt( ( n ) => n + 1 ) } />
 			) }
 
 			{ ! loading && ! error && detail && (
@@ -186,7 +182,7 @@ const StudentDetail = ( { userId, onBack } ) => {
 							</span>
 							<span className="mediashield-table-card__count">
 								{ sprintf(
-									/* translators: %d: number of distinct videos watched. */
+									/* translators: %d: number of videos */
 									_n( '%d video', '%d videos', detail.videoCount, 'mediashield' ),
 									detail.videoCount
 								) }
@@ -227,7 +223,7 @@ const StudentDetail = ( { userId, onBack } ) => {
 							<nav className="mediashield-pagination" aria-label={ __( 'Watch history pages', 'mediashield' ) }>
 								<span className="mediashield-pagination__info">
 									{ sprintf(
-										/* translators: 1: current page, 2: number of pages. */
+										/* translators: 1: current page, 2: total number of pages */
 										__( 'Page %1$d of %2$d', 'mediashield' ),
 										page,
 										detail.totalPages
@@ -257,7 +253,7 @@ const LIST_PER_PAGE = 20;
  * POST /session/revoke-user, after an in-page confirm. It frees the slots the
  * concurrent-stream limit counts; the viewer can start watching again.
  */
-const RevokeSessions = ( { user } ) => {
+const RevokeSessions = ( { user, onStopped } ) => {
 	const [ state, setState ] = useState( 'idle' ); // idle | confirm | busy
 	const { createSuccessNotice, createErrorNotice } = useDispatch( noticesStore );
 	const name = user.name || __( 'this viewer', 'mediashield' );
@@ -272,6 +268,8 @@ const RevokeSessions = ( { user } ) => {
 		} )
 			.then( ( res ) => {
 				const count = res?.revoked || 0;
+				// The row stops saying Watching now at once, not at the next list refresh.
+				onStopped( user.id );
 				createSuccessNotice(
 					count
 						? sprintf(
@@ -429,12 +427,7 @@ const Students = () => {
 			) }
 
 			{ error && (
-				<div className="mediashield-notice mediashield-notice--error" role="alert">
-					{ error }{ ' ' }
-					<Button variant="secondary" onClick={ () => setAttempt( ( n ) => n + 1 ) }>
-						{ __( 'Try again', 'mediashield' ) }
-					</Button>
-				</div>
+				<LoadError message={ error } onRetry={ () => setAttempt( ( n ) => n + 1 ) } />
 			) }
 
 			{ ! loading && ! error && (
@@ -495,7 +488,7 @@ const Students = () => {
 									</td>
 									<td data-label={ __( 'Actions', 'mediashield' ) } className="mediashield-table__actions">
 										{ /* Only a member watching now has a playback session to stop (MSUX-13). */ }
-										{ user.watching_now ? <RevokeSessions user={ user } /> : <span className="ms-viewers__idle" aria-hidden="true">—</span> }
+										{ user.watching_now ? <RevokeSessions user={ user } onStopped={ ( id ) => setUsers( ( list ) => list.map( ( u ) => ( u.id === id ? { ...u, watching_now: false } : u ) ) ) } /> : <span className="ms-viewers__idle" aria-hidden="true">—</span> }
 									</td>
 								</tr>
 							) ) }
@@ -506,7 +499,7 @@ const Students = () => {
 						<nav className="mediashield-pagination" aria-label={ __( 'Viewer pages', 'mediashield' ) }>
 							<span className="mediashield-pagination__info">
 								{ sprintf(
-									/* translators: 1: current page, 2: number of pages. */
+									/* translators: 1: current page, 2: total number of pages */
 									__( 'Page %1$d of %2$d', 'mediashield' ),
 									page,
 									totalPages

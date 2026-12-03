@@ -28,7 +28,6 @@ use WP_Query;
  *         'source_url'    => 'https://youtu.be/…', // or
  *         'attachment_id' => 123,                   // an uploaded video file
  *         'title'         => 'Lesson 1',            // optional
- *         'replacing'     => array( 'type' => 'learnomy_lesson', 'id' => 42 ), // optional
  *     ) );
  *     // int video id, or WP_Error (status 400 / 403 / 404 / 500).
  *
@@ -66,47 +65,24 @@ class VideoCreator {
 	/**
 	 * Create (or find) the video.
 	 *
-	 * `replacing` names the one reference about to switch from the file to
-	 * this video ({ type: 'post'|'learnomy_lesson'|…, id: int }): the in-use
-	 * check that decides whether a Media Library file may move does not count
-	 * it (LibraryFiles::while_replacing()); every other use keeps the file in
-	 * place. The caller switches its reference only after an int comes back.
+	 * A Media Library file the site still uses elsewhere stays where it is and
+	 * the video plays it from there. Asking again for a video already made
+	 * checks that file again, so a caller that has since pointed every use
+	 * at the video gets the file protected (Learnomy's Protect this video).
 	 *
-	 * @param array $args { source_url?: string, attachment_id?: int, title?: string, replacing?: array{type: string, id: int} }.
+	 * @param array $args { source_url?: string, attachment_id?: int, title?: string }.
 	 * @return int|WP_Error Video ID, or why not.
 	 */
 	public static function create( array $args ) {
-		$replacing = self::replacing( $args['replacing'] ?? null );
-		return LibraryFiles::while_replacing(
-			$replacing,
-			static function () use ( $args, $replacing ) {
-				$id = self::create_video( $args );
-				// A video already made for this file may have been left in
-				// place because of the very reference now switching.
-				if ( is_int( $id ) && $replacing ) {
-					LibraryFiles::recheck_in_use( $id );
-				}
-				return $id;
-			}
-		);
-	}
-
-	/**
-	 * The `replacing` arg, cleaned: { type, id }, or empty.
-	 *
-	 * @param mixed $replacing Raw arg.
-	 * @return array{type?: string, id?: int}
-	 */
-	private static function replacing( $replacing ): array {
-		if ( ! is_array( $replacing ) ) {
-			return array();
+		$id = self::create_video( $args );
+		// Learnomy 2.4.1 asks once, naming the lesson it is about to switch
+		// (`replacing`), and switches that lesson in a later request; it never
+		// asks again. The Learnomy integration re-checks when that lesson is
+		// saved; this deferred check is the backstop for any other save path.
+		if ( is_int( $id ) && ! empty( $args['replacing'] ) ) {
+			LibraryFiles::schedule_recheck( $id );
 		}
-		$type = sanitize_key( (string) ( $replacing['type'] ?? '' ) );
-		$id   = absint( $replacing['id'] ?? 0 );
-		return ( '' !== $type && $id > 0 ) ? array(
-			'type' => $type,
-			'id'   => $id,
-		) : array();
+		return $id;
 	}
 
 	/**
@@ -120,7 +96,7 @@ class VideoCreator {
 	}
 
 	/**
-	 * Create (or find) the video (create(), inside the replacing context).
+	 * Create (or find) the video (create()).
 	 *
 	 * @param array $args See create().
 	 * @return int|WP_Error Video ID, or why not.
@@ -156,6 +132,8 @@ class VideoCreator {
 			}
 			$existing = self::find_by_attachment( $attachment );
 			if ( $existing ) {
+				// Asked again: check the file again. A new video was just checked by its save hook.
+				LibraryFiles::recheck_in_use( $existing );
 				return $existing;
 			}
 			$path = (string) get_attached_file( $attachment );
@@ -172,6 +150,7 @@ class VideoCreator {
 
 		$existing = self::find( $link['platform'], $link['video_id'], $url );
 		if ( $existing ) {
+			LibraryFiles::recheck_in_use( $existing );
 			return $existing;
 		}
 
@@ -202,6 +181,10 @@ class VideoCreator {
 		if ( is_wp_error( $id ) ) {
 			$id->add_data( array( 'status' => 500 ) );
 			return $id;
+		}
+		if ( '' === $title ) {
+			// Named as a REST create names it: the platform's title, the file name, or "Video 123".
+			Thumbnail::maybe_use_platform_title( get_post( $id ) );
 		}
 
 		// An uploaded file: the name it was uploaded with and its length, as

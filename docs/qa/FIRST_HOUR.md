@@ -24,7 +24,7 @@ Last confirmed: 2026-11-11, drafted by QA and reviewed by the developer against 
 | A8 | Owner acts on the member | Viewers, Alerts (Pro), Tools > Export/Erase Personal Data | Stop playback works. Export lists sessions and Activity Alerts. Erase removes events and alerts and sets sessions to user_id 0, and WP says all data was erased (card:10488481105) | WP privacy confirmation |
 | A9 | Deactivate and reactivate | Plugins | Nothing lost or duplicated: videos, settings, sessions, the wizard state | none |
 | A10 | Pro: connect Bunny Stream with CDN token auth on, then Save and test, then play HLS | MediaShield > Platform connections, Bunny Playback | Save and test catches a wrong key. HLS playlist, child and segments all 200 in Chrome, Safari and iOS; MP4 still plays; hls.js loads on block themes (card:10497708913). Non-16:9 video is not stretched (card:10497918585) | none |
-| A11 | Pro with LearnDash active | Settings | The LMS Integration card shows and saves (card:10497708956). A linked video shows once per lesson, with SEO plugins and Focus Mode (card:10497708726). With Learnomy, no copy promises Learnomy auto-complete | none |
+| A11 | Pro with LearnDash (or LifterLMS / Tutor LMS) active | Settings | The LMS Integration card shows and saves (card:10497708956). A linked video shows once per lesson, with SEO plugins and Focus Mode (card:10497708726). With Learnomy, no copy promises Learnomy auto-complete | none |
 | A12 | Learnomy active (Free integration) | a Learnomy lesson with a MediaShield video | The lesson plays the MediaShield player once, with the watermark, through `learnomy_rest_lesson_payload` (Integrations/Learnomy.php). No LMS card and no lesson-link box, because linking and auto-complete are LearnDash, Tutor and LifterLMS only (card:10497708956). A Learnomy free-preview lesson plays for a guest with Require login on | none |
 
 ## Creator: an Author with `upload_mediashield` (minutes 0-60)
@@ -45,7 +45,7 @@ Last confirmed: 2026-11-11, drafted by QA and reviewed by the developer against 
 | M2 | Logs in and plays | lesson page | Session starts. The watermark shows their name (entities drawn exactly, card:10497708826). Right-click and download are blocked | none |
 | M3 | Leaves mid-way, comes back | lesson page | Resume from the last position | none |
 | M4 | Watches to 100% | lesson page | Milestones record. LearnDash auto-complete (Pro, if linked) marks the lesson | milestone emails if configured |
-| M5 | My Videos block or shortcode | account page | With an LMS or integration that supplies the watch page (Learnomy, or Pro's LearnDash, Tutor LMS or LifterLMS lesson link), titles link to that page and Resume works; without one, titles are plain text with no Resume. Paging works, 40 px tap targets at 390 | none |
+| M5 | My Videos block or shortcode | account page | With an LMS or integration that supplies the watch page (Learnomy, or Pro's LearnDash, Tutor LMS or LifterLMS lesson link), titles link to that page and Resume works; without one, the title and Resume link to the first published page or post that shows the video, else the video's own signed page. Paging works, 40 px tap targets at 390 | none |
 | M6 | Cannot see another member's data | REST replay | /analytics/*, viewers and other members' sessions return 401 or 403 | none |
 
 ## Break it (every step above that sends a request)
@@ -56,16 +56,19 @@ Run each under: connection dropped (`route.abort`), a 502 HTML page, an 8-10 s s
 |---|---|---|---|---|---|---|
 | A2 | wizard create video: POST /wp/v2/mediashield-videos, POST /mediashield/v1/wizard/complete | PASS (create) | PASS (create) | not walked | not walked | not walked |
 | A4 | settings save: PUT /mediashield/v1/settings (Free), Pro watermark/digest save | PASS (Free, Pro watermark: Not saved + Retry) | PASS (Free, Pro watermark) | PASS (Saving... then Saved, 3 s) | PASS (one PUT) | not walked |
+| A4 | Pro Milestone Actions save: POST /mediashield-pro/v1/milestones/config | not walked | PASS (calm sentence, Unsaved changes kept, retry saves) | PASS (8 s: button disabled, then saved) | PASS (one POST) | not walked |
 | A5 | upload: POST /mediashield/v1/upload/init, GET /upload/status/{id}; classic Publish | PASS (upload/init) | PASS (upload/init) | not walked | not walked | not walked |
 | A5 | Videos list: GET /wp/v2/mediashield-videos | PASS (no count, Try again) | PASS (no count, Try again) | not walked | not walked | not walked |
-| A6/M2 | POST /mediashield/v1/session/start, heartbeat, end | not walked | not walked | not walked | not walked | not walked |
+| A6/M2 | POST /mediashield/v1/session/start, heartbeat, end | PASS (start: calm sentence + Try again, retry plays) | PASS (start + heartbeat: calm sentence + Try again) | not walked | not walked | not walked |
 | A6/M2 | GET /mediashield/v1/stream/{id}/url refresh | not walked | not walked | not walked | not walked | not walked |
-| A7 | GET /analytics/overview, /analytics/users, viewer detail | not walked | not walked | not walked | not walked | not walked |
-| A8 | revoke session; Tools export/erase (core AJAX) | not walked | not walked | not walked | not walked | not walked |
+| A7 | GET /analytics/overview, /analytics/users, viewer detail | not walked | PASS on re-walk 2026-12-04 (fff8a05): calm sentence + Try again; range change re-requests (card:10573079081) | not walked | not walked | not walked |
+| A8 | revoke session (POST /session/revoke-user); Tools export/erase (core AJAX) | PASS (revoke: calm sentence, Stop playback stays, retry stops) | not walked | not walked | not walked | not walked |
 | A10 | Bunny connect, Save and test | not walked | not walked | not walked | not walked | not walked |
 | M5 | My Videos paging | not walked | not walked | not walked | not walked | not walked |
 
 Developer break-it walk, 2026-11-11, round 3 (lab msb142, Free + Pro, Chromium, 1440 and 390): dropped = `route.abort('failed')`, 502 = an HTML 502 page, slow = a 3 s delay, double = two toggles inside the auto-save delay. Every walked cell read "The server could not be reached or did not answer properly. Check your connection and try again." and the retry worked (card:10498410926). QA still owns the full matrix.
+
+QA break-it sample, 2026-12-04 (Eleanor, lab msfh, Free d1ebc2d + Pro 7e0e07a, headless Chrome, 1440): dropped and 502 injected by a browser-side fetch wrapper set before page load; slow = an 8 s delay; double = two clicks inside the busy state. Same bar as above.
 
 ## Decided (not bugs)
 
@@ -89,4 +92,5 @@ Defects that got past a gate and were found later; each one has a step or a chec
 | hls.js never loaded on block themes, so Chrome failed every HLS video while every CDN request was 200 | developer, real-CDN check of the Bunny fix | card:10497708913 |
 | A tall Pro watermark (all 7 fields, Large) on a phone player was pushed up under the speed button and badge | QA bounce, round 3 | card:10498040982 |
 | Fields that give a viewer no text (Email only, for a guest) left the video unwatermarked | QA, round 3 | card:10498041355 |
-
+| With LifterLMS, a non-enrolled member was told the lesson's name instead of the course to join, and View course opened the lesson (course read from `course_id`, LifterLMS keeps `_llms_parent_course`) | QA, 1.4.5 Free+Pro first hour (A11/M4) | card:10573063560 |
+| Analytics after one failed load (dropped or 502) showed the calm sentence but had no retry; range buttons sent no request until a reload | QA, 1.4.5 break-it sample (A7) | card:10573079081 |

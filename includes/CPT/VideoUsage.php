@@ -337,6 +337,21 @@ class VideoUsage {
 		// A copy made by Yoast Duplicate Post starts with no index rows: its
 		// own save writes them.
 		add_filter( 'duplicate_post_excludelist_filter', array( __CLASS__, 'skip_on_copy' ) );
+		// Pro and other integrations ask through the hook, never the class.
+		add_filter( 'mediashield_post_shows_video', array( __CLASS__, 'filter_shows' ), 10, 3 );
+	}
+
+	/**
+	 * The `mediashield_post_shows_video` filter: true when the post shows the video (shows()).
+	 *
+	 * @since 1.4.5
+	 *
+	 * @param mixed $shows    An earlier callback's answer; true is kept.
+	 * @param mixed $post_id  Post ID.
+	 * @param mixed $video_id Video post ID.
+	 */
+	public static function filter_shows( $shows, $post_id, $video_id ): bool {
+		return true === $shows || self::shows( (int) $post_id, (int) $video_id );
 	}
 
 	/**
@@ -735,6 +750,30 @@ class VideoUsage {
 			'url'   => current_user_can( 'edit_post', $post_id ) ? (string) get_edit_post_link( $post_id, 'raw' ) : (string) get_permalink( $post_id ),
 			'type'  => $object ? (string) $object->labels->singular_name : $type,
 		);
+	}
+
+	/**
+	 * Does this post's content show this video?
+	 *
+	 * Answers "is this video on that page" for integrations (Pro's LearnDash
+	 * adapter vouching for a lesson context), from the usage index when the post
+	 * has been indexed, else from its content. Videos placed by shortcode or
+	 * block; a video reached only through a playlist is not counted.
+	 *
+	 * @since 1.4.5
+	 *
+	 * @param int $post_id  Post ID.
+	 * @param int $video_id Video post ID.
+	 */
+	public static function shows( int $post_id, int $video_id ): bool {
+		if ( $post_id <= 0 || $video_id <= 0 ) {
+			return false;
+		}
+		$embeds = get_post_meta( $post_id, self::EMBEDS, true );
+		$ids    = is_array( $embeds ) && isset( $embeds['v'] )
+			? (array) $embeds['v']
+			: self::ids_in( (string) get_post_field( 'post_content', $post_id ) );
+		return in_array( $video_id, array_map( 'intval', $ids ), true );
 	}
 
 	/**

@@ -19,6 +19,7 @@
 /phpcs.xml
 /phpcs.xml.dist
 /phpunit.xml.dist
+/.phpunit.result.cache
 /phpstan.neon
 /phpstan.neon.dist
 /phpstan-baseline.neon

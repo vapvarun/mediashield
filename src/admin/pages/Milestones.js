@@ -13,6 +13,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import Icon from '../components/Icon';
 import { restUrl } from '../utils/rest';
+import LoadError from '../components/LoadError';
 
 const config = window.mediashieldAdmin || {};
 const PER_PAGE = 20;
@@ -77,6 +78,7 @@ const Milestones = () => {
 	const [ total, setTotal ] = useState( 0 );
 	const [ loading, setLoading ] = useState( true );
 	const [ error, setError ] = useState( '' );
+	const [ attempt, setAttempt ] = useState( 0 );
 
 	useEffect( () => {
 		let cancelled = false;
@@ -108,7 +110,7 @@ const Milestones = () => {
 		return () => {
 			cancelled = true;
 		};
-	}, [ page ] );
+	}, [ page, attempt ] );
 
 	return (
 		<div className="mediashield-page mediashield-milestones">
@@ -133,9 +135,7 @@ const Milestones = () => {
 			) }
 
 			{ error && (
-				<div className="mediashield-notice mediashield-notice--error">
-					{ error }
-				</div>
+				<LoadError message={ error } onRetry={ () => setAttempt( ( n ) => n + 1 ) } />
 			) }
 
 			{ ! loading && ! error && (

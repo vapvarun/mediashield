@@ -38,7 +38,7 @@ POST /wp-json/mediashield/v1/session/revoke-user
 { "user_id": 42 }
 ```
 
-It ends every active watch session for that account: they stop counting toward the stream limit, the player stops recording their progress, and `mediashield_user_access_revoked` fires. A video already playing on their screen is not stopped, and they can start watching again. To stop future viewing, also remove their role or access in your membership plugin.
+It ends every active watch session for that account: they stop counting toward the stream limit, the player stops recording their progress, and `mediashield_user_access_revoked` fires. A video playing on their screen pauses within about 30 seconds (at the player's next check-in) with a short note, and a protected file stops streaming. Reloading the page starts a new viewing if they still have access. To stop future viewing, also remove their role or access in your membership plugin.
 
 ## Find the sharing
 

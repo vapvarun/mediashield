@@ -11,6 +11,11 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 global $wpdb;
 
+// No job of a removed plugin may stay queued (Basecamp 10554261161). The
+// plugin is not loaded during uninstall, so load the one list.
+require_once __DIR__ . '/includes/Cron/Cleanup.php';
+\MediaShield\Cron\Cleanup::unschedule_all();
+
 // Drop all free tables - but not while Pro is still installed.
 //
 // Everything else below already skips when MEDIASHIELD_PRO_VERSION is defined,

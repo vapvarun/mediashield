@@ -248,6 +248,16 @@
 				// A 5xx is the server having a moment, like a dropped
 				// connection: keep the 30 s beat so progress is recorded once
 				// it answers again. Only refusals count towards stopping.
+				// Viewers > Stop playback ended this viewing: stop at once and let
+				// the player pause and say so (Basecamp 10572492013).
+				if ( 410 === res.status ) {
+					session.stopped = true;
+					clearInterval( session.intervalId );
+					clearInterval( session.sampleId );
+					session.intervalId = null;
+					session.el.dispatchEvent( new CustomEvent( 'mediashield:session-ended', { bubbles: true } ) );
+					return;
+				}
 				if ( res.status >= 500 || 429 === res.status ) {
 					requeue();
 					console.warn( 'MediaShield: heartbeat not answered (' + res.status + '), will retry' );

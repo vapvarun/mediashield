@@ -21,6 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use MediaShield\Access\AccessControl;
+use MediaShield\Access\SessionManager;
 use MediaShield\Embed\EmbedLink;
 use WP_REST_Controller;
 use WP_REST_Request;
@@ -211,6 +212,10 @@ class StreamController extends WP_REST_Controller {
 			// be a properly authenticated request that also carried junk.
 			if ( null !== $claim && $claim['video_id'] === $video_id ) {
 				$user_id = $claim['user_id'];
+				// A link minted before Viewers > Stop playback serves no more ranges (Basecamp 10572492013).
+				if ( SessionManager::playback_stopped_since( $user_id, $claim['expires'] - EmbedLink::STREAM_TTL ) ) {
+					return new WP_Error( 'mediashield_session_ended', __( 'This video was stopped by the site.', 'mediashield' ), array( 'status' => 403 ) );
+				}
 			}
 		}
 

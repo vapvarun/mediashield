@@ -45,7 +45,7 @@ class Learnomy {
 	 */
 	public static function register(): void {
 		add_filter( 'learnomy_rest_lesson_payload', array( __CLASS__, 'add_embed_to_payload' ), 10, 3 );
-		add_filter( 'mediashield_library_file_in_use', array( __CLASS__, 'library_file_in_use' ), 10, 5 );
+		add_filter( 'mediashield_library_file_in_use', array( __CLASS__, 'library_file_in_use' ), 10, 4 );
 		add_filter( 'learnomy_lesson_completion_rules', array( __CLASS__, 'require_watch' ), 10, 3 );
 		add_filter( 'mediashield_video_access_link', array( __CLASS__, 'course_link' ), 10, 2 );
 		add_filter( 'mediashield_watch_rule_applies', array( __CLASS__, 'watch_rule_applies' ), 10, 2 );
@@ -55,7 +55,11 @@ class Learnomy {
 		// Hooking the first filter is what tells Learnomy a provider measures
 		// protected videos (\Learnomy\protected_video_measured()).
 		add_filter( 'learnomy_lesson_watched_pct', array( __CLASS__, 'watched_pct' ), 10, 3 );
+		add_filter( 'mediashield_progress_context_valid', array( __CLASS__, 'vouch_context' ), 10, 4 );
 		add_filter( 'learnomy_protected_video_default_watch_pct', array( __CLASS__, 'default_watch_pct' ) );
+		// Learnomy 2.4.1 switches a lesson to its protected video in a request after
+		// asking for the video; once saved, the file it played may be free to move.
+		add_action( 'learnomy_lesson_saved', array( __CLASS__, 'recheck_saved_lesson' ), 20, 1 );
 		// When Learnomy has copied the % onto its Manual protected lessons it
 		// saves the option learnomy_protected_video_rule_moved, which
 		// owns_watch_rule() waits for. The setting ms_lms_require_watch_pct
@@ -233,6 +237,66 @@ class Learnomy {
 	}
 
 	/**
+	 * Vouch for "learnomy_lesson:<id>" when that lesson exists and plays this video.
+	 *
+	 * Answers `mediashield_progress_context_valid` for Learnomy lessons, so a
+	 * lesson's own progress is kept and a made-up lesson id is not
+	 * (SessionManager::progress_context()). Draft lessons count: an author
+	 * previewing one watches it there.
+	 *
+	 * @since 1.4.5
+	 *
+	 * @param bool   $valid    So far.
+	 * @param string $type     Context type.
+	 * @param int    $id       Context id.
+	 * @param int    $video_id Video CPT post ID.
+	 * @return bool
+	 */
+	public static function vouch_context( $valid, $type, $id, $video_id ): bool {
+		if ( 'learnomy_lesson' !== $type ) {
+			return (bool) $valid;
+		}
+		foreach ( self::lessons_playing( (int) $video_id, false ) as $lesson ) {
+			if ( (int) ( $lesson->id ?? 0 ) === (int) $id ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The lesson as a watch context ("learnomy_lesson:<id>"), so its progress
+	 * is its own when another lesson plays the same video (WatchedSpans).
+	 *
+	 * @since 1.4.5
+	 *
+	 * @param object $lesson Lesson row.
+	 * @return string
+	 */
+	private static function context( $lesson ): string {
+		return 'learnomy_lesson:' . absint( $lesson->id ?? 0 );
+	}
+
+	/**
+	 * A lesson was saved: if it now plays a protected video, check that video's
+	 * file again, so a file left in use while the lesson still played it moves
+	 * now (Learnomy 2.4.1's Protect switches the lesson in a later request).
+	 *
+	 * @since 1.4.5
+	 *
+	 * @param int $lesson_id Lesson ID.
+	 */
+	public static function recheck_saved_lesson( $lesson_id ): void {
+		if ( ! class_exists( '\\Learnomy\\Models\\Lesson' ) ) {
+			return;
+		}
+		$video = self::lesson_video( \Learnomy\Models\Lesson::find( (int) $lesson_id ) );
+		if ( $video > 0 ) {
+			\MediaShield\Upload\LibraryFiles::recheck_in_use( $video );
+		}
+	}
+
+	/**
 	 * The MediaShield video a protected video lesson plays, 0 when none.
 	 *
 	 * Learnomy stores the video's post ID in `video_url` for content type
@@ -277,7 +341,8 @@ class Learnomy {
 		if ( ! $video_id ) {
 			return $pct;
 		}
-		return (int) $user_id > 0 ? WatchedSpans::percent( (int) $user_id, $video_id ) : 0;
+		// This lesson's own share: two lessons playing one video are two lessons.
+		return (int) $user_id > 0 ? WatchedSpans::percent( (int) $user_id, $video_id, 0.0, self::context( $lesson ) ) : 0;
 	}
 
 	/**
@@ -387,7 +452,7 @@ class Learnomy {
 			|| ! empty( $status['is_completed'] ) || 'off' === ( $status['enforcement'] ?? 'strict' ) ) {
 			return $status;
 		}
-		$watch = SessionManager::watch_requirement( absint( $lesson->video_url ?? 0 ), (int) $user_id );
+		$watch = SessionManager::watch_requirement( absint( $lesson->video_url ?? 0 ), (int) $user_id, self::context( $lesson ) );
 		if ( ! $watch ) {
 			return $status;
 		}
@@ -429,21 +494,18 @@ class Learnomy {
 	 * @param string $relative   File path relative to the uploads folder.
 	 * @param int    $attachment Media Library item.
 	 * @param int    $video_id   Video being protected (unused).
-	 * @param array  $replacing  { type, id }: a lesson being switched to this
-	 *                           video ('learnomy_lesson') is not a use (1.4.4).
 	 * @return string
 	 */
-	public static function library_file_in_use( $where, $relative, $attachment, $video_id = 0, $replacing = array() ): string {
+	public static function library_file_in_use( $where, $relative, $attachment, $video_id = 0 ): string {
 		unset( $video_id );
 		if ( '' !== (string) $where || ! function_exists( '\\Learnomy\\table' ) ) {
 			return (string) $where;
 		}
 		$relative = (string) $relative;
 		$lessons  = \Learnomy\table( 'lessons' );
-		$skip     = 'learnomy_lesson' === ( $replacing['type'] ?? '' ) ? absint( $replacing['id'] ?? 0 ) : 0;
 		// Older Learnomy schemas have no media_id; that query's error is ignored, the URL check stands.
-		if ( LibraryFiles::table_mentions_file( $lessons, array( 'video_url', 'content' ), $relative, $skip )
-			|| LibraryFiles::table_has_value( $lessons, 'media_id', (int) $attachment, $skip ) ) {
+		if ( LibraryFiles::table_mentions_file( $lessons, array( 'video_url', 'content' ), $relative )
+			|| LibraryFiles::table_has_value( $lessons, 'media_id', (int) $attachment ) ) {
 			return __( 'a Learnomy lesson', 'mediashield' );
 		}
 		return LibraryFiles::table_mentions_file( \Learnomy\table( 'courses' ), array( 'video_url', 'content', 'description' ), $relative )
