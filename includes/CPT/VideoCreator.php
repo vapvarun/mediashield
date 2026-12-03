@@ -74,11 +74,7 @@ class VideoCreator {
 	 * @return int|WP_Error Video ID, or why not.
 	 */
 	public static function create( array $args ) {
-		$id = self::create_video( $args );
-		if ( is_int( $id ) ) {
-			LibraryFiles::recheck_in_use( $id );
-		}
-		return $id;
+		return self::create_video( $args );
 	}
 
 	/**
@@ -128,6 +124,8 @@ class VideoCreator {
 			}
 			$existing = self::find_by_attachment( $attachment );
 			if ( $existing ) {
+				// Asked again: check the file again. A new video was just checked by its save hook.
+				LibraryFiles::recheck_in_use( $existing );
 				return $existing;
 			}
 			$path = (string) get_attached_file( $attachment );
@@ -144,6 +142,7 @@ class VideoCreator {
 
 		$existing = self::find( $link['platform'], $link['video_id'], $url );
 		if ( $existing ) {
+			LibraryFiles::recheck_in_use( $existing );
 			return $existing;
 		}
 

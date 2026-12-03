@@ -147,7 +147,7 @@ final class Abilities {
 					'label'               => $label,
 					'description'         => $description,
 					'category'            => $category,
-					'input_schema'        => self::input_schema( $route, (array) ( $handler['args'] ?? array() ), (array) ( $extra['fixed'] ?? array() ) ),
+					'input_schema'        => self::input_schema( $route, (array) ( $handler['args'] ?? array() ), (array) ( $extra['fixed'] ?? array() ), ! $readonly && 'DELETE' !== $method ),
 					// No type: some routes answer a plain true or a number.
 					'output_schema'       => array(
 						'description' => __( 'The same response body the matching REST route returns.', 'mediashield' ),
@@ -189,8 +189,9 @@ final class Abilities {
 	 * @param string $route Full route pattern.
 	 * @param array  $args  The endpoint's registered args.
 	 * @param array  $fixed Input the ability always sends.
+	 * @param bool   $write The route writes (POST/PUT/PATCH).
 	 */
-	public static function input_schema( string $route, array $args, array $fixed = array() ): array {
+	public static function input_schema( string $route, array $args, array $fixed = array(), bool $write = false ): array {
 		$properties = array();
 		preg_match_all( '/\(\?P<([a-z_]+)>([^)]+)\)/', $route, $m, PREG_SET_ORDER );
 		foreach ( $m as $placeholder ) {
@@ -210,7 +211,9 @@ final class Abilities {
 		}
 		$schema = array(
 			'type'                 => 'object',
-			'additionalProperties' => false,
+			// A write route that declares no args reads its whole JSON body itself (settings,
+			// milestone actions) and validates it there, so its fields pass through.
+			'additionalProperties' => $write && ! $args,
 		);
 		if ( $properties ) {
 			$schema['properties'] = $properties;
@@ -244,7 +247,9 @@ final class Abilities {
 		if ( 'GET' === $method || 'DELETE' === $method ) {
 			$request->set_query_params( $input );
 		} else {
-			$request->set_body_params( $input );
+			// A JSON body, as the admin app sends it: get_param() and get_json_params() both read it.
+			$request->set_header( 'Content-Type', 'application/json' );
+			$request->set_body( (string) wp_json_encode( (object) $input ) );
 		}
 		preg_match( '@^' . $route . '$@i', $path, $params );
 		$request->set_url_params( array_filter( $params, 'is_string', ARRAY_FILTER_USE_KEY ) );

@@ -44,7 +44,9 @@ Fires when a watch session is finalized.
 
 *Since 1.4.4.* Fires when a member's watched share of a video grows: the time actually watched, as "Require X% watched" measures it, not the furthest point (milestones follow that). Fires only on a heartbeat (or the final report at session end) that added watched time, so a paused player costs nothing. Use it for a rule gated on watched time: act when `$share_before < $your_pct && $share_after >= $your_pct`.
 
-**Parameters:** `$user_id` (int), `$video_id` (int), `$share_after` (int, percent), `$share_before` (int, percent), `$session_id` (int)
+Since 1.4.5 the shares are measured where the video played: on a lesson (a context such as `learnomy_lesson:42` or `learndash_lesson:42`) they are that lesson's own share, so the same video watched on another lesson or a post never counts for it. A standalone embed passes `''` and the video's share.
+
+**Parameters:** `$user_id` (int), `$video_id` (int), `$share_after` (int, percent), `$share_before` (int, percent), `$session_id` (int), `$context` (string, since 1.4.5)
 
 ---
 

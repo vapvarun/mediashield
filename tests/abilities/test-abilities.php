@@ -133,9 +133,69 @@ try {
 			$check( 'untag-video', $res->get_status() < 300, $res->get_status() . ' ' . wp_json_encode( $res->get_data() ) );
 		}
 
+		// Every write that is not destructive really writes (Basecamp 10570457566:
+		// update-settings and update-milestone-actions always answered 400).
+		$covered = array( 'mediashield/add-video', 'mediashield/set-video-protection', 'mediashield/create-tag', 'mediashield/tag-video' );
+
+		$res = $run( 'mediashield/update-video', 1, array( 'id' => $video_id, 'title' => 'qa-rft-msab video renamed' ), 'POST' );
+		$check( 'update-video renames it', 200 === $res->get_status() && 'qa-rft-msab video renamed' === get_the_title( $video_id ), $res->get_status() );
+		$covered[] = 'mediashield/update-video';
+
+		$keep_level = get_option( 'ms_default_protection', null );
+		$res        = $run( 'mediashield/update-settings', 1, array( 'ms_default_protection' => 'standard' ), 'POST' );
+		$check( 'update-settings saves a setting', $res->get_status() < 300 && 'standard' === get_option( 'ms_default_protection' ), $res->get_status() . ' ' . wp_json_encode( $res->get_data() ) );
+		null === $keep_level ? delete_option( 'ms_default_protection' ) : update_option( 'ms_default_protection', $keep_level );
+		$covered[] = 'mediashield/update-settings';
+
+		$playlist = wp_insert_post( array( 'post_type' => 'mediashield_playlist', 'post_title' => 'qa-rft-msab playlist', 'post_status' => 'publish' ) );
+		if ( $playlist ) {
+			$res  = $run( 'mediashield/add-playlist-video', 1, array( 'playlist_id' => $playlist, 'video_id' => $video_id ), 'POST' );
+			$item = (array) $res->get_data();
+			$check( 'add-playlist-video', $res->get_status() < 300, $res->get_status() . ' ' . wp_json_encode( $item ) );
+			$res = $run( 'mediashield/reorder-playlist', 1, array( 'playlist_id' => $playlist, 'order' => array( array( 'item_id' => (int) ( $item['item_id'] ?? $item['id'] ?? 0 ), 'sort_order' => 0 ) ) ), 'POST' );
+			$check( 'reorder-playlist', $res->get_status() < 300, $res->get_status() . ' ' . wp_json_encode( $res->get_data() ) );
+			wp_delete_post( $playlist, true );
+		}
+		$covered[] = 'mediashield/add-playlist-video';
+		$covered[] = 'mediashield/reorder-playlist';
+
+		if ( defined( 'MEDIASHIELD_PRO_VERSION' ) ) {
+			$keep_config = get_option( 'ms_pro_milestone_config', null );
+			$current     = (array) $run( 'mediashield-pro/read-milestone-actions', 1 )->get_data();
+			$res         = $run( 'mediashield-pro/update-milestone-actions', 1, array( 'config' => $current['config'] ?? $current ), 'POST' );
+			$check( 'update-milestone-actions saves the config', $res->get_status() < 300, $res->get_status() . ' ' . wp_json_encode( $res->get_data() ) );
+			null === $keep_config ? delete_option( 'ms_pro_milestone_config' ) : update_option( 'ms_pro_milestone_config', $keep_config );
+
+			global $wpdb;
+			$wpdb->insert( $wpdb->prefix . 'ms_activity_alerts', array( 'user_id' => $sub, 'video_id' => $video_id, 'alert_type' => 'qa_rft', 'severity' => 'low', 'message' => 'qa-rft', 'is_dismissed' => 0, 'created_at' => current_time( 'mysql', true ) ) ); // phpcs:ignore
+			$alert = (int) $wpdb->insert_id;
+			$res   = $run( 'mediashield-pro/dismiss-suspicious-alert', 1, array( 'id' => $alert ), 'POST' );
+			$check( 'dismiss-suspicious-alert', $res->get_status() < 300, $res->get_status() . ' ' . wp_json_encode( $res->get_data() ) );
+
+			$keep_safe = get_option( 'ms_safe_users', null );
+			$res       = $run( 'mediashield-pro/mark-member-safe', 1, array( 'user_id' => $sub ), 'POST' );
+			$check( 'mark-member-safe', $res->get_status() < 300 && in_array( $sub, (array) get_option( 'ms_safe_users' ), true ), $res->get_status() );
+			null === $keep_safe ? delete_option( 'ms_safe_users' ) : update_option( 'ms_safe_users', $keep_safe );
+			$wpdb->delete( $wpdb->prefix . 'ms_activity_alerts', array( 'id' => $alert ), array( '%d' ) ); // phpcs:ignore
+			array_push( $covered, 'mediashield-pro/update-milestone-actions', 'mediashield-pro/dismiss-suspicious-alert', 'mediashield-pro/mark-member-safe' );
+		}
+
+		// Imports need the platform's own video ids; QA ran a real Bunny import for 10565224174.
+		$writes  = array_filter(
+			array_merge( $names, $pro ),
+			static function ( $n ) {
+				$a = wp_get_ability( $n )->get_meta()['annotations'];
+				return empty( $a['readonly'] ) && empty( $a['destructive'] ) && ! str_contains( $n, '/import-' );
+			}
+		);
+		$missing = array_diff( $writes, $covered, array( 'mediashield/restore-videos' ) );
+		$check( 'every non-destructive write ability is run here', ! $missing, implode( ', ', $missing ) );
+
 		$check( 'a subscriber cannot trash a video', 200 !== $run( 'mediashield/trash-videos', $sub, array( 'ids' => array( $video_id ) ), 'POST' )->get_status() );
 		$res = $run( 'mediashield/trash-videos', 1, array( 'ids' => array( $video_id ) ), 'POST' );
 		$check( 'trash-videos moves it to the trash', 200 === $res->get_status() && 'trash' === get_post_status( $video_id ), $res->get_status() . ' ' . get_post_status( $video_id ) );
+		$res = $run( 'mediashield/restore-videos', 1, array( 'ids' => array( $video_id ) ), 'POST' );
+		$check( 'restore-videos brings it back as it was', $res->get_status() < 300 && 'publish' === get_post_status( $video_id ), $res->get_status() . ' ' . get_post_status( $video_id ) );
 	}
 } catch ( \Throwable $e ) {
 	$check( 'no exception', false, $e->getMessage() . ' @' . $e->getFile() . ':' . $e->getLine() );

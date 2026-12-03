@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Plugin constants.
 define( 'MEDIASHIELD_VERSION', '1.4.4' );
-define( 'MEDIASHIELD_DB_VERSION', 19 ); // v19: member milestone tags no longer linked to videos.
+define( 'MEDIASHIELD_DB_VERSION', 20 ); // v20: sessions index for who is watching now (idx_live).
 define( 'MEDIASHIELD_FILE', __FILE__ );
 define( 'MEDIASHIELD_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MEDIASHIELD_URL', plugin_dir_url( __FILE__ ) );

@@ -116,11 +116,12 @@ class Migrator {
 		// MilestoneTracker before 1.4.4), mixing them into the owner's video
 		// tags. Take those links off; the member keeps the tag (MSUX-18).
 		// Background job (ms_separate_member_tags), so the update stays instant.
-		// No `< 19` check: run() already returned for $installed >= MEDIASHIELD_DB_VERSION (19).
-		// When v20 lands, add `&& $installed < 19` back here.
-		if ( $installed > 0 ) {
+		if ( $installed > 0 && $installed < 19 ) {
 			add_option( TagManager::MEMBER_TAGS_PENDING, '0', '', false );
 		}
+
+		// v20 - idx_live (is_active, last_heartbeat) on ms_watch_sessions, so
+		// "who is watching now" reads only live rows; create_tables() above adds it.
 
 		update_option( 'ms_db_version', MEDIASHIELD_DB_VERSION );
 	}

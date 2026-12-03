@@ -189,8 +189,9 @@ class WatchedSpans {
 					$all[ $key ] = $entry;
 					$got         = self::add_report( $user_id, $video_id, $key, $all, $spans, $duration, $position );
 					$accepted    = (string) $key === (string) $video_id ? $got : $accepted;
-					$all         = self::all( $user_id );
 				}
+				// One write for the video's entry and the lesson's: this is the hottest write (every heartbeat).
+				update_user_meta( $user_id, self::META_KEY, $all );
 				return $accepted;
 			}
 		);
@@ -255,18 +256,18 @@ class WatchedSpans {
 	}
 
 	/**
-	 * Add one report to the member's fresh record and save it (record(), under the lock).
+	 * Add one report to one entry of the member's record (record() saves it, under the lock).
 	 *
 	 * @param int   $user_id  Member.
 	 * @param int   $video_id Video CPT post ID.
 	 * @param string|int $key  Entry key: the video ID, or "<video>@<context>".
-	 * @param array      $all  Every video's record, read under the lock.
+	 * @param array      $all  Every video's record, read under the lock; the entry is updated in place.
 	 * @param array $spans    [ [start, end], ... ] in seconds of the video.
 	 * @param float $duration Video length in seconds, 0 when unknown.
 	 * @param float $position Where the player is now, in seconds.
 	 * @return float Seconds accepted from this report.
 	 */
-	private static function add_report( int $user_id, int $video_id, $key, array $all, array $spans, float $duration, float $position ): float {
+	private static function add_report( int $user_id, int $video_id, $key, array &$all, array $spans, float $duration, float $position ): float {
 		$entry = $all[ $key ] ?? array( 's' => array() );
 		$now   = time();
 		$since = isset( $entry['t'] ) ? max( 0, $now - (int) $entry['t'] ) : 0;
@@ -309,7 +310,6 @@ class WatchedSpans {
 			$entry['s'] = self::merge( array_merge( (array) ( $entry['s'] ?? array() ), $clean ) );
 		}
 		$all[ $key ] = $entry;
-		update_user_meta( $user_id, self::META_KEY, $all );
 
 		return $accepted;
 	}
