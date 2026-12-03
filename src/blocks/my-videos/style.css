@@ -10,9 +10,11 @@
 
 .ms-my-videos {
 	--ms-mv-accent: var( --wp--preset--color--primary, #2271b1 );
-	/* Text on the accent: the theme's own when it lightens the accent in
-	   dark mode (Reign), white otherwise (UX test MSUX-16). */
-	--ms-mv-on-accent: var( --reign-on-accent-color, #fff );
+	/* Button fill + its text, from the same source so they contrast: the
+	   theme's button pair (BuddyX, Reign), else the primary with the theme's
+	   on-accent text or white. Same chain as the player's --ms-accent-fill. */
+	--ms-mv-fill: var( --bx-color-button-bg, var( --reign-site-button-bg-color, var( --ms-mv-accent ) ) );
+	--ms-mv-on-accent: var( --bx-color-button-fg, var( --reign-site-button-text-color, var( --reign-on-accent-color, #fff ) ) );
 	--ms-mv-text: var( --wp--preset--color--contrast, currentColor );
 	--ms-mv-muted: #646970;
 	--ms-mv-muted: color-mix( in srgb, currentColor 60%, transparent );
@@ -46,8 +48,8 @@
 }
 
 .ms-my-videos .ms-my-videos-filter-btn.is-active {
-	border-color: var( --ms-mv-accent );
-	background: var( --ms-mv-accent );
+	border-color: var( --ms-mv-fill );
+	background: var( --ms-mv-fill );
 	color: var( --ms-mv-on-accent );
 }
 
@@ -132,7 +134,7 @@
 	min-height: 40px;
 	padding: 0 16px;
 	border-radius: 6px;
-	background: var( --ms-mv-accent );
+	background: var( --ms-mv-fill );
 	color: var( --ms-mv-on-accent );
 	font-size: 0.875rem;
 	font-weight: 600;
@@ -192,7 +194,7 @@
 	margin-block-start: 8px;
 	padding: 0 20px;
 	border-radius: 6px;
-	background: var( --ms-mv-accent );
+	background: var( --ms-mv-fill );
 	color: var( --ms-mv-on-accent );
 	font-size: 0.875rem;
 	font-weight: 600;
