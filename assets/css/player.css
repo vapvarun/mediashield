@@ -551,17 +551,17 @@ iframe.ms-player-target {
 	transition: background 0.2s;
 }
 
-/* Vimeo and Bunny's embed player draw a fullscreen icon of their own that no
-   embed setting removes (without the permission it does nothing, or only
-   fills the frame): MediaShield's, solid, sits over it, so one shows
-   (UX test MSUX-15; Bunny: Basecamp 10552105205). Bunny's direct stream uses
-   MediaShield's own player, so only its embed (an iframe) needs this. */
-.ms-protected-player[data-platform="vimeo"] .ms-fullscreen-btn,
+/* Bunny's embed player draws a fullscreen icon of its own that no embed
+   setting removes (without the permission it only fills the frame):
+   MediaShield's, solid, sits exactly over it, so one shows (Basecamp
+   10552105205), and no wider, so Bunny's settings and other icons beside it
+   stay clear (Basecamp 10570406778). Bunny's direct stream uses MediaShield's
+   own player, so only its embed (an iframe) needs this. */
 .ms-protected-player[data-platform="bunny"]:has(iframe) .ms-fullscreen-btn {
 	bottom: 6px;
-	right: 6px;
-	width: 46px;
-	height: 46px;
+	right: 11px;
+	width: 36px;
+	height: 36px;
 	background: var(--ms-player-bg);
 }
 
@@ -570,7 +570,6 @@ iframe.ms-player-target {
 }
 
 /* A covering button stays solid on hover, or the icon under it shows through. */
-.ms-protected-player[data-platform="vimeo"] .ms-fullscreen-btn:hover,
 .ms-protected-player[data-platform="bunny"]:has(iframe) .ms-fullscreen-btn:hover {
 	background: var(--ms-player-bg);
 }
@@ -641,6 +640,15 @@ iframe.ms-player-target {
 .ms-protected-player.ms-is-fullscreen .ms-fullscreen-btn {
 	bottom: 20px;
 	right: 20px;
+}
+
+/* Vimeo draws no fullscreen icon without the permission and Wistia's is
+   switched off, so there is nothing to cover: their bars keep speed,
+   captions and settings at the right, and MediaShield's sits above the bar,
+   in and out of fullscreen (Basecamp 10570406778). */
+.ms-protected-player[data-platform="vimeo"] .ms-fullscreen-btn,
+.ms-protected-player[data-platform="wistia"] .ms-fullscreen-btn {
+	bottom: 64px;
 }
 
 /* Speed control (native video only) — sits in the top-right corner so it

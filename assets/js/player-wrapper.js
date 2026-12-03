@@ -680,10 +680,12 @@
 			var embedUrl = bunnyEmbedUrl( sourceUrl, options );
 			iframe.src   = embedUrl + ( -1 === embedUrl.indexOf( '#' ) ? '#ms' + ( ++iframeSeq ) : '' );
 			iframe.setAttribute( 'frameborder', '0' );
-			// No fullscreen permission, as for Vimeo (MSUX-15): Bunny's player
-			// then draws no fullscreen button under MediaShield's, which is the
-			// one that keeps the watermark (Basecamp 10552105205).
-			iframe.setAttribute( 'allow', 'autoplay; picture-in-picture; encrypted-media' );
+			// No fullscreen or picture-in-picture permission, as for Vimeo
+			// (MSUX-15, pip=0): both would show the video without the watermark.
+			// MediaShield's fullscreen button is the one that keeps it
+			// (Basecamp 10552105205, 10570406778). Picture-in-picture is allowed
+			// in a frame by default, so it is refused by name.
+			iframe.setAttribute( 'allow', "autoplay; encrypted-media; picture-in-picture 'none'" );
 			iframe.style.width = '100%';
 			iframe.style.height = '100%';
 			iframe.style.border = '0';
