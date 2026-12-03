@@ -352,7 +352,8 @@ class SessionController extends WP_REST_Controller {
 		 */
 		$watermark_config = apply_filters( 'mediashield_watermark_config', $watermark_config, $video_id, $user_id );
 
-		$watch = $user_id > 0 ? SessionManager::watch_requirement( $video_id, $user_id ) : null;
+		$context = SessionManager::progress_context();
+		$watch   = $user_id > 0 ? SessionManager::watch_requirement( $video_id, $user_id, $context ) : null;
 
 		return rest_ensure_response(
 			array(
@@ -361,7 +362,7 @@ class SessionController extends WP_REST_Controller {
 				// For a member always, so a player whose lesson sets its own %
 				// (data-watch-required) can report on time too.
 				'watch'            => $user_id > 0 ? array(
-					'watched_pct'  => $watch ? $watch['watched'] : WatchedSpans::percent( $user_id, $video_id ),
+					'watched_pct'  => $watch ? $watch['watched'] : WatchedSpans::percent( $user_id, $video_id, 0.0, $context ),
 					'required_pct' => $watch ? $watch['required'] : 0,
 				) : null,
 				'session_token'    => $result['session_token'],
@@ -466,14 +467,14 @@ class SessionController extends WP_REST_Controller {
 		// With "Require X% watched" on, tell the player the member's share so
 		// it can report the moment they reach it, not up to 30 s later.
 		$parsed = SessionManager::validate_token( $token );
-		$watch  = $parsed && (int) $parsed['user_id'] > 0 ? SessionManager::watch_requirement( (int) $parsed['video_id'], (int) $parsed['user_id'] ) : null;
+		$watch  = $parsed && (int) $parsed['user_id'] > 0 ? SessionManager::watch_requirement( (int) $parsed['video_id'], (int) $parsed['user_id'], $parsed['context'] ) : null;
 		if ( $watch ) {
 			$response['watched_pct']  = $watch['watched'];
 			$response['required_pct'] = $watch['required'];
 		} elseif ( $parsed && (int) $parsed['user_id'] > 0 ) {
 			// No site-wide rule: still the member's share, for a player whose
 			// lesson sets its own % (data-watch-required).
-			$response['watched_pct']  = WatchedSpans::percent( (int) $parsed['user_id'], (int) $parsed['video_id'] );
+			$response['watched_pct']  = WatchedSpans::percent( (int) $parsed['user_id'], (int) $parsed['video_id'], 0.0, $parsed['context'] );
 			$response['required_pct'] = 0;
 		}
 

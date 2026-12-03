@@ -34,6 +34,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 'p' => stop position, 'd' => longest length the player reported ]`. No new table. Exported and removed with the
  * member's other MediaShield data (privacy exporter and eraser, uninstall).
  *
+ * Shown inside a lesson (a context such as `learnomy_lesson:42`, carried in
+ * the session token), each report is also kept under `<video>@<context>`:
+ * two lessons playing one video are two lessons, so watching one does not
+ * complete the other. The video's own entry keeps everything (My Videos,
+ * standalone embeds). A lesson with no entry yet reads what was recorded
+ * before contexts existed (`o`, kept once on the video's entry), so an
+ * update resets nobody.
+ *
  * For milestones (25/50/75/100) read `ms_milestones`; for the furthest point,
  * `ms_watch_sessions.max_position`; for where to resume, stop().
  *
@@ -138,16 +146,17 @@ class WatchedSpans {
 	 * @param int $user_id  Member.
 	 * @param int $video_id Video CPT post ID.
 	 */
-	public static function start( int $user_id, int $video_id ): void {
+	public static function start( int $user_id, int $video_id, string $context = '' ): void {
 		if ( $user_id <= 0 || $video_id <= 0 ) {
 			return;
 		}
 		self::locked(
 			$user_id,
-			static function ( array $all ) use ( $user_id, $video_id ): void {
-				$entry            = $all[ $video_id ] ?? array( 's' => array() );
-				$entry['t']       = time();
-				$all[ $video_id ] = $entry;
+			static function ( array $all ) use ( $user_id, $video_id, $context ): void {
+				foreach ( self::keys( $all, $video_id, $context ) as $key => $entry ) {
+					$entry['t']  = time();
+					$all[ $key ] = $entry;
+				}
 				update_user_meta( $user_id, self::META_KEY, $all );
 			}
 		);
@@ -164,19 +173,85 @@ class WatchedSpans {
 	 * @param int   $video_id Video CPT post ID.
 	 * @param array $spans    [ [start, end], ... ] in seconds of the video.
 	 * @param float $duration Video length in seconds, 0 when unknown.
-	 * @param float $position Where the player is now, in seconds; 0 leaves the stop as it was.
-	 * @return float Seconds accepted from this report (0 when refused).
+	 * @param float  $position Where the player is now, in seconds; 0 leaves the stop as it was.
+	 * @param string $context  Where it plays ("learnomy_lesson:42"), '' for the video alone.
+	 * @return float Seconds accepted from this report (0 when refused), for the video's own entry.
 	 */
-	public static function record( int $user_id, int $video_id, array $spans, float $duration = 0.0, float $position = 0.0 ): float {
+	public static function record( int $user_id, int $video_id, array $spans, float $duration = 0.0, float $position = 0.0, string $context = '' ): float {
 		if ( $user_id <= 0 || $video_id <= 0 ) {
 			return 0.0;
 		}
 		return self::locked(
 			$user_id,
-			static function ( array $all ) use ( $user_id, $video_id, $spans, $duration, $position ): float {
-				return self::add_report( $user_id, $video_id, $all, $spans, $duration, $position );
+			static function ( array $all ) use ( $user_id, $video_id, $spans, $duration, $position, $context ): float {
+				$accepted = 0.0;
+				foreach ( self::keys( $all, $video_id, $context ) as $key => $entry ) {
+					$all[ $key ] = $entry;
+					$got         = self::add_report( $user_id, $video_id, $key, $all, $spans, $duration, $position );
+					$accepted    = (string) $key === (string) $video_id ? $got : $accepted;
+					$all         = self::all( $user_id );
+				}
+				return $accepted;
 			}
 		);
+	}
+
+	/**
+	 * The entries one report goes to: the video's own and, with a context, the
+	 * context's, each ready to write (a new context entry starts from what was
+	 * recorded before contexts existed; the video's entry keeps that once as `o`).
+	 *
+	 * @param array  $all      Every record.
+	 * @param int    $video_id Video CPT post ID.
+	 * @param string $context  "type:id" or ''.
+	 * @return array<string|int, array> key => entry.
+	 */
+	private static function keys( array $all, int $video_id, string $context ): array {
+		$own = $all[ $video_id ] ?? array( 's' => array() );
+		if ( '' === $context ) {
+			return array( $video_id => $own );
+		}
+		$key = $video_id . '@' . $context;
+		$ctx = $all[ $key ] ?? self::before_contexts( $all, $video_id );
+		if ( empty( $own['x'] ) ) {
+			$own['x'] = 1;
+			$own['o'] = array_intersect_key( $own, array_flip( array( 's', 'p', 'd' ) ) );
+		}
+		return array(
+			$video_id => $own,
+			$key      => $ctx,
+		);
+	}
+
+	/**
+	 * What this member watched of the video before any context was recorded:
+	 * the snapshot `o`, or the whole entry when no context has written yet.
+	 *
+	 * @param array $all      Every record.
+	 * @param int   $video_id Video CPT post ID.
+	 * @return array Entry with `s` (and `p`, `d` when known).
+	 */
+	private static function before_contexts( array $all, int $video_id ): array {
+		$own = $all[ $video_id ] ?? array();
+		$old = ! empty( $own['x'] ) ? (array) ( $own['o'] ?? array() ) : $own;
+		return array_intersect_key( $old, array_flip( array( 's', 'p', 'd' ) ) ) + array( 's' => array() );
+	}
+
+	/**
+	 * The entry a reader uses: the context's when given (falling back to what
+	 * was recorded before contexts existed), else the video's own.
+	 *
+	 * @param int    $user_id  Member.
+	 * @param int    $video_id Video CPT post ID.
+	 * @param string $context  "type:id" or ''.
+	 * @return array
+	 */
+	private static function entry( int $user_id, int $video_id, string $context ): array {
+		$all = self::all( $user_id );
+		if ( '' === $context ) {
+			return (array) ( $all[ $video_id ] ?? array() );
+		}
+		return (array) ( $all[ $video_id . '@' . $context ] ?? self::before_contexts( $all, $video_id ) );
 	}
 
 	/**
@@ -184,14 +259,15 @@ class WatchedSpans {
 	 *
 	 * @param int   $user_id  Member.
 	 * @param int   $video_id Video CPT post ID.
-	 * @param array $all      Every video's record, read under the lock.
+	 * @param string|int $key  Entry key: the video ID, or "<video>@<context>".
+	 * @param array      $all  Every video's record, read under the lock.
 	 * @param array $spans    [ [start, end], ... ] in seconds of the video.
 	 * @param float $duration Video length in seconds, 0 when unknown.
 	 * @param float $position Where the player is now, in seconds.
 	 * @return float Seconds accepted from this report.
 	 */
-	private static function add_report( int $user_id, int $video_id, array $all, array $spans, float $duration, float $position ): float {
-		$entry = $all[ $video_id ] ?? array( 's' => array() );
+	private static function add_report( int $user_id, int $video_id, $key, array $all, array $spans, float $duration, float $position ): float {
+		$entry = $all[ $key ] ?? array( 's' => array() );
 		$now   = time();
 		$since = isset( $entry['t'] ) ? max( 0, $now - (int) $entry['t'] ) : 0;
 
@@ -220,7 +296,9 @@ class WatchedSpans {
 		// short report never shrinks it (percent()).
 		if ( $duration > 0 ) {
 			$entry['d'] = max( (float) ( $entry['d'] ?? 0 ), round( $duration, 1 ) );
-			self::note_length( $user_id, $video_id, $duration );
+			if ( (string) $key === (string) $video_id ) {
+				self::note_length( $user_id, $video_id, $duration );
+			}
 		}
 		if ( $position > 0 ) {
 			$entry['p'] = round( $duration > 0 ? min( $position, $duration ) : $position, 1 );
@@ -230,7 +308,7 @@ class WatchedSpans {
 		if ( $accepted > 0 ) {
 			$entry['s'] = self::merge( array_merge( (array) ( $entry['s'] ?? array() ), $clean ) );
 		}
-		$all[ $video_id ] = $entry;
+		$all[ $key ] = $entry;
 		update_user_meta( $user_id, self::META_KEY, $all );
 
 		return $accepted;
@@ -244,25 +322,27 @@ class WatchedSpans {
 	 * `ms_watch_sessions.max_position`) and not time watched (seconds()).
 	 * The player still offers it only from 10 s and before 95% of the video.
 	 *
-	 * @param int $user_id  Member.
-	 * @param int $video_id Video CPT post ID.
+	 * @param int    $user_id  Member.
+	 * @param int    $video_id Video CPT post ID.
+	 * @param string $context  "type:id" for one lesson's stop, '' for the video's.
 	 * @return float|null Seconds; null when no stop was recorded (a viewing from before 1.4.3).
 	 */
-	public static function stop( int $user_id, int $video_id ): ?float {
-		$entry = self::all( $user_id )[ $video_id ] ?? array();
+	public static function stop( int $user_id, int $video_id, string $context = '' ): ?float {
+		$entry = self::entry( $user_id, $video_id, $context );
 		return isset( $entry['p'] ) ? (float) $entry['p'] : null;
 	}
 
 	/**
 	 * Seconds of the video watched at least once.
 	 *
-	 * @param int $user_id  Member.
-	 * @param int $video_id Video CPT post ID.
+	 * @param int    $user_id  Member.
+	 * @param int    $video_id Video CPT post ID.
+	 * @param string $context  "type:id" for one lesson, '' for the video.
 	 * @return float
 	 */
-	public static function seconds( int $user_id, int $video_id ): float {
+	public static function seconds( int $user_id, int $video_id, string $context = '' ): float {
 		$total = 0.0;
-		foreach ( (array) ( self::all( $user_id )[ $video_id ]['s'] ?? array() ) as $span ) {
+		foreach ( (array) ( self::entry( $user_id, $video_id, $context )['s'] ?? array() ) as $span ) {
 			$total += (float) $span[1] - (float) $span[0];
 		}
 		return $total;
@@ -278,10 +358,11 @@ class WatchedSpans {
 	 * URL keep Duration 0, and with no length the share stayed 0% for ever,
 	 * so a "Require X% watched" lesson could never be completed.
 	 *
-	 * @param float $duration Video length in seconds; 0 reads it from the video.
+	 * @param float  $duration Video length in seconds; 0 reads it from the video.
+	 * @param string $context  "type:id" for one lesson's share, '' for the video's.
 	 * @return int
 	 */
-	public static function percent( int $user_id, int $video_id, float $duration = 0.0 ): int {
+	public static function percent( int $user_id, int $video_id, float $duration = 0.0, string $context = '' ): int {
 		$duration = $duration > 0 ? $duration : (float) get_post_meta( $video_id, '_ms_duration', true );
 		if ( $duration <= 0 ) {
 			$duration = self::measured_length( $user_id, $video_id );
@@ -290,7 +371,7 @@ class WatchedSpans {
 			return 0;
 		}
 		// The one end rule (the last frame of a whole-second length is 100%).
-		return (int) floor( SessionManager::completion( self::seconds( $user_id, $video_id ), $duration ) );
+		return (int) floor( SessionManager::completion( self::seconds( $user_id, $video_id, $context ), $duration ) );
 	}
 
 	/**

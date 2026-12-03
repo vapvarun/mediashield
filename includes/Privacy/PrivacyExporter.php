@@ -101,6 +101,9 @@ class PrivacyExporter {
 				// video (WatchedSpans), one user-meta row, bounded by the
 				// videos watched.
 				foreach ( (array) get_user_meta( (int) $user->ID, \MediaShield\Access\WatchedSpans::META_KEY, true ) as $video_id => $entry ) {
+					if ( ! is_int( $video_id ) ) {
+						continue; // A lesson's copy ("<video>@<lesson>"); the video's own row holds all of it.
+					}
 					$stop    = \MediaShield\Access\WatchedSpans::stop( (int) $user->ID, (int) $video_id );
 					$items[] = array(
 						'group_id'    => 'mediashield-watched-time',

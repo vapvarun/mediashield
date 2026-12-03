@@ -233,6 +233,19 @@ class Learnomy {
 	}
 
 	/**
+	 * The lesson as a watch context ("learnomy_lesson:<id>"), so its progress
+	 * is its own when another lesson plays the same video (WatchedSpans).
+	 *
+	 * @since 1.4.5
+	 *
+	 * @param object $lesson Lesson row.
+	 * @return string
+	 */
+	private static function context( $lesson ): string {
+		return 'learnomy_lesson:' . absint( $lesson->id ?? 0 );
+	}
+
+	/**
 	 * The MediaShield video a protected video lesson plays, 0 when none.
 	 *
 	 * Learnomy stores the video's post ID in `video_url` for content type
@@ -277,7 +290,8 @@ class Learnomy {
 		if ( ! $video_id ) {
 			return $pct;
 		}
-		return (int) $user_id > 0 ? WatchedSpans::percent( (int) $user_id, $video_id ) : 0;
+		// This lesson's own share: two lessons playing one video are two lessons.
+		return (int) $user_id > 0 ? WatchedSpans::percent( (int) $user_id, $video_id, 0.0, self::context( $lesson ) ) : 0;
 	}
 
 	/**
@@ -387,7 +401,7 @@ class Learnomy {
 			|| ! empty( $status['is_completed'] ) || 'off' === ( $status['enforcement'] ?? 'strict' ) ) {
 			return $status;
 		}
-		$watch = SessionManager::watch_requirement( absint( $lesson->video_url ?? 0 ), (int) $user_id );
+		$watch = SessionManager::watch_requirement( absint( $lesson->video_url ?? 0 ), (int) $user_id, self::context( $lesson ) );
 		if ( ! $watch ) {
 			return $status;
 		}
