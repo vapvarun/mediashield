@@ -75,6 +75,21 @@ try {
 	$admin = $render( 1 );
 	$check( 'admin (may watch): the gated embed is left as it is', false !== strpos( $admin, 'embed/qaGatedVid1' ) && false === strpos( $admin, 'ms-gated-embed' ) );
 
+	// MediaShield switched off: nothing is withheld, like every other render path.
+	$keep_enabled = get_option( 'ms_enabled', null );
+	update_option( 'ms_enabled', false );
+	$off = $render( 0 );
+	null === $keep_enabled ? delete_option( 'ms_enabled' ) : update_option( 'ms_enabled', $keep_enabled );
+	$check( 'MediaShield off: the embed is left as it is', false !== strpos( $off, 'embed/qaGatedVid1' ) && false === strpos( $off, 'ms-gated-embed' ) );
+
+	// The post's own page, with no output buffer (blocks-only sites, page
+	// builders): no "watch it on the site" line linking to the same page.
+	$keep_query          = $GLOBALS['wp_query'];
+	$GLOBALS['wp_query'] = new WP_Query( array( 'p' => $post, 'post_type' => 'post' ) ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test sets the queried post.
+	$own                 = $render( 0 );
+	$GLOBALS['wp_query'] = $keep_query; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+	$check( "the post's own page: no line linking to itself", false === strpos( $own, 'ms-gated-embed' ) );
+
 	wp_set_current_user( 0 );
 	$res  = rest_do_request( new WP_REST_Request( 'GET', '/wp/v2/posts/' . $post ) );
 	$rest = (string) ( $res->get_data()['content']['rendered'] ?? '' );

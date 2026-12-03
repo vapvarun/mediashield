@@ -640,6 +640,39 @@ add_filter( 'mediashield_page_context', function( $context ) {
 
 `type` is lowercase letters, digits and underscores (up to 32), `id` a positive integer.
 
+Since 1.4.5 MediaShield Pro names LearnDash lesson and topic pages `learndash_lesson`, so on those pages `$context['type']` is `learndash_lesson`, not `post`. A `mediashield_guest_can_watch` callback that only checks `'post'` no longer matches there.
+
+---
+
+### mediashield_progress_context_valid
+
+*Since 1.4.5.* Is this page context a real lesson that plays this video? When the answer is `true`, watching inside that lesson also gets its own progress record (completion and Resume per lesson), next to the video's own record. Anything else, including an unknown or made-up `ms_context`, records on the video alone. A plugin that names its lessons with `mediashield_page_context` answers for its own type; without it, its lessons get video-only progress. Learnomy answers for `learnomy_lesson`, and Pro's LearnDash adapter for `learndash_lesson`. At most 50 lesson records are kept per member and video.
+
+**Parameters:** `$valid` (bool, default `false`), `$type` (string), `$id` (int), `$video_id` (int)
+
+```php
+add_filter( 'mediashield_progress_context_valid', function( $valid, $type, $id, $video_id ) {
+    if ( 'my_lms_lesson' !== $type ) {
+        return $valid;
+    }
+    return my_lms_lesson_plays_video( $id, $video_id );
+}, 10, 4 );
+```
+
+---
+
+### mediashield_post_shows_video
+
+*Since 1.4.5.* Does this post's content show this video, by shortcode or block? Answered from MediaShield's usage index (or the content when the post is not indexed yet). Integrations ask it instead of parsing content themselves; a video reached only through a playlist is not counted.
+
+**Parameters:** `$shows` (bool, default `false`), `$post_id` (int), `$video_id` (int)
+
+```php
+if ( apply_filters( 'mediashield_post_shows_video', false, $lesson_id, $video_id ) ) {
+    // The lesson shows this video.
+}
+```
+
 ---
 
 ### mediashield_watch_rule_applies

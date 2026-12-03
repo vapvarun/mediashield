@@ -74,7 +74,20 @@ class VideoCreator {
 	 * @return int|WP_Error Video ID, or why not.
 	 */
 	public static function create( array $args ) {
-		return self::create_video( $args );
+		$id = self::create_video( $args );
+		// Learnomy 2.4.1 asks once, naming the lesson it is about to switch
+		// (`replacing`), and points the lesson at the video only after this
+		// returns; it never asks again. Check the file once more when the request
+		// ends, so it still moves once that lesson has switched.
+		if ( is_int( $id ) && ! empty( $args['replacing'] ) ) {
+			add_action(
+				'shutdown',
+				static function () use ( $id ): void {
+					LibraryFiles::recheck_in_use( $id );
+				}
+			);
+		}
+		return $id;
 	}
 
 	/**

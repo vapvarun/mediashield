@@ -12,7 +12,8 @@
 	--ms-mv-accent: var( --wp--preset--color--primary, #2271b1 );
 	/* Button fill + its text, from the same source so they contrast: the
 	   theme's button pair (BuddyX, Reign), else the primary with the theme's
-	   on-accent text or white. Same chain as the player's --ms-accent-fill. */
+	   on-accent text or white. Same chain as --ms-accent-fill / --ms-on-accent
+	   in assets/css/player.css: change both together. */
 	--ms-mv-fill: var( --bx-color-button-bg, var( --reign-site-button-bg-color, var( --ms-mv-accent ) ) );
 	--ms-mv-on-accent: var( --bx-color-button-fg, var( --reign-site-button-text-color, var( --reign-on-accent-color, #fff ) ) );
 	--ms-mv-text: var( --wp--preset--color--contrast, currentColor );

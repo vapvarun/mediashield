@@ -960,6 +960,12 @@ class SessionManager {
 		if ( 'post' === $context['type'] || $context['id'] <= 0 || $video_id <= 0 ) {
 			return '';
 		}
+		// Start, resume, the token and the REST answer all ask: vouch once a request.
+		static $answers = array();
+		$key            = $video_id . '|' . AccessControl::context_string();
+		if ( isset( $answers[ $key ] ) ) {
+			return $answers[ $key ];
+		}
 		/**
 		 * Is this watch context a real lesson that plays this video?
 		 *
@@ -974,8 +980,9 @@ class SessionManager {
 		 * @param int    $id       Context id.
 		 * @param int    $video_id Video CPT post ID.
 		 */
-		$valid = (bool) apply_filters( 'mediashield_progress_context_valid', false, $context['type'], $context['id'], $video_id );
-		return $valid ? AccessControl::context_string() : '';
+		$valid           = (bool) apply_filters( 'mediashield_progress_context_valid', false, $context['type'], $context['id'], $video_id );
+		$answers[ $key ] = $valid ? AccessControl::context_string() : '';
+		return $answers[ $key ];
 	}
 
 	/**

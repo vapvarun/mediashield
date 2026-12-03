@@ -41,13 +41,6 @@ class PlayerWrapper {
 	);
 
 	/**
-	 * True once this request buffers the page (start_buffer()).
-	 *
-	 * @var bool
-	 */
-	private static $buffering = false;
-
-	/**
 	 * Register the output buffer hook.
 	 */
 	public static function register(): void {
@@ -129,7 +122,6 @@ class PlayerWrapper {
 
 		Assets::enqueue();
 
-		self::$buffering = true;
 		ob_start( array( __CLASS__, 'process_buffer' ) );
 	}
 
@@ -426,11 +418,13 @@ class PlayerWrapper {
 	 * @return mixed
 	 */
 	public static function withhold_in_content( $content ) {
-		if ( ! is_string( $content ) || '' === $content || ! preg_match( '/<(iframe|video|div[^>]*wistia)/i', $content ) ) {
+		if ( ! get_option( 'ms_enabled', true ) || ! is_string( $content ) || '' === $content || ! preg_match( '/<(iframe|video|div[^>]*wistia)/i', $content ) ) {
 			return $content;
 		}
-		// The single post being buffered: process_buffer() wraps it with the gate.
-		if ( self::$buffering && in_the_loop() && is_main_query() && (int) get_the_ID() === (int) get_queried_object_id() ) {
+		// The post's own page shows its own player and gate, so the "watch it on
+		// the site" line would link to itself. Asked of the page, not the loop or
+		// the buffer, so page builders and blocks-only sites are covered too.
+		if ( is_singular() && (int) get_the_ID() === (int) get_queried_object_id() ) {
 			return $content;
 		}
 		$link = (string) get_permalink();
