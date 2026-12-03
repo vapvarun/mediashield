@@ -503,11 +503,14 @@ Bug fixes, accessibility and UX polish, a complete documentation set, and new de
 
 == Upgrade Notice ==
 
+= 1.4.5 =
+Protected videos stay protected wherever they are embedded, restoring from the Trash keeps a video live, and Learnomy lessons keep their own watch progress. Update Pro to 1.4.5 at the same time.
+
 = 1.4.4 =
 A guided first run, a calmer player, clearer video and tag lists, and a safer update for member tags. Update Pro to 1.4.4 at the same time.
 
 = 1.4.3 =
-A new player, admin menu, dashboard and watched-percentage rule for lessons, plus fixes so uploaded videos play with Hide Video Source URL off and other plugins' video files are no longer moved. Updated sites are offered the new watermark and badge defaults once. Update Pro to 1.4.3 at the same time.
+A new player, admin menu, dashboard and lesson watch rule, plus fixes so uploaded videos play with Hide Video Source URL off and other plugins' files stay put. Updated sites are offered the new watermark defaults once. Update Pro to 1.4.3 at the same time.
 
 = 1.4.2 =
 Security release: self-hosted videos picked from the Media Library move into the protected folder so non-buyers cannot download them. A notice lists what moved. Update Pro to 1.4.2 at the same time.
