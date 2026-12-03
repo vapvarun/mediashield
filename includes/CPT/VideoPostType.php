@@ -257,7 +257,7 @@ class VideoPostType {
 					'uploadSending'   => __( 'Sending to your site: %s', 'mediashield' ),
 					/* translators: %s: upload target, e.g. "Bunny Stream - Course videos". */
 					'uploadHandoff'   => __( 'Sending to %s. A large file can take a few minutes; keep this page open.', 'mediashield' ),
-					/* translators: 1: size of the chosen file, e.g. "27 MB"; 2: largest upload this server accepts, e.g. "2 MB". */
+					/* translators: 1: size of the file, e.g. "27 MB"; 2: largest upload this server accepts, e.g. "2 MB" */
 					'tooLarge'        => __( 'This file is %1$s; your server allows %2$s.', 'mediashield' ),
 					'tooLargeBunny'   => __( 'Upload it in Bunny, then use Browse & Import.', 'mediashield' ),
 					'tooLargeOther'   => __( 'Ask your host to raise the upload limit, or upload the file to your video platform and paste its URL above.', 'mediashield' ),

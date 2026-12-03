@@ -186,7 +186,7 @@ const StudentDetail = ( { userId, onBack } ) => {
 							</span>
 							<span className="mediashield-table-card__count">
 								{ sprintf(
-									/* translators: %d: number of distinct videos watched. */
+									/* translators: %d: number of videos */
 									_n( '%d video', '%d videos', detail.videoCount, 'mediashield' ),
 									detail.videoCount
 								) }
@@ -227,7 +227,7 @@ const StudentDetail = ( { userId, onBack } ) => {
 							<nav className="mediashield-pagination" aria-label={ __( 'Watch history pages', 'mediashield' ) }>
 								<span className="mediashield-pagination__info">
 									{ sprintf(
-										/* translators: 1: current page, 2: number of pages. */
+										/* translators: 1: current page, 2: total number of pages */
 										__( 'Page %1$d of %2$d', 'mediashield' ),
 										page,
 										detail.totalPages
@@ -506,7 +506,7 @@ const Students = () => {
 						<nav className="mediashield-pagination" aria-label={ __( 'Viewer pages', 'mediashield' ) }>
 							<span className="mediashield-pagination__info">
 								{ sprintf(
-									/* translators: 1: current page, 2: number of pages. */
+									/* translators: 1: current page, 2: total number of pages */
 									__( 'Page %1$d of %2$d', 'mediashield' ),
 									page,
 									totalPages

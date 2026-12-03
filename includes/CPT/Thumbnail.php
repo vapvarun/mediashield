@@ -133,7 +133,7 @@ class Thumbnail {
 	 * @return string
 	 */
 	public static function neutral_title( int $video_id ): string {
-		/* translators: %d: video post ID. */
+		/* translators: %d: the video's ID */
 		return sprintf( __( 'Video %d', 'mediashield' ), $video_id );
 	}
 

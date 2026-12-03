@@ -146,7 +146,7 @@ class VideoStatus {
 
 		$own = array();
 		foreach ( $query->posts as $post ) {
-			$own[ (int) $post->ID ] = '' !== $post->post_title ? $post->post_title : sprintf( /* translators: %d: video ID. */ __( 'Video %d', 'mediashield' ), $post->ID );
+			$own[ (int) $post->ID ] = '' !== $post->post_title ? $post->post_title : sprintf( /* translators: %d: the video's ID */ __( 'Video %d', 'mediashield' ), $post->ID );
 		}
 		return (array) $choices + $own;
 	}

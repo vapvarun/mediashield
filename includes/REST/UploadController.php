@@ -258,7 +258,7 @@ class UploadController extends WP_REST_Controller {
 		return new WP_Error(
 			'file_too_large',
 			sprintf(
-				/* translators: 1: size of the file sent, e.g. "27 MB"; 2: largest upload this server accepts, e.g. "2 MB". */
+				/* translators: 1: size of the file, e.g. "27 MB"; 2: largest upload this server accepts, e.g. "2 MB" */
 				__( 'This file is %1$s; your server allows %2$s.', 'mediashield' ),
 				size_format( $sent ),
 				size_format( wp_max_upload_size() )

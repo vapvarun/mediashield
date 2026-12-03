@@ -792,7 +792,7 @@ const Videos = () => {
 						<nav className="mediashield-pagination" aria-label={ __( 'Videos pages', 'mediashield' ) }>
 							<span className="mediashield-pagination__info">
 								{ sprintf(
-									/* translators: 1: current page, 2: number of pages. */
+									/* translators: 1: current page, 2: total number of pages */
 									__( 'Page %1$d of %2$d', 'mediashield' ),
 									page,
 									totalPages

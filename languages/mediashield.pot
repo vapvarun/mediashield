@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-03T06:39:53+00:00\n"
+"POT-Creation-Date: 2026-12-03T11:04:20+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mediashield\n"
@@ -129,8 +129,8 @@ msgid "All videos"
 msgstr ""
 
 #: includes/Admin/Menu.php:67
-#: includes/CPT/VideoPostType.php:72
-#: includes/CPT/VideoPostType.php:73
+#: includes/CPT/VideoPostType.php:109
+#: includes/CPT/VideoPostType.php:110
 #: src/admin/pages/Videos.js:528
 msgid "Add New Video"
 msgstr ""
@@ -471,8 +471,7 @@ msgstr ""
 msgid "Playlists list"
 msgstr ""
 
-#. translators: %d: video post ID.
-#. translators: %d: video ID.
+#. translators: %d: the video's ID
 #: includes/CPT/Thumbnail.php:137
 #: includes/CPT/VideoStatus.php:149
 #, php-format
@@ -483,513 +482,523 @@ msgstr ""
 msgid "Video poster"
 msgstr ""
 
-#: includes/CPT/VideoCreator.php:145
+#: includes/CPT/VideoCreator.php:113
 msgid "You can add only videos made from your own uploads."
 msgstr ""
 
-#: includes/CPT/VideoCreator.php:146
+#: includes/CPT/VideoCreator.php:114
 msgid "You are not allowed to add videos."
 msgstr ""
 
-#: includes/CPT/VideoCreator.php:152
+#: includes/CPT/VideoCreator.php:120
 msgid "That file is not a video in the Media Library."
 msgstr ""
 
-#: includes/CPT/VideoCreator.php:155
+#: includes/CPT/VideoCreator.php:123
 msgid "You are not allowed to use that file."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:69
+#: includes/CPT/VideoPostType.php:73
+#: includes/REST/PlaylistController.php:309
+#: includes/REST/SessionController.php:297
+#: includes/REST/SourceReportController.php:77
+#: includes/REST/StreamController.php:146
+#: includes/REST/StreamController.php:242
+#: includes/REST/TagController.php:208
+#: includes/REST/VideoSummaryController.php:136
+msgid "Video not found."
+msgstr ""
+
+#: includes/CPT/VideoPostType.php:106
 msgctxt "Post type general name"
 msgid "Videos"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:70
+#: includes/CPT/VideoPostType.php:107
 msgctxt "Post type singular name"
 msgid "Video"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:71
+#: includes/CPT/VideoPostType.php:108
 msgctxt "Admin Menu text"
 msgid "Videos"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:74
+#: includes/CPT/VideoPostType.php:111
 msgid "Edit Video"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:75
+#: includes/CPT/VideoPostType.php:112
 msgid "New Video"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:76
+#: includes/CPT/VideoPostType.php:113
 msgid "View Video"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:77
+#: includes/CPT/VideoPostType.php:114
 msgid "Search Videos"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:78
+#: includes/CPT/VideoPostType.php:115
 msgid "No videos found."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:79
+#: includes/CPT/VideoPostType.php:116
 msgid "No videos found in Trash."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:80
+#: includes/CPT/VideoPostType.php:117
 msgid "All Videos"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:81
+#: includes/CPT/VideoPostType.php:118
 msgid "Video Archives"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:82
+#: includes/CPT/VideoPostType.php:119
 msgid "Filter videos list"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:83
+#: includes/CPT/VideoPostType.php:120
 msgid "Videos list navigation"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:84
+#: includes/CPT/VideoPostType.php:121
 msgid "Videos list"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:118
+#: includes/CPT/VideoPostType.php:155
 msgid "1. The video"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:127
+#: includes/CPT/VideoPostType.php:164
 msgid "2. Who can watch, and how it is protected"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:136
+#: includes/CPT/VideoPostType.php:173
 msgid "Embed This Video"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:145
+#: includes/CPT/VideoPostType.php:182
 msgid "3. Milestones"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:154
+#: includes/CPT/VideoPostType.php:191
 msgid "Player Options"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:168
+#: includes/CPT/VideoPostType.php:205
 msgid "LMS Integration"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:177
+#: includes/CPT/VideoPostType.php:214
 msgid "Pro Features"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:208
+#: includes/CPT/VideoPostType.php:245
 #: src/admin/wizard/steps/PlatformStep.js:22
 msgid "YouTube"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:209
+#: includes/CPT/VideoPostType.php:246
 #: src/admin/wizard/steps/PlatformStep.js:23
 msgid "Vimeo"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:210
+#: includes/CPT/VideoPostType.php:247
 #: src/admin/wizard/steps/PlatformStep.js:24
 msgid "Wistia"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:211
+#: includes/CPT/VideoPostType.php:248
 #: src/admin/wizard/steps/PlatformStep.js:27
 #: src/admin/wizard/steps/PlatformStep.js:61
 msgid "Bunny Stream"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:213
+#: includes/CPT/VideoPostType.php:250
 msgid "That is a Bunny collection (a folder of videos), not a single video. Open the video itself in Bunny Stream and paste that URL, or paste its embed URL."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:214
+#: includes/CPT/VideoPostType.php:251
 msgid "That looks like a Bunny dashboard link we cannot read a video ID from. Open the video in Bunny Stream and copy the URL from the address bar, or use its embed URL."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:216
+#: includes/CPT/VideoPostType.php:253
 msgid "This is a Bunny stream file from a library this site is not connected to, so it will be saved as a direct stream. That only plays if token authentication is off for the library. To use Bunny's player instead, paste the video's embed URL."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:217
+#: includes/CPT/VideoPostType.php:254
 msgid "Uploading…"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:218
+#: includes/CPT/VideoPostType.php:255
 msgid "No poster was made from the file, so set a featured image yourself:"
 msgstr ""
 
 #. translators: %s: percentage sent so far, e.g. "42%".
-#: includes/CPT/VideoPostType.php:220
+#: includes/CPT/VideoPostType.php:257
 #, php-format
 msgid "Sending to your site: %s"
 msgstr ""
 
 #. translators: %s: upload target, e.g. "Bunny Stream - Course videos".
-#: includes/CPT/VideoPostType.php:222
+#: includes/CPT/VideoPostType.php:259
 #, php-format
 msgid "Sending to %s. A large file can take a few minutes; keep this page open."
 msgstr ""
 
-#. translators: 1: size of the chosen file, e.g. "27 MB"; 2: largest upload this server accepts, e.g. "2 MB".
-#. translators: 1: size of the file sent, e.g. "27 MB"; 2: largest upload this server accepts, e.g. "2 MB".
-#: includes/CPT/VideoPostType.php:224
+#. translators: 1: size of the file, e.g. "27 MB"; 2: largest upload this server accepts, e.g. "2 MB"
+#: includes/CPT/VideoPostType.php:261
 #: includes/REST/UploadController.php:262
 #, php-format
 msgid "This file is %1$s; your server allows %2$s."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:225
+#: includes/CPT/VideoPostType.php:262
 msgid "Upload it in Bunny, then use Browse & Import."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:226
+#: includes/CPT/VideoPostType.php:263
 msgid "Ask your host to raise the upload limit, or upload the file to your video platform and paste its URL above."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:227
+#: includes/CPT/VideoPostType.php:264
 msgid "Uploaded. Save the video to keep this file."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:228
+#: includes/CPT/VideoPostType.php:265
 msgid "Uploaded file (save the video to keep it):"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:229
+#: includes/CPT/VideoPostType.php:266
 msgid "Upload failed:"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:230
+#: includes/CPT/VideoPostType.php:267
 msgid "Upload failed: the connection dropped or the file is larger than this server accepts."
 msgstr ""
 
 #. translators: %s: platform name, e.g. YouTube.
-#: includes/CPT/VideoPostType.php:291
+#: includes/CPT/VideoPostType.php:328
 #: src/admin/pages/Videos.js:202
 #, php-format,js-format
 msgid "Unavailable at %s"
 msgstr ""
 
 #. translators: %s: platform name, e.g. YouTube.
-#: includes/CPT/VideoPostType.php:292
+#: includes/CPT/VideoPostType.php:329
 #, php-format
 msgid "%s no longer plays this video (it was removed or made private), so members cannot watch it. Paste a new link below, or make the video public again there."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:300
+#: includes/CPT/VideoPostType.php:337
 msgid "Paste a link or upload a file. The platform is read from the link."
 msgstr ""
 
 #. translators: %s: comma-separated platform names
-#: includes/CPT/VideoPostType.php:319
+#: includes/CPT/VideoPostType.php:356
 #, php-format
 msgid "Connected platforms: %s. Use Browse & Import for bulk actions."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:323
+#: includes/CPT/VideoPostType.php:360
 msgid "Manage Platforms →"
 msgstr ""
 
 #. translators: %s: link to the Platforms screen
-#: includes/CPT/VideoPostType.php:334
+#: includes/CPT/VideoPostType.php:371
 #, php-format
 msgid "YouTube, Vimeo and Wistia links play here without an account. %s only to browse your library and import videos in one step."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:335
+#: includes/CPT/VideoPostType.php:372
 msgid "Connect a platform"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:351
+#: includes/CPT/VideoPostType.php:388
 msgid "YouTube, Vimeo and Wistia links play here as they are. MediaShield Pro adds Bunny Stream: browse your Bunny library and import videos in one step."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:374
+#: includes/CPT/VideoPostType.php:411
 #: includes/Support/Platforms.php:278
 #: src/admin/pages/Videos.js:170
 msgid "Uploaded file"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:377
+#: includes/CPT/VideoPostType.php:414
 msgid "kept private, played through a signed link"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:389
+#: includes/CPT/VideoPostType.php:426
 msgid "Replace with a link"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:389
+#: includes/CPT/VideoPostType.php:426
 #: src/admin/wizard/steps/FirstVideoStep.js:140
 #: src/blocks/video/edit.js:193
 msgid "Video link"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:395
+#: includes/CPT/VideoPostType.php:432
 msgid "https://www.youtube.com/watch?v=... or https://vimeo.com/..."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:396
+#: includes/CPT/VideoPostType.php:433
 msgid "Leave empty to keep the uploaded file."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:410
+#: includes/CPT/VideoPostType.php:447
 msgid "Or upload a file"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:414
+#: includes/CPT/VideoPostType.php:451
 msgid "Upload"
 msgstr ""
 
 #. translators: 1: upload target, e.g. "Bunny Stream - Course videos"; 2: largest upload this server accepts, e.g. "64 MB".
-#: includes/CPT/VideoPostType.php:425
+#: includes/CPT/VideoPostType.php:462
 #, php-format
 msgid "Uploads to: %1$s. Largest file this server accepts: %2$s."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:435
+#: includes/CPT/VideoPostType.php:472
 msgid "Detected Platform"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:453
+#: includes/CPT/VideoPostType.php:490
 msgid "Duration"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:459
+#: includes/CPT/VideoPostType.php:496
 msgid "Length in seconds. Used to validate watch progress; leave 0 if unknown."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:461
+#: includes/CPT/VideoPostType.php:498
 #: src/admin/pages/Videos.js:733
 #: src/admin/pages/Videos.js:734
 msgid "Add this video's length so the watch rule can't be skipped."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:530
+#: includes/CPT/VideoPostType.php:567
 msgid "Protection Level"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:549
+#: includes/CPT/VideoPostType.php:586
 msgid "This file is on another site, so MediaShield cannot hide its address, even on Strict. The watermark, session tracking and developer-tools detection still work. To hide the address, upload the file to this site."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:554
+#: includes/CPT/VideoPostType.php:591
 #: src/admin/pages/Settings.js:166
 msgid "Who can watch"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:562
+#: includes/CPT/VideoPostType.php:599
 msgid "Everyone the site allows (Require login is on: logged-in members)"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:563
+#: includes/CPT/VideoPostType.php:600
 msgid "Everyone the site allows (Require login is off: anyone)"
 msgstr ""
 
 #. translators: %s: a user role, e.g. Subscriber.
-#: includes/CPT/VideoPostType.php:571
+#: includes/CPT/VideoPostType.php:608
 #, php-format
 msgid "Only %s"
 msgstr ""
 
 #. translators: %s: link to the Who can watch settings.
-#: includes/CPT/VideoPostType.php:580
+#: includes/CPT/VideoPostType.php:617
 #, php-format
 msgid "Require login is set once for the whole site, under %s."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:581
+#: includes/CPT/VideoPostType.php:618
 msgid "Settings > Who can watch"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:608
+#: includes/CPT/VideoPostType.php:645
 #: src/admin/App.js:62
 #: src/admin/pages/Tags.js:148
 msgid "Tags"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:613
+#: includes/CPT/VideoPostType.php:650
 msgid "Tags on this video. Untick to remove."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:628
+#: includes/CPT/VideoPostType.php:665
 msgid "Add tags, separated by commas. Untick a tag to remove it. Saved with the video."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:680
+#: includes/CPT/VideoPostType.php:717
 msgid "Save the video first to get the embed codes."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:689
+#: includes/CPT/VideoPostType.php:726
 msgid "On a page or post"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:691
+#: includes/CPT/VideoPostType.php:728
 msgid "Add the MediaShield Video block and pick this video, or paste this video's link into the block."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:694
+#: includes/CPT/VideoPostType.php:731
 #: src/admin/pages/Videos.js:782
 msgid "Shortcode"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:697
+#: includes/CPT/VideoPostType.php:734
 msgid "Copy"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:717
+#: includes/CPT/VideoPostType.php:754
 msgid "For the Classic editor, widgets and page builders."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:748
+#: includes/CPT/VideoPostType.php:785
 msgid "When a member reaches 25%, 50%, 75% or 100% of this video, MediaShield records it. To add a tag to the member at a milestone, type the tag and tick the box."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:753
-#: includes/Privacy/PrivacyExporter.php:333
+#: includes/CPT/VideoPostType.php:790
+#: includes/Privacy/PrivacyExporter.php:336
 #: src/admin/pages/Milestones.js:148
 #: src/admin/pages/Milestones.js:176
 msgid "Milestone"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:754
+#: includes/CPT/VideoPostType.php:791
 msgid "Tag to add to the member"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:755
-#: includes/CPT/VideoPostType.php:855
+#: includes/CPT/VideoPostType.php:792
+#: includes/CPT/VideoPostType.php:892
 #: src/blocks/playlist/edit.js:86
 msgid "On"
 msgstr ""
 
 #. translators: %d: milestone percentage
-#: includes/CPT/VideoPostType.php:771
+#: includes/CPT/VideoPostType.php:808
 #, php-format
 msgid "Tag at %d%%"
 msgstr ""
 
 #. translators: %d: milestone percentage
-#: includes/CPT/VideoPostType.php:772
+#: includes/CPT/VideoPostType.php:809
 #, php-format
 msgid "e.g. watched-%d"
 msgstr ""
 
 #. translators: %d: milestone percentage
-#: includes/CPT/VideoPostType.php:777
+#: includes/CPT/VideoPostType.php:814
 #, php-format
 msgid "Add the tag at %d%%"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:785
+#: includes/CPT/VideoPostType.php:822
 msgid "The tag goes on the member, for your CRM, LMS or automation rules, and shows on their page under MediaShield > Viewers. It is not a video tag: the Tags box above and MediaShield > Tags are for organising your videos."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:806
+#: includes/CPT/VideoPostType.php:843
 msgid "These options apply to every video source. Two exceptions for Show player controls: a Bunny embed always shows Bunny's own controls, and Vimeo hides its controls only on a paid Vimeo plan. Most browsers start a video automatically only when it is muted."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:811
+#: includes/CPT/VideoPostType.php:848
 #: src/admin/pages/Playlists.js:118
 msgid "Autoplay"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:813
+#: includes/CPT/VideoPostType.php:850
 msgid "Start playing automatically (muted in most browsers)."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:818
+#: includes/CPT/VideoPostType.php:855
 #: src/admin/pages/Playlists.js:119
 #: src/blocks/playlist/edit.js:123
 msgid "Loop"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:824
+#: includes/CPT/VideoPostType.php:861
 msgid "Start muted"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:830
+#: includes/CPT/VideoPostType.php:867
 msgid "Show player controls"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:835
+#: includes/CPT/VideoPostType.php:872
 msgid "Feature Overrides"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:837
+#: includes/CPT/VideoPostType.php:874
 msgid "Override global settings for this video. \"Default\" uses the value from Settings → Player Controls."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:854
+#: includes/CPT/VideoPostType.php:891
 msgid "Default (global)"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:856
+#: includes/CPT/VideoPostType.php:893
 #: src/blocks/playlist/edit.js:86
 msgid "Off"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:868
+#: includes/CPT/VideoPostType.php:905
 msgid "End Screen Text:"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:869
-#: includes/CPT/VideoPostType.php:874
+#: includes/CPT/VideoPostType.php:906
+#: includes/CPT/VideoPostType.php:911
 msgid "Leave blank to use global default"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:873
+#: includes/CPT/VideoPostType.php:910
 msgid "End Screen URL:"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:894
+#: includes/CPT/VideoPostType.php:931
 msgid "Link this video to a LearnDash, Tutor LMS, or LifterLMS lesson."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:896
+#: includes/CPT/VideoPostType.php:933
 msgid "Auto-mark lesson complete on video finish"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:897
+#: includes/CPT/VideoPostType.php:934
 msgid "Require course enrollment to watch"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:898
+#: includes/CPT/VideoPostType.php:935
 msgid "Configurable completion threshold"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:900
+#: includes/CPT/VideoPostType.php:937
 msgid "Get Pro"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:914
+#: includes/CPT/VideoPostType.php:951
 msgid "Advanced Watermark"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:914
+#: includes/CPT/VideoPostType.php:951
 msgid "7 fields (email, IP, timestamp...)"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:915
+#: includes/CPT/VideoPostType.php:952
 #: src/admin/components/Sidebar.js:34
 msgid "Heatmaps"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:915
+#: includes/CPT/VideoPostType.php:952
 msgid "See where viewers watch"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:917
+#: includes/CPT/VideoPostType.php:954
 msgid "Upgrade"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:996
+#: includes/CPT/VideoPostType.php:1033
 msgid "The video link was not saved."
 msgstr ""
 
@@ -1031,16 +1040,16 @@ msgid "Lesson"
 msgstr ""
 
 #. translators: %d: percent of the video to watch, for example 80.
-#: includes/Integrations/Learnomy.php:405
+#: includes/Integrations/Learnomy.php:419
 #, php-format
 msgid "Watch %d%% to complete"
 msgstr ""
 
-#: includes/Integrations/Learnomy.php:447
+#: includes/Integrations/Learnomy.php:458
 msgid "a Learnomy lesson"
 msgstr ""
 
-#: includes/Integrations/Learnomy.php:450
+#: includes/Integrations/Learnomy.php:461
 msgid "a Learnomy course"
 msgstr ""
 
@@ -1188,7 +1197,7 @@ msgid "This video has no source file or link yet."
 msgstr ""
 
 #: includes/Player/Watermark.php:65
-#: includes/REST/AnalyticsController.php:943
+#: includes/REST/AnalyticsController.php:945
 msgid "Guest"
 msgstr ""
 
@@ -1197,15 +1206,15 @@ msgstr ""
 msgid "MediaShield Video Data"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:107
+#: includes/Privacy/PrivacyExporter.php:110
 msgid "MediaShield Time Watched"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:111
-#: includes/Privacy/PrivacyExporter.php:141
-#: includes/Privacy/PrivacyExporter.php:261
-#: includes/Privacy/PrivacyExporter.php:329
-#: includes/Privacy/PrivacyExporter.php:371
+#: includes/Privacy/PrivacyExporter.php:114
+#: includes/Privacy/PrivacyExporter.php:144
+#: includes/Privacy/PrivacyExporter.php:264
+#: includes/Privacy/PrivacyExporter.php:332
+#: includes/Privacy/PrivacyExporter.php:374
 #: src/admin/pages/Milestones.js:147
 #: src/admin/pages/Milestones.js:175
 #: src/admin/pages/Students.js:198
@@ -1216,76 +1225,76 @@ msgstr ""
 msgid "Video"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:115
+#: includes/Privacy/PrivacyExporter.php:118
 msgid "Seconds watched"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:119
+#: includes/Privacy/PrivacyExporter.php:122
 msgid "Stopped at (seconds)"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:137
+#: includes/Privacy/PrivacyExporter.php:140
 msgid "MediaShield Activity Alerts"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:145
+#: includes/Privacy/PrivacyExporter.php:148
 msgid "Alert"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:149
+#: includes/Privacy/PrivacyExporter.php:152
 msgid "Details"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:153
+#: includes/Privacy/PrivacyExporter.php:156
 msgid "Raised At"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:257
+#: includes/Privacy/PrivacyExporter.php:260
 msgid "MediaShield Watch History"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:265
+#: includes/Privacy/PrivacyExporter.php:268
 msgid "Started At"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:269
+#: includes/Privacy/PrivacyExporter.php:272
 msgid "Completion"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:273
+#: includes/Privacy/PrivacyExporter.php:276
 msgid "Total Seconds"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:277
+#: includes/Privacy/PrivacyExporter.php:280
 msgid "IP Address"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:281
+#: includes/Privacy/PrivacyExporter.php:284
 msgid "User Agent"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:325
+#: includes/Privacy/PrivacyExporter.php:328
 msgid "MediaShield Video Milestones"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:337
+#: includes/Privacy/PrivacyExporter.php:340
 msgid "Reached At"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:367
+#: includes/Privacy/PrivacyExporter.php:370
 msgid "MediaShield Milestone Tags"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:375
+#: includes/Privacy/PrivacyExporter.php:378
 msgid "Milestone %"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:379
+#: includes/Privacy/PrivacyExporter.php:382
 #: src/admin/pages/Videos.js:559
 msgid "Tag"
 msgstr ""
 
-#: includes/Privacy/PrivacyExporter.php:383
+#: includes/Privacy/PrivacyExporter.php:386
 msgid "Earned At"
 msgstr ""
 
@@ -1378,171 +1387,171 @@ msgstr ""
 msgid "Set the protection level of up to 100 videos, or return them to the site default."
 msgstr ""
 
-#: includes/REST/Abilities.php:82
+#: includes/REST/Abilities.php:86
 msgid "Move videos to the trash"
 msgstr ""
 
-#: includes/REST/Abilities.php:82
+#: includes/REST/Abilities.php:87
 msgid "Move up to 100 videos to the trash. They stop playing wherever they are placed."
 msgstr ""
 
-#: includes/REST/Abilities.php:83
+#: includes/REST/Abilities.php:93
 msgid "Restore videos from the trash"
 msgstr ""
 
-#: includes/REST/Abilities.php:83
+#: includes/REST/Abilities.php:93
 msgid "Bring up to 100 trashed videos back."
 msgstr ""
 
-#: includes/REST/Abilities.php:84
+#: includes/REST/Abilities.php:94
 msgid "List video tags"
 msgstr ""
 
-#: includes/REST/Abilities.php:84
+#: includes/REST/Abilities.php:94
 msgid "Tags used to organise the library."
 msgstr ""
 
-#: includes/REST/Abilities.php:85
+#: includes/REST/Abilities.php:95
 msgid "Create a video tag"
 msgstr ""
 
-#: includes/REST/Abilities.php:85
+#: includes/REST/Abilities.php:95
 msgid "Add a tag for organising videos."
 msgstr ""
 
-#: includes/REST/Abilities.php:86
+#: includes/REST/Abilities.php:96
 msgid "Delete a video tag"
 msgstr ""
 
-#: includes/REST/Abilities.php:86
+#: includes/REST/Abilities.php:96
 msgid "Delete a tag and take it off every video."
 msgstr ""
 
-#: includes/REST/Abilities.php:87
+#: includes/REST/Abilities.php:97
 msgid "Tag a video"
 msgstr ""
 
-#: includes/REST/Abilities.php:87
+#: includes/REST/Abilities.php:97
 msgid "Put tags on a video."
 msgstr ""
 
-#: includes/REST/Abilities.php:88
+#: includes/REST/Abilities.php:98
 msgid "Remove a tag from a video"
 msgstr ""
 
-#: includes/REST/Abilities.php:88
+#: includes/REST/Abilities.php:98
 msgid "Take one tag off a video."
 msgstr ""
 
-#: includes/REST/Abilities.php:89
+#: includes/REST/Abilities.php:99
 msgid "List playlists"
 msgstr ""
 
-#: includes/REST/Abilities.php:89
+#: includes/REST/Abilities.php:99
 msgid "Video playlists, one page at a time."
 msgstr ""
 
-#: includes/REST/Abilities.php:90
+#: includes/REST/Abilities.php:100
 msgid "List a playlist's videos"
 msgstr ""
 
-#: includes/REST/Abilities.php:90
+#: includes/REST/Abilities.php:100
 msgid "The videos in a playlist, in order."
 msgstr ""
 
-#: includes/REST/Abilities.php:91
+#: includes/REST/Abilities.php:101
 msgid "Add a video to a playlist"
 msgstr ""
 
-#: includes/REST/Abilities.php:91
+#: includes/REST/Abilities.php:101
 msgid "Add a library video to a playlist."
 msgstr ""
 
-#: includes/REST/Abilities.php:92
+#: includes/REST/Abilities.php:102
 msgid "Remove a video from a playlist"
 msgstr ""
 
-#: includes/REST/Abilities.php:92
+#: includes/REST/Abilities.php:102
 msgid "Take a video out of a playlist. The video stays in the library."
 msgstr ""
 
-#: includes/REST/Abilities.php:93
+#: includes/REST/Abilities.php:103
 msgid "Reorder a playlist"
 msgstr ""
 
-#: includes/REST/Abilities.php:93
+#: includes/REST/Abilities.php:103
 msgid "Set the order of a playlist's videos."
 msgstr ""
 
-#: includes/REST/Abilities.php:94
+#: includes/REST/Abilities.php:104
 msgid "Read MediaShield settings"
 msgstr ""
 
-#: includes/REST/Abilities.php:94
+#: includes/REST/Abilities.php:104
 msgid "Default protection, watermark, sessions and lesson completion settings."
 msgstr ""
 
-#: includes/REST/Abilities.php:95
+#: includes/REST/Abilities.php:105
 msgid "Update MediaShield settings"
 msgstr ""
 
-#: includes/REST/Abilities.php:95
+#: includes/REST/Abilities.php:105
 msgid "Change default protection, watermark, sessions or lesson completion settings."
 msgstr ""
 
-#: includes/REST/Abilities.php:98
+#: includes/REST/Abilities.php:108
 msgid "Read video analytics"
 msgstr ""
 
-#: includes/REST/Abilities.php:98
+#: includes/REST/Abilities.php:108
 msgid "Views, watch time and completions across the site for a period."
 msgstr ""
 
-#: includes/REST/Abilities.php:99
+#: includes/REST/Abilities.php:109
 msgid "Read a video's stats"
 msgstr ""
 
-#: includes/REST/Abilities.php:99
+#: includes/REST/Abilities.php:109
 msgid "Views, watch time and completion for one video."
 msgstr ""
 
-#: includes/REST/Abilities.php:100
+#: includes/REST/Abilities.php:110
 msgid "List viewers"
 msgstr ""
 
-#: includes/REST/Abilities.php:100
+#: includes/REST/Abilities.php:110
 msgid "Members who watched videos, with their totals, one page at a time."
 msgstr ""
 
-#: includes/REST/Abilities.php:101
+#: includes/REST/Abilities.php:111
 msgid "Read a viewer's history"
 msgstr ""
 
-#: includes/REST/Abilities.php:101
+#: includes/REST/Abilities.php:111
 msgid "What one member watched and how far."
 msgstr ""
 
-#: includes/REST/Abilities.php:102
+#: includes/REST/Abilities.php:112
 msgid "Read watch milestones"
 msgstr ""
 
-#: includes/REST/Abilities.php:102
+#: includes/REST/Abilities.php:112
 msgid "How many viewers reached 25, 50, 75 and 100 percent."
 msgstr ""
 
-#: includes/REST/Abilities.php:103
+#: includes/REST/Abilities.php:113
 msgid "End a member's viewing sessions"
 msgstr ""
 
-#: includes/REST/Abilities.php:103
+#: includes/REST/Abilities.php:113
 msgid "Stop every video a member is watching now, for example on a shared account."
 msgstr ""
 
-#: includes/REST/Abilities.php:143
+#: includes/REST/Abilities.php:153
 msgid "The same response body the matching REST route returns."
 msgstr ""
 
-#: includes/REST/Abilities.php:254
+#: includes/REST/Abilities.php:269
 msgid "This feature is not available on this site."
 msgstr ""
 
@@ -1556,16 +1565,6 @@ msgstr ""
 
 #: includes/REST/PlaylistController.php:222
 msgid "Playlist not found."
-msgstr ""
-
-#: includes/REST/PlaylistController.php:309
-#: includes/REST/SessionController.php:297
-#: includes/REST/SourceReportController.php:77
-#: includes/REST/StreamController.php:146
-#: includes/REST/StreamController.php:242
-#: includes/REST/TagController.php:208
-#: includes/REST/VideoSummaryController.php:136
-msgid "Video not found."
 msgstr ""
 
 #: includes/REST/PlaylistController.php:339
@@ -1584,12 +1583,12 @@ msgstr ""
 msgid "Invalid video ID."
 msgstr ""
 
-#: includes/REST/SessionController.php:444
+#: includes/REST/SessionController.php:445
 msgid "Too many requests."
 msgstr ""
 
-#: includes/REST/SessionController.php:459
-#: includes/REST/SessionController.php:498
+#: includes/REST/SessionController.php:460
+#: includes/REST/SessionController.php:499
 msgid "Invalid session token."
 msgstr ""
 
@@ -1700,7 +1699,7 @@ msgstr ""
 msgid "Unknown upload error."
 msgstr ""
 
-#: includes/REST/VideoListController.php:384
+#: includes/REST/VideoListController.php:383
 msgid "Choose a protection level."
 msgstr ""
 
@@ -1757,62 +1756,62 @@ msgstr ""
 msgid "Invalid file type. Allowed formats: %s."
 msgstr ""
 
-#: includes/Upload/LibraryFiles.php:512
+#: includes/Upload/LibraryFiles.php:480
 msgid "a part of your site MediaShield could not check"
 msgstr ""
 
 #. translators: %s: post title
-#: includes/Upload/LibraryFiles.php:536
+#: includes/Upload/LibraryFiles.php:504
 #, php-format
 msgid "the content of \"%s\""
 msgstr ""
 
 #. translators: %s: video title
-#: includes/Upload/LibraryFiles.php:569
+#: includes/Upload/LibraryFiles.php:536
 #, php-format
 msgid "the video \"%s\""
 msgstr ""
 
 #. translators: %s: post title
-#: includes/Upload/LibraryFiles.php:571
+#: includes/Upload/LibraryFiles.php:538
 #, php-format
 msgid "the settings of \"%s\""
 msgstr ""
 
-#: includes/Upload/LibraryFiles.php:588
+#: includes/Upload/LibraryFiles.php:555
 msgid "a widget or site setting"
 msgstr ""
 
-#: includes/Upload/LibraryFiles.php:797
+#: includes/Upload/LibraryFiles.php:751
 msgid "(the file could not be moved; check that wp-content/uploads is writable, then save the video again)"
 msgstr ""
 
-#: includes/Upload/LibraryFiles.php:799
+#: includes/Upload/LibraryFiles.php:753
 msgid "(its file is not in your Media Library, so it may belong to another plugin and was left where it is)"
 msgstr ""
 
-#: includes/Upload/LibraryFiles.php:801
+#: includes/Upload/LibraryFiles.php:755
 msgid "(it was saved by someone who cannot edit its Media Library file; save the video yourself to protect it)"
 msgstr ""
 
 #. translators: %s: where else the file is used, for example: the content of "Welcome"
-#: includes/Upload/LibraryFiles.php:804
+#: includes/Upload/LibraryFiles.php:758
 #, php-format
 msgid "(also used in %s)"
 msgstr ""
 
 #. translators: %d: number of further videos not listed
-#: includes/Upload/LibraryFiles.php:811
+#: includes/Upload/LibraryFiles.php:765
 #, php-format
 msgid "And %d more."
 msgstr ""
 
-#: includes/Upload/LibraryFiles.php:816
+#: includes/Upload/LibraryFiles.php:770
 msgid "MediaShield now keeps uploaded video files in its protected folder."
 msgstr ""
 
 #. translators: %d: number of videos
-#: includes/Upload/LibraryFiles.php:823
+#: includes/Upload/LibraryFiles.php:777
 #, php-format
 msgid "%d video played from a public Media Library file. The file now sits in MediaShield's protected folder and plays only through the protected player. Its Media Library entry is kept and is visible to editors only."
 msgid_plural "%d videos played from public Media Library files. The files now sit in MediaShield's protected folder and play only through the protected player. Their Media Library entries are kept and are visible to editors only."
@@ -1820,7 +1819,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of videos
-#: includes/Upload/LibraryFiles.php:842
+#: includes/Upload/LibraryFiles.php:796
 #, php-format
 msgid "%d video still plays from a public file, because the file is used elsewhere on your site or is not in your Media Library. It was left where it is so nothing else breaks. To protect the video, open it and upload the file under \"Or upload a file\"; MediaShield then plays a private copy."
 msgid_plural "%d videos still play from public files, because the files are used elsewhere on your site or are not in your Media Library. They were left where they are so nothing else breaks. To protect a video, open it and upload the file under \"Or upload a file\"; MediaShield then plays a private copy."
@@ -1828,12 +1827,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: WP-CLI command
-#: includes/Upload/LibraryFiles.php:860
+#: includes/Upload/LibraryFiles.php:814
 #, php-format
 msgid "To put moved files back where they were, run %s."
 msgstr ""
 
-#: includes/Upload/LibraryFiles.php:866
+#: includes/Upload/LibraryFiles.php:820
 msgid "Got it"
 msgstr ""
 
@@ -1929,8 +1928,7 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
-#. translators: 1: current page, 2: total pages.
-#. translators: 1: current page, 2: number of pages.
+#. translators: 1: current page, 2: total number of pages
 #: src/blocks/my-videos/render.php:244
 #: src/admin/pages/Students.js:231
 #: src/admin/pages/Students.js:510
@@ -3137,8 +3135,7 @@ msgstr ""
 msgid "Watch History"
 msgstr ""
 
-#. translators: %d: number of distinct videos watched.
-#. translators: %d: number of videos in the playlist.
+#. translators: %d: number of videos
 #: src/admin/pages/Students.js:190
 #: src/blocks/playlist/edit.js:91
 #, js-format

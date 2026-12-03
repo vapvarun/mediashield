@@ -87,7 +87,7 @@ export default function Edit( { attributes, setAttributes } ) {
 	// The page plays published videos only (render.php), so the count does too.
 	const playable = items.filter( ( item ) => 'publish' === item.status ).length;
 	const countLabel = sprintf(
-		/* translators: %d: number of videos in the playlist. */
+		/* translators: %d: number of videos */
 		_n( '%d video', '%d videos', playable, 'mediashield' ),
 		playable
 	);

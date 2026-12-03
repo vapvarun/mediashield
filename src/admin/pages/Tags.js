@@ -286,7 +286,7 @@ const Tags = () => {
 					{ totalPages > 1 && (
 						<nav className="mediashield-pagination" aria-label={ __( 'Tag pages', 'mediashield' ) }>
 							<span className="mediashield-pagination__info">
-								{ sprintf( /* translators: 1: current page, 2: number of pages. */ __( 'Page %1$d of %2$d', 'mediashield' ), page, totalPages ) }
+								{ sprintf( /* translators: 1: current page, 2: total number of pages */ __( 'Page %1$d of %2$d', 'mediashield' ), page, totalPages ) }
 							</span>
 							<div className="mediashield-pagination__buttons">
 								<Button variant="secondary" size="small" disabled={ page <= 1 } onClick={ () => setPage( ( p ) => Math.max( 1, p - 1 ) ) }>
