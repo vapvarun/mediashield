@@ -57,6 +57,9 @@ class Learnomy {
 		add_filter( 'learnomy_lesson_watched_pct', array( __CLASS__, 'watched_pct' ), 10, 3 );
 		add_filter( 'mediashield_progress_context_valid', array( __CLASS__, 'vouch_context' ), 10, 4 );
 		add_filter( 'learnomy_protected_video_default_watch_pct', array( __CLASS__, 'default_watch_pct' ) );
+		// Learnomy 2.4.1 switches a lesson to its protected video in a request after
+		// asking for the video; once saved, the file it played may be free to move.
+		add_action( 'learnomy_lesson_saved', array( __CLASS__, 'recheck_saved_lesson' ), 20, 1 );
 		// When Learnomy has copied the % onto its Manual protected lessons it
 		// saves the option learnomy_protected_video_rule_moved, which
 		// owns_watch_rule() waits for. The setting ms_lms_require_watch_pct
@@ -272,6 +275,25 @@ class Learnomy {
 	 */
 	private static function context( $lesson ): string {
 		return 'learnomy_lesson:' . absint( $lesson->id ?? 0 );
+	}
+
+	/**
+	 * A lesson was saved: if it now plays a protected video, check that video's
+	 * file again, so a file left in use while the lesson still played it moves
+	 * now (Learnomy 2.4.1's Protect switches the lesson in a later request).
+	 *
+	 * @since 1.4.5
+	 *
+	 * @param int $lesson_id Lesson ID.
+	 */
+	public static function recheck_saved_lesson( $lesson_id ): void {
+		if ( ! class_exists( '\\Learnomy\\Models\\Lesson' ) ) {
+			return;
+		}
+		$video = self::lesson_video( \Learnomy\Models\Lesson::find( (int) $lesson_id ) );
+		if ( $video > 0 ) {
+			\MediaShield\Upload\LibraryFiles::recheck_in_use( $video );
+		}
 	}
 
 	/**

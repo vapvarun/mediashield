@@ -99,6 +99,7 @@ class Cleanup {
 		'ms_backfill_lengths',
 		'ms_protect_library_files',
 		'ms_repair_library_files',
+		'ms_recheck_library_file',
 		'ms_claim_uploaded_files',
 	);
 

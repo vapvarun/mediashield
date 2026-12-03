@@ -110,6 +110,11 @@ class LibraryFiles {
 	private const REPAIR_JOB = 'ms_repair_library_files';
 
 	/**
+	 * Deferred in-use re-check for one video (args: video id, attempt).
+	 */
+	public const RECHECK_JOB = 'ms_recheck_library_file';
+
+	/**
 	 * May the current user hand this Media Library file to MediaShield?
 	 *
 	 * Yes when they may edit it, or when it is their own upload and they may
@@ -132,8 +137,44 @@ class LibraryFiles {
 	}
 
 	/**
-	 * Check a video left 'in_use' again (VideoCreator::create(), asked again
-	 * once the caller has pointed its uses at the video).
+	 * Queue a check of a video's file for later: a caller that names the use it
+	 * is replacing (`replacing`) may switch that use in a later request.
+	 * First at +2 minutes; run_recheck() tries once more at +30 if still in use.
+	 *
+	 * @since 1.4.5
+	 *
+	 * @param int $video_id Video post ID.
+	 * @param int $attempt  1 or 2.
+	 */
+	public static function schedule_recheck( int $video_id, int $attempt = 1 ): void {
+		$args  = array( $video_id, $attempt );
+		$delay = 1 === $attempt ? 2 * MINUTE_IN_SECONDS : 30 * MINUTE_IN_SECONDS;
+		if ( function_exists( 'as_schedule_single_action' ) ) {
+			if ( ! as_has_scheduled_action( self::RECHECK_JOB, $args, 'mediashield' ) ) {
+				as_schedule_single_action( time() + $delay, self::RECHECK_JOB, $args, 'mediashield' );
+			}
+		} elseif ( ! wp_next_scheduled( self::RECHECK_JOB, $args ) ) {
+			wp_schedule_single_event( time() + $delay, self::RECHECK_JOB, $args );
+		}
+	}
+
+	/**
+	 * Run a deferred re-check; still in use after the first, try once more later.
+	 *
+	 * @param int $video_id Video post ID.
+	 * @param int $attempt  1 or 2.
+	 */
+	public static function run_recheck( $video_id, $attempt = 1 ): void {
+		self::recheck_in_use( (int) $video_id );
+		if ( 1 === (int) $attempt && 'in_use' === get_post_meta( (int) $video_id, self::STATE, true ) ) {
+			self::schedule_recheck( (int) $video_id, 2 );
+		}
+	}
+
+	/**
+	 * Check a video left 'in_use' again (asked again once the caller has
+	 * pointed its uses at the video: VideoCreator::create(), the Learnomy
+	 * lesson-saved hook, or the deferred job).
 	 *
 	 * @since 1.4.4
 	 *
@@ -155,6 +196,7 @@ class LibraryFiles {
 		add_action( self::JOB, array( __CLASS__, 'run_batch' ) );
 		add_action( 'init', array( __CLASS__, 'ensure_job' ), 20 );
 		add_action( self::REPAIR_JOB, array( __CLASS__, 'repair_batch' ) );
+		add_action( self::RECHECK_JOB, array( __CLASS__, 'run_recheck' ), 10, 2 );
 		// After VideoPostType::normalize_platform() (20) has settled the platform.
 		add_action( 'save_post_mediashield_video', array( __CLASS__, 'on_save' ), 30 );
 		add_action(

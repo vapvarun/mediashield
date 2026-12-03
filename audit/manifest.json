@@ -2885,6 +2885,7 @@
     "ms_rename_id_posters",
     "ms_protect_library_files",
     "ms_repair_library_files",
+    "ms_recheck_library_file",
     "ms_claim_uploaded_files",
     "ms_restore_archived_sessions",
     "ms_cleanup_inactive_sessions",
