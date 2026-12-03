@@ -435,7 +435,7 @@ class Renderer {
 				// Where this member stopped last time, so the player can offer
 				// "Resume from m:ss" before any viewing starts: a viewing now
 				// starts at the first play, not on page load (Basecamp 10545260660).
-				$resume_at = $access_denied ? 0.0 : \MediaShield\Access\SessionManager::resume_position( (int) $video_id, get_current_user_id(), \MediaShield\Access\SessionManager::progress_context() );
+				$resume_at = $access_denied ? 0.0 : \MediaShield\Access\SessionManager::resume_position( (int) $video_id, get_current_user_id(), \MediaShield\Access\SessionManager::progress_context( (int) $video_id ) );
 				// The site's "Watch X% to complete" applies to this member: at
 				// None and Basic too, the player measures watch time (cards
 				// 10541776164, 10537102216). A lesson's own % arrives as

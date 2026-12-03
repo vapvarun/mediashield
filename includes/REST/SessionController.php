@@ -352,7 +352,7 @@ class SessionController extends WP_REST_Controller {
 		 */
 		$watermark_config = apply_filters( 'mediashield_watermark_config', $watermark_config, $video_id, $user_id );
 
-		$context = SessionManager::progress_context();
+		$context = SessionManager::progress_context( $video_id );
 		$watch   = $user_id > 0 ? SessionManager::watch_requirement( $video_id, $user_id, $context ) : null;
 
 		return rest_ensure_response(

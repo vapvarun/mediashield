@@ -55,6 +55,7 @@ class Learnomy {
 		// Hooking the first filter is what tells Learnomy a provider measures
 		// protected videos (\Learnomy\protected_video_measured()).
 		add_filter( 'learnomy_lesson_watched_pct', array( __CLASS__, 'watched_pct' ), 10, 3 );
+		add_filter( 'mediashield_progress_context_valid', array( __CLASS__, 'vouch_context' ), 10, 4 );
 		add_filter( 'learnomy_protected_video_default_watch_pct', array( __CLASS__, 'default_watch_pct' ) );
 		// When Learnomy has copied the % onto its Manual protected lessons it
 		// saves the option learnomy_protected_video_rule_moved, which
@@ -230,6 +231,34 @@ class Learnomy {
 			}
 		);
 		return $rows;
+	}
+
+	/**
+	 * Vouch for "learnomy_lesson:<id>" when that lesson exists and plays this video.
+	 *
+	 * Answers `mediashield_progress_context_valid` for Learnomy lessons, so a
+	 * lesson's own progress is kept and a made-up lesson id is not
+	 * (SessionManager::progress_context()). Draft lessons count: an author
+	 * previewing one watches it there.
+	 *
+	 * @since 1.4.5
+	 *
+	 * @param bool   $valid    So far.
+	 * @param string $type     Context type.
+	 * @param int    $id       Context id.
+	 * @param int    $video_id Video CPT post ID.
+	 * @return bool
+	 */
+	public static function vouch_context( $valid, $type, $id, $video_id ): bool {
+		if ( 'learnomy_lesson' !== $type ) {
+			return (bool) $valid;
+		}
+		foreach ( self::lessons_playing( (int) $video_id, false ) as $lesson ) {
+			if ( (int) ( $lesson->id ?? 0 ) === (int) $id ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

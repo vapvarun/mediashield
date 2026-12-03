@@ -55,6 +55,12 @@ class WatchedSpans {
 	public const META_KEY = '_ms_watched_spans';
 
 	/**
+	 * Most lesson (context) entries one member keeps per video, oldest dropped
+	 * first: a backstop under the context allowlist (Basecamp 10571128863).
+	 */
+	public const MAX_CONTEXTS = 50;
+
+	/**
 	 * Video meta: the lengths players reported, [ user_id => seconds ], from
 	 * at most MEASURED_MEMBERS members.
 	 *
@@ -157,6 +163,7 @@ class WatchedSpans {
 					$entry['t']  = time();
 					$all[ $key ] = $entry;
 				}
+				self::cap_contexts( $all, $video_id );
 				update_user_meta( $user_id, self::META_KEY, $all );
 			}
 		);
@@ -190,6 +197,7 @@ class WatchedSpans {
 					$got         = self::add_report( $user_id, $video_id, $key, $all, $spans, $duration, $position );
 					$accepted    = (string) $key === (string) $video_id ? $got : $accepted;
 				}
+				self::cap_contexts( $all, $video_id );
 				// One write for the video's entry and the lesson's: this is the hottest write (every heartbeat).
 				update_user_meta( $user_id, self::META_KEY, $all );
 				return $accepted;
@@ -222,6 +230,30 @@ class WatchedSpans {
 			$video_id => $own,
 			$key      => $ctx,
 		);
+	}
+
+	/**
+	 * Keep at most MAX_CONTEXTS context entries for this video, dropping the
+	 * ones reported to longest ago.
+	 *
+	 * @param array $all      Every record, changed in place.
+	 * @param int   $video_id Video CPT post ID.
+	 */
+	private static function cap_contexts( array &$all, int $video_id ): void {
+		$prefix = $video_id . '@';
+		$times  = array();
+		foreach ( $all as $key => $entry ) {
+			if ( 0 === strpos( (string) $key, $prefix ) ) {
+				$times[ $key ] = (int) ( $entry['t'] ?? 0 );
+			}
+		}
+		if ( count( $times ) <= self::MAX_CONTEXTS ) {
+			return;
+		}
+		asort( $times );
+		foreach ( array_slice( array_keys( $times ), 0, count( $times ) - self::MAX_CONTEXTS ) as $key ) {
+			unset( $all[ $key ] );
+		}
 	}
 
 	/**

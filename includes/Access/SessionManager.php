@@ -245,14 +245,14 @@ class SessionManager {
 				$wpdb->query( 'COMMIT' );
 				$report();
 
-				WatchedSpans::start( $user_id, $video_id, self::progress_context() );
+				WatchedSpans::start( $user_id, $video_id, self::progress_context( $video_id ) );
 
 				return array(
-					'session_token'   => self::generate_token( (int) $existing->id, $video_id, $user_id, $existing->started_at, self::progress_context() ),
+					'session_token'   => self::generate_token( (int) $existing->id, $video_id, $user_id, $existing->started_at, self::progress_context( $video_id ) ),
 					'session_id'      => (int) $existing->id,
 					// The place from the last viewing that played, not this
 					// session's own (a reload without play left it at 0).
-					'resume_position' => self::resume_enabled( $video_id ) ? self::last_played_position( $video_id, $user_id, self::progress_context() ) : 0.0,
+					'resume_position' => self::resume_enabled( $video_id ) ? self::last_played_position( $video_id, $user_id, self::progress_context( $video_id ) ) : 0.0,
 					'is_resumed'      => true,
 				);
 			}
@@ -283,7 +283,7 @@ class SessionManager {
 			// Resume from the last viewing that actually played. Every page view
 			// opens a session at 0, so "the newest session" lost the place after
 			// one visit without pressing play (Basecamp 10531602227).
-			$resume_position = self::resume_enabled( $video_id ) ? self::last_played_position( $video_id, $user_id, self::progress_context() ) : 0.0;
+			$resume_position = self::resume_enabled( $video_id ) ? self::last_played_position( $video_id, $user_id, self::progress_context( $video_id ) ) : 0.0;
 
 			// Parse device info from user agent.
 			$device_type = self::parse_device_type( $ua );
@@ -327,9 +327,9 @@ class SessionManager {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Transaction commit.
 			$wpdb->query( 'COMMIT' );
 			$report();
-			WatchedSpans::start( $user_id, $video_id, self::progress_context() );
+			WatchedSpans::start( $user_id, $video_id, self::progress_context( $video_id ) );
 
-			$token = self::generate_token( $session_id, $video_id, $user_id, $now, self::progress_context() );
+			$token = self::generate_token( $session_id, $video_id, $user_id, $now, self::progress_context( $video_id ) );
 
 			/**
 			 * Fires when a new watch session starts.
@@ -947,11 +947,35 @@ class SessionManager {
 	 * The lesson a viewing belongs to, for its own progress, or '' for a
 	 * standalone video (a post's context is the page, not a lesson).
 	 *
+	 * Kept only when an integration vouches that the lesson exists and plays
+	 * this video (`mediashield_progress_context_valid`). Anything else, a
+	 * made-up `ms_context` included, records on the video alone, so a member
+	 * cannot grow their watch record without limit (Basecamp 10571128863).
+	 *
+	 * @param int $video_id Video CPT post ID.
 	 * @return string "type:id" or ''.
 	 */
-	public static function progress_context(): string {
+	public static function progress_context( int $video_id ): string {
 		$context = AccessControl::context();
-		return 'post' === $context['type'] ? '' : AccessControl::context_string();
+		if ( 'post' === $context['type'] || $context['id'] <= 0 || $video_id <= 0 ) {
+			return '';
+		}
+		/**
+		 * Is this watch context a real lesson that plays this video?
+		 *
+		 * Integrations that put the player in their lessons answer for their own
+		 * context type (Learnomy: learnomy_lesson, LearnDash: learndash_lesson).
+		 * Default false: an unknown context records on the video alone.
+		 *
+		 * @since 1.4.5
+		 *
+		 * @param bool   $valid    Default false.
+		 * @param string $type     Context type, e.g. 'learnomy_lesson'.
+		 * @param int    $id       Context id.
+		 * @param int    $video_id Video CPT post ID.
+		 */
+		$valid = (bool) apply_filters( 'mediashield_progress_context_valid', false, $context['type'], $context['id'], $video_id );
+		return $valid ? AccessControl::context_string() : '';
 	}
 
 	/**
