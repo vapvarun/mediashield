@@ -13,6 +13,7 @@ Watch progress per lesson, protection that covers every lesson on a file, safer 
 - **Readable buttons in dark mode.** Player and My Videos buttons take their fill and text from your theme's button colours, and a Brand Color you choose gets black or white text, whichever reads better. See [Player Settings](../configuration/03-player-settings.md).
 - **A fullscreen button that covers nothing.** On Bunny, Vimeo and Wistia the MediaShield fullscreen button no longer sits on top of the host's own controls. Bunny's picture-in-picture is off, because it showed the video without the watermark.
 - **Stop playback stops the video.** On Viewers, Stop playback pauses the member's player within about 30 seconds with a short note, and a protected file stops streaming. Reloading the page starts a new viewing if they still have access. See [Limit Streams and Stop Sharing](09-limit-streams-and-stop-sharing.md).
+- **Try again after a failed request.** If Analytics, Viewers, Milestones, Playlists, Tags or Settings cannot load, the message now has a **Try again** button, and the date range buttons work again without reloading the page. After **Stop playback**, the member's Viewers row stops showing "Watching now" straight away.
 - **No more "(no title)".** A video added on Add New Video without a title takes the platform's own title, or the file name for an upload.
 - **Resume at Basic.** A Basic-protection video with a watch rule now offers Resume at the last position.
 - **The same Bunny video twice on one page** records progress from either player.

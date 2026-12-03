@@ -168,6 +168,8 @@ Per-lesson watch progress, protection that covers every lesson on a file, and sa
 * Fix      - The Videos screen's protection filter and bulk action show the current site default right after it changes in Settings.
 * Fix      - The personal data export no longer lists an empty "Time Watched" row for a member with no watch history.
 * Fix      - My Videos titles are 40px tap targets on phones, like the filters and Resume.
+* Fix      - Analytics, Viewers, Milestones, Playlists, Tags and Settings offer Try again after a failed request, and the range buttons work again without a reload.
+* Fix      - After Stop playback, the member's Viewers row stops showing "Watching now" straight away.
 * Fix      - Restoring a video or playlist from the Trash brings it back with the status it had, instead of as a draft that every embed reported as unavailable.
 * Fix      - Deactivating or uninstalling clears every MediaShield background job.
 * Fix      - Asking for a video that does not exist answers "Video not found." instead of "not allowed".
