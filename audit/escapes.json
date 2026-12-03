@@ -238,6 +238,13 @@
       "guard": "tests/unit/SettingsDeepLinkTest.php; audit/journeys/admin/admin-menu-groups.md step 4 (card:10533275569)",
       "added": "2026-11-21",
       "proven_failing_on": "bfb96ac (Dashboard shown for #/settings/integrations; deeplink-1440-light-before.png)"
+    },
+    {
+      "card": "10573079081",
+      "title": "After one failed or dropped request, Analytics (and Viewers, Milestones, Playlists, Tags, Settings) showed the calm error but had no Try again, and the range buttons sent nothing until a reload",
+      "guard": "audit/journeys/admin/admin-menu-groups.md step 5 (card:10573079081)",
+      "added": "2026-12-04",
+      "proven_failing_on": "d1ebc2d (QA first-hour break-it walk: no Try again, range change sent no request)"
     }
   ]
 }
