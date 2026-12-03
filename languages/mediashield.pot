@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MediaShield 1.4.4\n"
+"Project-Id-Version: MediaShield 1.4.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mediashield\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-03T12:06:45+00:00\n"
+"POT-Creation-Date: 2026-12-03T15:52:39+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mediashield\n"
@@ -482,19 +482,19 @@ msgstr ""
 msgid "Video poster"
 msgstr ""
 
-#: includes/CPT/VideoCreator.php:113
+#: includes/CPT/VideoCreator.php:121
 msgid "You can add only videos made from your own uploads."
 msgstr ""
 
-#: includes/CPT/VideoCreator.php:114
+#: includes/CPT/VideoCreator.php:122
 msgid "You are not allowed to add videos."
 msgstr ""
 
-#: includes/CPT/VideoCreator.php:120
+#: includes/CPT/VideoCreator.php:128
 msgid "That file is not a video in the Media Library."
 msgstr ""
 
-#: includes/CPT/VideoCreator.php:123
+#: includes/CPT/VideoCreator.php:131
 msgid "You are not allowed to use that file."
 msgstr ""
 
@@ -1002,8 +1002,8 @@ msgstr ""
 msgid "The video link was not saved."
 msgstr ""
 
-#: includes/CPT/VideoUsage.php:734
-#: includes/Integrations/Learnomy.php:158
+#: includes/CPT/VideoUsage.php:749
+#: includes/Integrations/Learnomy.php:161
 #: includes/REST/VideoSummaryController.php:162
 #: src/admin/components/VideoPickerModal.js:124
 #: src/admin/pages/Videos.js:700
@@ -1035,21 +1035,21 @@ msgstr ""
 msgid "It may have been removed since the lesson was published."
 msgstr ""
 
-#: includes/Integrations/Learnomy.php:145
+#: includes/Integrations/Learnomy.php:148
 msgid "Lesson"
 msgstr ""
 
 #. translators: %d: percent of the video to watch, for example 80.
-#: includes/Integrations/Learnomy.php:448
+#: includes/Integrations/Learnomy.php:470
 #, php-format
 msgid "Watch %d%% to complete"
 msgstr ""
 
-#: includes/Integrations/Learnomy.php:487
+#: includes/Integrations/Learnomy.php:509
 msgid "a Learnomy lesson"
 msgstr ""
 
-#: includes/Integrations/Learnomy.php:490
+#: includes/Integrations/Learnomy.php:512
 msgid "a Learnomy course"
 msgstr ""
 
@@ -1083,16 +1083,16 @@ msgstr ""
 msgid "Prevent Skipping Ahead"
 msgstr ""
 
-#: includes/Player/PlayerWrapper.php:312
+#: includes/Player/PlayerWrapper.php:304
 #: includes/Player/Renderer.php:459
 msgid "Fullscreen"
 msgstr ""
 
-#: includes/Player/PlayerWrapper.php:445
+#: includes/Player/PlayerWrapper.php:442
 msgid "This video is for members."
 msgstr ""
 
-#: includes/Player/PlayerWrapper.php:446
+#: includes/Player/PlayerWrapper.php:443
 msgid "Watch it on the site"
 msgstr ""
 
@@ -1764,62 +1764,62 @@ msgstr ""
 msgid "Invalid file type. Allowed formats: %s."
 msgstr ""
 
-#: includes/Upload/LibraryFiles.php:480
+#: includes/Upload/LibraryFiles.php:522
 msgid "a part of your site MediaShield could not check"
 msgstr ""
 
 #. translators: %s: post title
-#: includes/Upload/LibraryFiles.php:504
+#: includes/Upload/LibraryFiles.php:546
 #, php-format
 msgid "the content of \"%s\""
 msgstr ""
 
 #. translators: %s: video title
-#: includes/Upload/LibraryFiles.php:536
+#: includes/Upload/LibraryFiles.php:578
 #, php-format
 msgid "the video \"%s\""
 msgstr ""
 
 #. translators: %s: post title
-#: includes/Upload/LibraryFiles.php:538
+#: includes/Upload/LibraryFiles.php:580
 #, php-format
 msgid "the settings of \"%s\""
 msgstr ""
 
-#: includes/Upload/LibraryFiles.php:555
+#: includes/Upload/LibraryFiles.php:597
 msgid "a widget or site setting"
 msgstr ""
 
-#: includes/Upload/LibraryFiles.php:751
+#: includes/Upload/LibraryFiles.php:794
 msgid "(the file could not be moved; check that wp-content/uploads is writable, then save the video again)"
 msgstr ""
 
-#: includes/Upload/LibraryFiles.php:753
+#: includes/Upload/LibraryFiles.php:796
 msgid "(its file is not in your Media Library, so it may belong to another plugin and was left where it is)"
 msgstr ""
 
-#: includes/Upload/LibraryFiles.php:755
+#: includes/Upload/LibraryFiles.php:798
 msgid "(it was saved by someone who cannot edit its Media Library file; save the video yourself to protect it)"
 msgstr ""
 
 #. translators: %s: where else the file is used, for example: the content of "Welcome"
-#: includes/Upload/LibraryFiles.php:758
+#: includes/Upload/LibraryFiles.php:801
 #, php-format
 msgid "(also used in %s)"
 msgstr ""
 
 #. translators: %d: number of further videos not listed
-#: includes/Upload/LibraryFiles.php:765
+#: includes/Upload/LibraryFiles.php:808
 #, php-format
 msgid "And %d more."
 msgstr ""
 
-#: includes/Upload/LibraryFiles.php:770
+#: includes/Upload/LibraryFiles.php:813
 msgid "MediaShield now keeps uploaded video files in its protected folder."
 msgstr ""
 
 #. translators: %d: number of videos
-#: includes/Upload/LibraryFiles.php:777
+#: includes/Upload/LibraryFiles.php:820
 #, php-format
 msgid "%d video played from a public Media Library file. The file now sits in MediaShield's protected folder and plays only through the protected player. Its Media Library entry is kept and is visible to editors only."
 msgid_plural "%d videos played from public Media Library files. The files now sit in MediaShield's protected folder and play only through the protected player. Their Media Library entries are kept and are visible to editors only."
@@ -1827,7 +1827,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of videos
-#: includes/Upload/LibraryFiles.php:796
+#: includes/Upload/LibraryFiles.php:839
 #, php-format
 msgid "%d video still plays from a public file, because the file is used elsewhere on your site or is not in your Media Library. It was left where it is so nothing else breaks. To protect the video, open it and upload the file under \"Or upload a file\"; MediaShield then plays a private copy."
 msgid_plural "%d videos still play from public files, because the files are used elsewhere on your site or are not in your Media Library. They were left where they are so nothing else breaks. To protect a video, open it and upload the file under \"Or upload a file\"; MediaShield then plays a private copy."
@@ -1835,12 +1835,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: WP-CLI command
-#: includes/Upload/LibraryFiles.php:814
+#: includes/Upload/LibraryFiles.php:857
 #, php-format
 msgid "To put moved files back where they were, run %s."
 msgstr ""
 
-#: includes/Upload/LibraryFiles.php:820
+#: includes/Upload/LibraryFiles.php:863
 msgid "Got it"
 msgstr ""
 

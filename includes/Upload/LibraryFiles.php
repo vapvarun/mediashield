@@ -610,6 +610,7 @@ class LibraryFiles {
 		 * @param string $relative   File path relative to the uploads folder.
 		 * @param int    $attachment Media Library item (always set since 1.4.3: a file with none is never moved).
 		 * @param int    $video_id   Video being protected.
+		 * @param array  $unused     Always empty since 1.4.5 (was 1.4.4's `replacing`), kept so 5-argument callbacks still run.
 		 */
 		// The fifth argument (1.4.4's `replacing`) is gone; an empty array keeps a 5-argument callback from failing.
 		return (string) apply_filters( 'mediashield_library_file_in_use', '', $relative, $attachment, $video_id, array() );

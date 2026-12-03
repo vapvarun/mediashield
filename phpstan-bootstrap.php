@@ -6,7 +6,7 @@
  */
 
 // MediaShield constants.
-define( 'MEDIASHIELD_VERSION', '1.4.4' );
+define( 'MEDIASHIELD_VERSION', '1.4.5' );
 define( 'MEDIASHIELD_DB_VERSION', 20 );
 define( 'MEDIASHIELD_FILE', __DIR__ . '/mediashield.php' );
 define( 'MEDIASHIELD_PATH', __DIR__ . '/' );
