@@ -28,7 +28,6 @@ use WP_Query;
  *         'source_url'    => 'https://youtu.be/…', // or
  *         'attachment_id' => 123,                   // an uploaded video file
  *         'title'         => 'Lesson 1',            // optional
- *         'replacing'     => array( 'type' => 'learnomy_lesson', 'id' => 42 ), // optional
  *     ) );
  *     // int video id, or WP_Error (status 400 / 403 / 404 / 500).
  *
@@ -66,47 +65,20 @@ class VideoCreator {
 	/**
 	 * Create (or find) the video.
 	 *
-	 * `replacing` names the one reference about to switch from the file to
-	 * this video ({ type: 'post'|'learnomy_lesson'|…, id: int }): the in-use
-	 * check that decides whether a Media Library file may move does not count
-	 * it (LibraryFiles::while_replacing()); every other use keeps the file in
-	 * place. The caller switches its reference only after an int comes back.
+	 * A Media Library file the site still uses elsewhere stays where it is and
+	 * the video plays it from there. Asking again for a video already made
+	 * checks that file again, so a caller that has since pointed every use
+	 * at the video gets the file protected (Learnomy's Protect this video).
 	 *
-	 * @param array $args { source_url?: string, attachment_id?: int, title?: string, replacing?: array{type: string, id: int} }.
+	 * @param array $args { source_url?: string, attachment_id?: int, title?: string }.
 	 * @return int|WP_Error Video ID, or why not.
 	 */
 	public static function create( array $args ) {
-		$replacing = self::replacing( $args['replacing'] ?? null );
-		return LibraryFiles::while_replacing(
-			$replacing,
-			static function () use ( $args, $replacing ) {
-				$id = self::create_video( $args );
-				// A video already made for this file may have been left in
-				// place because of the very reference now switching.
-				if ( is_int( $id ) && $replacing ) {
-					LibraryFiles::recheck_in_use( $id );
-				}
-				return $id;
-			}
-		);
-	}
-
-	/**
-	 * The `replacing` arg, cleaned: { type, id }, or empty.
-	 *
-	 * @param mixed $replacing Raw arg.
-	 * @return array{type?: string, id?: int}
-	 */
-	private static function replacing( $replacing ): array {
-		if ( ! is_array( $replacing ) ) {
-			return array();
+		$id = self::create_video( $args );
+		if ( is_int( $id ) ) {
+			LibraryFiles::recheck_in_use( $id );
 		}
-		$type = sanitize_key( (string) ( $replacing['type'] ?? '' ) );
-		$id   = absint( $replacing['id'] ?? 0 );
-		return ( '' !== $type && $id > 0 ) ? array(
-			'type' => $type,
-			'id'   => $id,
-		) : array();
+		return $id;
 	}
 
 	/**
@@ -120,7 +92,7 @@ class VideoCreator {
 	}
 
 	/**
-	 * Create (or find) the video (create(), inside the replacing context).
+	 * Create (or find) the video (create()).
 	 *
 	 * @param array $args See create().
 	 * @return int|WP_Error Video ID, or why not.
