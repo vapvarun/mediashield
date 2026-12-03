@@ -421,13 +421,16 @@ class PlayerWrapper {
 		if ( ! get_option( 'ms_enabled', true ) || ! is_string( $content ) || '' === $content || ! preg_match( '/<(iframe|video|div[^>]*wistia)/i', $content ) ) {
 			return $content;
 		}
-		// The post's own page shows its own player and gate, so the "watch it on
-		// the site" line would link to itself. Asked of the page, not the loop or
-		// the buffer, so page builders and blocks-only sites are covered too.
-		if ( is_singular() && (int) get_the_ID() === (int) get_queried_object_id() ) {
+		// On the post's own page the output buffer wraps the embed in the gated
+		// player, so leave it to that. Asked of the page, not the loop, so page
+		// builders are covered. With the buffer off (blocks-only sites) nothing
+		// else gates it, so withhold it here too, without a link to this page.
+		$own_page = is_singular() && (int) get_the_ID() === (int) get_queried_object_id();
+		/** This filter is documented in includes/Player/PlayerWrapper.php (start_buffer). */
+		if ( $own_page && apply_filters( 'mediashield_enable_output_buffer', true ) ) {
 			return $content;
 		}
-		$link = (string) get_permalink();
+		$link = $own_page ? '' : (string) get_permalink();
 		foreach ( self::EMBED_PATTERNS as $platform => $pattern ) {
 			$content = (string) preg_replace_callback(
 				$pattern,

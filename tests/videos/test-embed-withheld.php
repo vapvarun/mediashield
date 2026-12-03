@@ -82,13 +82,19 @@ try {
 	null === $keep_enabled ? delete_option( 'ms_enabled' ) : update_option( 'ms_enabled', $keep_enabled );
 	$check( 'MediaShield off: the embed is left as it is', false !== strpos( $off, 'embed/qaGatedVid1' ) && false === strpos( $off, 'ms-gated-embed' ) );
 
-	// The post's own page, with no output buffer (blocks-only sites, page
-	// builders): no "watch it on the site" line linking to the same page.
+	// The post's own page. With the output buffer on, the buffer wraps the
+	// embed in the gated player, so the content filter leaves it. With the
+	// buffer off (blocks-only sites) nothing else gates it, so it is withheld
+	// here too, with no link back to the same page.
 	$keep_query          = $GLOBALS['wp_query'];
 	$GLOBALS['wp_query'] = new WP_Query( array( 'p' => $post, 'post_type' => 'post' ) ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test sets the queried post.
 	$own                 = $render( 0 );
+	add_filter( 'mediashield_enable_output_buffer', '__return_false' );
+	$own_nobuf           = $render( 0 );
+	remove_filter( 'mediashield_enable_output_buffer', '__return_false' );
 	$GLOBALS['wp_query'] = $keep_query; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-	$check( "the post's own page: no line linking to itself", false === strpos( $own, 'ms-gated-embed' ) );
+	$check( "the post's own page, buffer on: left to the buffer's gated player", false === strpos( $own, 'ms-gated-embed' ) );
+	$check( "the post's own page, buffer off: withheld, no link to itself", false === strpos( $own_nobuf, 'embed/qaGatedVid1' ) && false !== strpos( $own_nobuf, 'ms-gated-embed' ) && false === strpos( $own_nobuf, 'Watch it on the site' ) );
 
 	wp_set_current_user( 0 );
 	$res  = rest_do_request( new WP_REST_Request( 'GET', '/wp/v2/posts/' . $post ) );
