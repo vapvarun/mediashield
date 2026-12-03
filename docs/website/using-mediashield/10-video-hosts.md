@@ -71,5 +71,6 @@ Open the page that holds the video. It should play with the "Protected by MediaS
 - Narrow the list with the search box and the **Platform** and **Protection** filters.
 - Tick videos (or **Select all on this page**), choose a bulk action and click **Apply**: **Set protection** to a level or to the site default, or **Move to Trash**. Open **Trash** to restore a video.
 - Moving a video to the Trash removes it from your site only. The file on Bunny, YouTube, Vimeo or Wistia is never deleted.
+- Restoring a video or playlist from the Trash brings it back with the status it had before (published, draft or private), so a published video plays again on every page straight away. Before 1.4.5 it came back as a draft and every embed of it said the video was unavailable.
 - With Pro and a Bunny connection, **Import from Bunny** next to **Add New Video** opens the Bunny Library.
 

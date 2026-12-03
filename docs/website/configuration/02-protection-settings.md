@@ -61,4 +61,4 @@ No combination of these settings blocks screen recording. A viewer can always re
 
 Protection level and the player controls can be set per video on the video edit screen, and the per-video value wins over the global default.
 
-One exception worth knowing: MediaShield also wraps video embeds it finds in your page output automatically. Those auto-wrapped players use the **site-wide** default protection level, not the video's own. If a specific video needs its own level, embed it with the `[mediashield id=X]` shortcode or the MediaShield Video block, which do respect it.
+This also holds for video embeds MediaShield finds in your page output and wraps automatically: they use the video's own protection level, falling back to the site-wide default when the video has none, the same as the `[mediashield id=X]` shortcode and the MediaShield Video block.

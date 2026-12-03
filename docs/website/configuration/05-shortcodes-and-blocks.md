@@ -104,6 +104,12 @@ Two rules govern what it does with them:
 
 To exclude a specific embed from the scan, add `data-ms-skip` or the class `ms-skip` to it.
 
+### Embeds outside their own page
+
+A post's content also appears in other places: the blog home page, category and tag archives, search results, the RSS feed, excerpts and the REST API. Since 1.4.5, when a library video is placed as a raw embed and the viewer may not watch it, MediaShield replaces the embed in those places with "This video is for members." and a **Watch it on the site** link to the post, so the playable video never reaches someone who would be refused on the post itself. Viewers who may watch it, and embeds that are not library videos, are left as they are. When the **Protect videos** switch in Settings is off, nothing is replaced.
+
+On the post's own page the gated player shows its usual login or access message. If your site turns the output buffer off (the `mediashield_enable_output_buffer` filter, common on block-only sites), the embed is withheld on the post's own page too, without the link back to the same page.
+
 ## Asset loading
 
 MediaShield's CSS and JavaScript are registered on every frontend page but only loaded when there is something to play. They are enqueued when:
