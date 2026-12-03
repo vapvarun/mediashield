@@ -163,6 +163,9 @@ Per-lesson watch progress, protection that covers every lesson on a file, and sa
 * Improve  - Buttons in the player and My Videos take their fill and text from the theme's button colours, so they stay readable in dark mode, and an owner's player accent gets the text colour that contrasts with it.
 * Improve  - The fullscreen button no longer covers Bunny, Vimeo or Wistia controls, and Bunny videos no longer offer picture-in-picture, which showed the video without its watermark.
 * Improve  - The My Videos route is paged and reports totals.
+* Fix      - Viewers > Stop playback now stops the video: the member's player pauses within about 30 seconds with a short note, and a protected file stops streaming.
+* Fix      - A video added on the classic Add New Video screen with no title takes the platform's title or the file name, instead of saving as "(no title)".
+* Fix      - The Videos screen's protection filter and bulk action show the current site default right after it changes in Settings.
 * Fix      - Restoring a video or playlist from the Trash brings it back with the status it had, instead of as a draft that every embed reported as unavailable.
 * Fix      - Deactivating or uninstalling clears every MediaShield background job.
 * Fix      - Asking for a video that does not exist answers "Video not found." instead of "not allowed".

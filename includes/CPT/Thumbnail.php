@@ -58,6 +58,9 @@ class Thumbnail {
 		add_action( 'rest_after_insert_mediashield_video', array( __CLASS__, 'maybe_fetch_thumbnail_rest' ), 10, 1 );
 		// Runs first, so the thumbnail's attachment gets the real title too.
 		add_action( 'rest_after_insert_mediashield_video', array( __CLASS__, 'maybe_use_platform_title' ), 5, 3 );
+		// The classic Add New screen too: after the meta box (10) and normalize_platform (20)
+		// stored the link, so a pasted link never lands as "(no title)" (Basecamp 10572394728).
+		add_action( 'save_post_mediashield_video', array( __CLASS__, 'maybe_title_classic_save' ), 26, 2 );
 	}
 
 	/**
@@ -87,6 +90,15 @@ class Thumbnail {
 		$video_id = (string) get_post_meta( $post->ID, '_ms_platform_video_id', true );
 		$source   = (string) get_post_meta( $post->ID, '_ms_source_url', true );
 
+		// An uploaded file with no title is named after its file ("my-lesson.mp4" -> "my lesson").
+		if ( 'self' === $platform && '' !== $source && '' === trim( $post->post_title ) ) {
+			$name = trim( str_replace( array( '-', '_' ), ' ', (string) pathinfo( (string) wp_parse_url( $source, PHP_URL_PATH ), PATHINFO_FILENAME ) ) );
+			$name = '' !== $name ? sanitize_text_field( $name ) : self::neutral_title( $post->ID );
+			self::retitle_video( $post->ID, $name );
+			$post->post_title = $name;
+			return;
+		}
+
 		if ( '' === $video_id || '' === $source || 'self' === $platform ) {
 			return;
 		}
@@ -105,6 +117,25 @@ class Thumbnail {
 		$post->post_title = $title;
 		$post->post_name  = (string) get_post_field( 'post_name', $post->ID );
 		$post->guid       = (string) get_post_field( 'guid', $post->ID );
+	}
+
+	/**
+	 * The classic Add New / Edit screen's save gives an untitled video the same title
+	 * a REST create would: the platform's own title, the file name, or "Video 123".
+	 *
+	 * Only the classic form (its meta box nonce); bulk and import paths keep their own.
+	 *
+	 * @param int      $post_id Video post ID.
+	 * @param \WP_Post $post    Post being saved.
+	 */
+	public static function maybe_title_classic_save( int $post_id, \WP_Post $post ): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified just below.
+		$nonce = isset( $_POST['_ms_meta_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_ms_meta_nonce'] ) ) : '';
+		if ( '' === $nonce || ! wp_verify_nonce( $nonce, 'mediashield_video_meta' )
+			|| ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) || 'auto-draft' === $post->post_status ) {
+			return;
+		}
+		self::maybe_use_platform_title( $post, null, true );
 	}
 
 	/**

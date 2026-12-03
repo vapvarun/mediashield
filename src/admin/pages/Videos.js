@@ -182,7 +182,6 @@ const STATUS_LABELS = {
 	draft: __( 'Draft', 'mediashield' ),
 };
 
-const PROTECTION_OPTIONS = protectionOptions();
 
 /**
  * The status badge, and for a video that cannot play, the next step.
@@ -294,6 +293,8 @@ const Thumb = ( { src } ) => {
  * @return {JSX.Element} Page.
  */
 const Videos = () => {
+	// Built at render, like the row badge, so a default changed in Settings shows here at once (Basecamp 10572386753).
+	const PROTECTION_OPTIONS = protectionOptions();
 	const [ videos, setVideos ] = useState( [] );
 	const [ total, setTotal ] = useState( 0 );
 	const [ page, setPage ] = useState( 1 );

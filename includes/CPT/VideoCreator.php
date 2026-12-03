@@ -182,6 +182,10 @@ class VideoCreator {
 			$id->add_data( array( 'status' => 500 ) );
 			return $id;
 		}
+		if ( '' === $title ) {
+			// Named as a REST create names it: the platform's title, the file name, or "Video 123".
+			Thumbnail::maybe_use_platform_title( get_post( $id ) );
+		}
 
 		// An uploaded file: the name it was uploaded with and its length, as
 		// an upload through "Add video" records them (SelfHosted).

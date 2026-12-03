@@ -1845,6 +1845,16 @@
 			} );
 	}
 
+	// Viewers > Stop playback (tracker.js): pause, and cover the player with a calm line.
+	document.addEventListener( 'mediashield:session-ended', function ( e ) {
+		var el = e.target;
+		if ( el._msAdapter && el._msAdapter.pause ) {
+			try { el._msAdapter.pause(); } catch ( err ) { console.warn( 'MediaShield: pause failed', err ); }
+		}
+		el.querySelectorAll( 'video' ).forEach( function ( v ) { v.pause(); } );
+		showErrorOverlay( el, t( 'sessionEnded', 'This video was stopped by the site. Reload the page to watch it again if you still have access.' ) );
+	} );
+
 	/**
 	 * A member may not watch: the reason and one next step.
 	 *

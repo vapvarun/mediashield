@@ -23,6 +23,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class SessionManager {
 
+	/** User meta: when Viewers > Stop playback last ended this member's viewings (Unix time). */
+	public const STOPPED_META = '_ms_playback_stopped_at';
+
 	/**
 	 * Tries of a member's session start when the database ends it as a deadlock victim.
 	 */
@@ -850,6 +853,10 @@ class SessionManager {
 	public static function revoke_user( int $user_id ): int {
 		global $wpdb;
 
+		// Every viewing and stream link opened before now ends: the player's next
+		// heartbeat is told so and pauses, and the stream refuses its next range.
+		update_user_meta( $user_id, self::STOPPED_META, time() );
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom table bulk update.
 		$count = (int) $wpdb->query(
 			$wpdb->prepare(
@@ -894,6 +901,18 @@ class SessionManager {
 		$hmac    = hash_hmac( 'sha256', $payload, AUTH_SALT );
 
 		return "{$payload}|{$hmac}";
+	}
+
+	/**
+	 * Was this member's playback stopped (Viewers > Stop playback) at or after $since?
+	 *
+	 * @param int $user_id Member.
+	 * @param int $since   Unix time the viewing or stream link started.
+	 * @return bool
+	 */
+	public static function playback_stopped_since( int $user_id, int $since ): bool {
+		$stopped = $user_id > 0 ? (int) get_user_meta( $user_id, self::STOPPED_META, true ) : 0;
+		return $stopped > 0 && $stopped >= $since;
 	}
 
 	/**
