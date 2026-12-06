@@ -71,8 +71,10 @@
 	 * concurrent viewers can't both win the last impression.
 	 *
 	 * Degrades open: an older Pro without the claim endpoint, or a failed
-	 * request, falls back to the previous behaviour of playing and reporting
-	 * the impression, rather than blanking every ad on the site.
+	 * request, falls back to playing the break rather than blanking every ad
+	 * on the site. Only a keyless break (WB Ad Manager before 3.2.0, which
+	 * still handles wbam_track_event) also reports the impression that way;
+	 * 3.2.0 removed that action, and its refused claim must not count.
 	 *
 	 * @param {number}   adId WB Ad Manager ad post ID.
 	 * @param {string}   k    The ad's view key (WB Ad Manager 3.2.0+, which
@@ -82,9 +84,15 @@
 	function claimAd( adId, k, cb ) {
 		var cfg = window.mediashieldAds;
 
-		if ( ! cfg || ! cfg.ajaxUrl || ! cfg.claimAction || ! adId ) {
-			trackAd( adId, 'impression' );
+		var fallback = function () {
+			if ( ! k ) {
+				trackAd( adId, 'impression' );
+			}
 			cb( true );
+		};
+
+		if ( ! cfg || ! cfg.ajaxUrl || ! cfg.claimAction || ! adId ) {
+			fallback();
 			return;
 		}
 
@@ -96,11 +104,6 @@
 		if ( k ) {
 			body.set( 'k', k );
 		}
-
-		var fallback = function () {
-			trackAd( adId, 'impression' );
-			cb( true );
-		};
 
 		try {
 			fetch( cfg.ajaxUrl, { method: 'POST', body: body, credentials: 'same-origin' } )

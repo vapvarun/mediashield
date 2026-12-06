@@ -90,11 +90,10 @@ test( 'an image ad counts its display time on the bar', async () => {
 
 // WB Ad Manager 3.2.0 refuses wbam_claim_video_impression (403) without the
 // ad's view key, so the break plays uncounted and unbilled.
-function claimBody( k ) {
+function claimBody( k, answer = { success: true, data: { granted: true } } ) {
 	window.fetch = jest.fn( () => Promise.resolve( {} ) );
 	window.mediashieldRequest = {
-		readJSON: () =>
-			Promise.resolve( { success: true, data: { granted: true } } ),
+		readJSON: () => Promise.resolve( answer ),
 	};
 	const ads = {
 		ajaxUrl: '/wp-admin/admin-ajax.php',
@@ -112,6 +111,26 @@ function claimBody( k ) {
 	);
 	return claim[ 1 ].body;
 }
+
+const trackCalls = () =>
+	window.fetch.mock.calls.filter(
+		( c ) => c[ 1 ].body.get( 'action' ) === 'wbam_track_event'
+	);
+
+// 3.2.0 removed wbam_track_event, and a refused claim must not be counted.
+test( 'a refused claim for a keyed break plays without the old track call', async () => {
+	claimBody( 'abc123', { success: false, data: { reason: 'invalid_ad' } } );
+	await flush();
+	expect( trackCalls() ).toHaveLength( 0 );
+	expect( document.querySelector( '.ms-ad-overlay' ) ).not.toBeNull();
+} );
+
+// Before 3.2.0 (3.0.x / 3.1.x) wbam_track_event still counts the fallback.
+test( 'a failed claim for a keyless break still reports through wbam_track_event', async () => {
+	claimBody( '', { success: false } );
+	await flush();
+	expect( trackCalls() ).toHaveLength( 1 );
+} );
 
 test( "the claim sends the break's view key as k", () => {
 	const body = claimBody( 'abc123' );
