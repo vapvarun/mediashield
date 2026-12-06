@@ -60,6 +60,45 @@
 	}
 
 	/**
+	 * Record a click on a break's creative.
+	 *
+	 * WB Ad Manager 3.2.0+ (the break has a view key) counts clicks through
+	 * its counting endpoint, with the key and a page-view token; a click
+	 * counts once per token, so each break gets its own. Older versions (no
+	 * key) still take wbam_track_event.
+	 *
+	 * @param {Object} b Break descriptor.
+	 */
+	function trackClick( b ) {
+		var cfg = window.mediashieldAds;
+		if ( ! b.k ) {
+			trackAd( b.adId, 'click' );
+			return;
+		}
+		if ( ! cfg || ! cfg.ajaxUrl || ! b.adId ) {
+			return;
+		}
+		if ( ! b.pv ) {
+			b.pv = window.crypto && window.crypto.randomUUID
+				? window.crypto.randomUUID()
+				: 'ms-' + Date.now().toString( 36 ) + Math.random().toString( 36 ).slice( 2 );
+		}
+		var body = new URLSearchParams();
+		body.set( 'action', cfg.countAction || 'wbam_viewed' );
+		body.set( 'pv', b.pv );
+		body.set( 'events', JSON.stringify( [ {
+			ad: b.adId,
+			placement: cfg.placement || 'mediashield_video',
+			k: b.k,
+			type: 'click',
+		} ] ) );
+		try {
+			// keepalive: the click usually opens the sponsor's page.
+			fetch( cfg.ajaxUrl, { method: 'POST', body: body, credentials: 'same-origin', keepalive: true } );
+		} catch ( e ) { /* tracking is best-effort */ }
+	}
+
+	/**
 	 * Ask the ad plugin whether this break may play its creative, right now.
 	 *
 	 * The break plan is built when the page renders; a mid-roll twenty minutes
@@ -477,7 +516,7 @@
 		// the `mediashield_ad_break_creative` filter; we inject it as-is.
 		body.innerHTML = b.html;
 		// Record a click when the viewer interacts with the creative.
-		body.addEventListener( 'click', function () { trackAd( b.adId, 'click' ); } );
+		body.addEventListener( 'click', function () { trackClick( b ); } );
 		overlay.appendChild( body );
 
 		var bar = document.createElement( 'div' );

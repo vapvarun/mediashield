@@ -142,3 +142,31 @@ test( 'a break without a key (WB Ad Manager before 3.2.0) sends no k', () => {
 	expect( claimBody( '' ).has( 'k' ) ).toBe( false );
 	expect( claimBody().has( 'k' ) ).toBe( false );
 } );
+
+// WB Ad Manager 3.2.0 no longer handles wbam_track_event: a keyed break's
+// click goes to its counting endpoint with the key and a break token.
+async function clickAd( k ) {
+	claimBody( k );
+	await flush();
+	window.fetch.mockClear();
+	document.querySelector( '.ms-ad-overlay__body' ).click();
+	return window.fetch.mock.calls.map( ( c ) => c[ 1 ].body );
+}
+
+test( 'a click on a keyed break is counted through wbam_viewed with k', async () => {
+	const [ body, ...rest ] = await clickAd( 'abc123' );
+	expect( rest ).toHaveLength( 0 );
+	expect( body.get( 'action' ) ).toBe( 'wbam_viewed' );
+	expect( body.get( 'pv' ) ).toMatch( /^[A-Za-z0-9_-]{8,64}$/ );
+	expect( JSON.parse( body.get( 'events' ) ) ).toEqual( [
+		{ ad: 42, placement: 'mediashield_video', k: 'abc123', type: 'click' },
+	] );
+} );
+
+test( 'a click on a keyless break (WB Ad Manager before 3.2.0) keeps wbam_track_event', async () => {
+	const [ body, ...rest ] = await clickAd( '' );
+	expect( rest ).toHaveLength( 0 );
+	expect( body.get( 'action' ) ).toBe( 'wbam_track_event' );
+	expect( body.get( 'event_type' ) ).toBe( 'click' );
+	expect( body.has( 'k' ) ).toBe( false );
+} );

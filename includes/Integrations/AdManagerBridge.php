@@ -58,6 +58,9 @@ class AdManagerBridge {
 			// built at page render, so it cannot know what is still
 			// deliverable several minutes into playback.
 			'claimAction'     => 'wbam_claim_video_impression',
+			// WB Ad Manager 3.2.0+ counting endpoint; a break with a view key
+			// sends its clicks here (with the key), not to `action`.
+			'countAction'     => 'wbam_viewed',
 			'nonce'           => wp_create_nonce( 'wbam_track' ),
 			'placement'       => 'mediashield_video',
 			// Mandatory viewing — engine hides the Skip button entirely.
