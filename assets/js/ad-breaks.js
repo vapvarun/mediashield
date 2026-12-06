@@ -75,9 +75,11 @@
 	 * the impression, rather than blanking every ad on the site.
 	 *
 	 * @param {number}   adId WB Ad Manager ad post ID.
+	 * @param {string}   k    The ad's view key (WB Ad Manager 3.2.0+, which
+	 *                        refuses a claim without it); empty on older versions.
 	 * @param {Function} cb   Receives true to play, false to skip this break.
 	 */
-	function claimAd( adId, cb ) {
+	function claimAd( adId, k, cb ) {
 		var cfg = window.mediashieldAds;
 
 		if ( ! cfg || ! cfg.ajaxUrl || ! cfg.claimAction || ! adId ) {
@@ -91,6 +93,9 @@
 		body.set( 'nonce', cfg.nonce || '' );
 		body.set( 'ad_id', adId );
 		body.set( 'placement', cfg.placement || 'mediashield_video' );
+		if ( k ) {
+			body.set( 'k', k );
+		}
 
 		var fallback = function () {
 			trackAd( adId, 'impression' );
@@ -193,6 +198,9 @@
 					// and click events track against the right ad. Must not be
 					// dropped here or trackAd() receives undefined and no-ops.
 					adId:      b.adId || 0,
+					// The ad's view key, sent with the impression claim. Same
+					// rule as adId: dropped here, the claim is refused.
+					k:         b.k ? String( b.k ) : '',
 					// Sponsor / ad name — labels the timeline marker so the
 					// operator can see which ad runs at which position.
 					label:     b.label ? String( b.label ) : '',
@@ -429,7 +437,7 @@
 		// Every break clears with the ad plugin before it is shown. A refused
 		// break is spent from the plan without playing, so the viewer sees the
 		// lesson continue rather than an ad the advertiser no longer paid for.
-		claimAd( b.adId, function ( granted ) {
+		claimAd( b.adId, b.k, function ( granted ) {
 			if ( ! granted ) {
 				b.played = true;
 				self.playQueue( queue, done );

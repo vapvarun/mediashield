@@ -94,7 +94,8 @@ class AdManagerBridge {
 		 * video ad; MediaShield Pro hooks this to apply per-video explicit
 		 * selection with a site-wide default-set fallback. Return an empty array
 		 * to suppress ads for this video. Each item must keep the shape
-		 * { id, label, video_url, click_url, skip_after }; order is preserved
+		 * { id, label, video_url, click_url, skip_after } (plus `k`, the view
+		 * key, on WB Ad Manager 3.2.0+); order is preserved
 		 * (breaks are filled round-robin in this order).
 		 *
 		 * @param array $ads      Global pool of enabled video-ad creatives.
@@ -304,6 +305,9 @@ class AdManagerBridge {
 			'at'        => (int) $at,
 			'skipAfter' => $skip_after,
 			'html'      => $html,
+			// WB Ad Manager 3.2.0+ view key for this ad; claimAd() sends it back.
+			// Older versions have none, so the engine sends nothing extra.
+			'k'         => isset( $ad['k'] ) ? (string) $ad['k'] : '',
 		);
 	}
 }

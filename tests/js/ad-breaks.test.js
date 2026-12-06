@@ -36,11 +36,11 @@ afterEach( () => {
 	jest.useRealTimers();
 } );
 
-function lesson( breaks ) {
+function lesson( breaks, ads ) {
 	document.body.innerHTML = `<div><div class="ms-protected-player" data-ad-breaks='${ JSON.stringify( breaks ) }'>
 		<div class="ms-player-target" data-duration="600"></div></div></div>`;
 	window.mediashieldConfig = { messages: {} };
-	window.mediashieldAds = undefined;
+	window.mediashieldAds = ads;
 	const el = document.querySelector( '.ms-protected-player' );
 	const adapter = {
 		_video: {},
@@ -86,4 +86,40 @@ test( 'an image ad counts its display time on the bar', async () => {
 	jest.advanceTimersByTime( 3000 );
 
 	expect( parseFloat( bar() ) ).toBeCloseTo( 25, 0 ); // 3 of the fixed 12 s.
+} );
+
+// WB Ad Manager 3.2.0 refuses wbam_claim_video_impression (403) without the
+// ad's view key, so the break plays uncounted and unbilled.
+function claimBody( k ) {
+	window.fetch = jest.fn( () => Promise.resolve( {} ) );
+	window.mediashieldRequest = {
+		readJSON: () =>
+			Promise.resolve( { success: true, data: { granted: true } } ),
+	};
+	const ads = {
+		ajaxUrl: '/wp-admin/admin-ajax.php',
+		claimAction: 'wbam_claim_video_impression',
+		nonce: 'n',
+		placement: 'mediashield_video',
+	};
+	const brk = { type: 'pre', adId: 42, html: '<video src="ad.mp4"></video>' };
+	if ( k !== undefined ) {
+		brk.k = k;
+	}
+	lesson( [ brk ], ads );
+	const claim = window.fetch.mock.calls.find(
+		( c ) => c[ 1 ].body.get( 'action' ) === 'wbam_claim_video_impression'
+	);
+	return claim[ 1 ].body;
+}
+
+test( "the claim sends the break's view key as k", () => {
+	const body = claimBody( 'abc123' );
+	expect( body.get( 'ad_id' ) ).toBe( '42' );
+	expect( body.get( 'k' ) ).toBe( 'abc123' );
+} );
+
+test( 'a break without a key (WB Ad Manager before 3.2.0) sends no k', () => {
+	expect( claimBody( '' ).has( 'k' ) ).toBe( false );
+	expect( claimBody().has( 'k' ) ).toBe( false );
 } );
