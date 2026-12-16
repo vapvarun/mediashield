@@ -119,7 +119,7 @@ What works: put the shortcode `[mediashield id=X]` in a builder's shortcode, tex
 1. In your tool, create a catch-hook or webhook trigger and copy its address.
 2. In MediaShield, go to **MediaShield > Milestone Actions**.
 3. On a milestone card, set the **Action type** to **Fire webhook** and paste the address into **Webhook URL**.
-4. Click **Save Milestone Actions**, then **Test Fire**.
+4. Click **Save milestone actions**, then **Test fire**.
 
 Limits: viewers must be logged in, the call is not retried when it fails, and the setting applies to every video. See [Milestone Actions](https://wpmediashield.com/docs/pro/features/06-milestone-actions/).
 
