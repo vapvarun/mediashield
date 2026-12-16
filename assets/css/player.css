@@ -618,6 +618,9 @@ iframe.ms-player-target {
 .ms-protected-player.ms-is-fullscreen {
 	width: 100vw;
 	height: 100vh;
+	/* The visible area on a phone, without the browser bars (Basecamp 10603039393). */
+	width: 100dvw;
+	height: 100dvh;
 	background: var(--ms-player-bg);
 }
 
@@ -662,8 +665,24 @@ iframe.ms-player-target {
 
 .ms-protected-player:fullscreen .ms-fullscreen-btn,
 .ms-protected-player.ms-is-fullscreen .ms-fullscreen-btn {
-	bottom: 20px;
-	right: 20px;
+	bottom: max(20px, env(safe-area-inset-bottom));
+	right: max(20px, env(safe-area-inset-right));
+}
+
+/* The control bar clears the iPhone home indicator in the window fill. */
+.ms-protected-player.ms-is-fullscreen .ms-controls {
+	padding-bottom: max(var(--ms-space-1), env(safe-area-inset-bottom));
+}
+
+/* A phone held sideways: the page player is no taller than the screen, so
+   its controls and fullscreen button stay in view (Basecamp 10603039393).
+   The video letterboxes inside; desktop and portrait are unchanged. */
+@media (orientation: landscape) and (max-height: 500px) {
+	.ms-protected-player:not(:fullscreen):not(.ms-is-fullscreen):not(.ms-sticky-player) .ms-player-target {
+		/* Less WordPress's toolbar, which a logged-in member sees on top. */
+		max-height: calc(100vh - 24px - var(--wp-admin--admin-bar--height, 0px));
+		max-height: calc(100svh - 24px - var(--wp-admin--admin-bar--height, 0px));
+	}
 }
 
 /* Vimeo draws no fullscreen icon without the permission and Wistia's is
