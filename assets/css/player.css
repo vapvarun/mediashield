@@ -641,11 +641,14 @@ iframe.ms-player-target {
 	margin: 0;
 }
 
+/* !important: themes size embed iframes by src (Reign: youtube iframes get
+   height: auto), and YouTube's target IS the iframe, so a theme rule would
+   leave it 16:9 at the top of the screen. */
 .ms-protected-player:fullscreen .ms-player-target,
 .ms-protected-player.ms-is-fullscreen .ms-player-target {
-	width: 100%;
-	height: 100%;
-	aspect-ratio: unset;
+	width: 100% !important;
+	height: 100% !important;
+	aspect-ratio: unset !important;
 }
 
 .ms-protected-player:fullscreen .ms-player-target iframe,
