@@ -125,6 +125,23 @@ class PlainTextNamesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Basecamp 10611723293 (1.4.6): a deleted member's history keeps one
+	 * label on every screen. Fails before the fix: the Dashboard said
+	 * "Guest", Milestones an empty name.
+	 */
+	public function test_deleted_member_has_one_label_everywhere(): void {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $this->viewer );
+		$label = 'Deleted member';
+
+		$this->assertSame( $label, $this->get( 'analytics/milestones' )[0]['user_name'] );
+		$this->assertSame( $label, $this->get( 'analytics/overview' )['recent_milestones'][0]['user_name'] );
+		// Students lists accounts that exist; a deleted one is left out.
+		$this->assertNotContains( $this->viewer, array_column( $this->get( 'analytics/users' ), 'user_id' ) );
+		$this->assertSame( $label, $this->get( 'analytics/users/' . $this->viewer )['user']['display_name'] );
+	}
+
+	/**
 	 * Decoding never turns stored text into markup.
 	 */
 	public function test_decoded_markup_is_still_stripped(): void {

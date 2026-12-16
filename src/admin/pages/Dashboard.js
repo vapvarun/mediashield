@@ -396,7 +396,7 @@ const Dashboard = () => {
 										<li key={ m.id } className="mediashield-quick-stat__item">
 											<div className="mediashield-quick-stat__item-main">
 												<span>
-													{ ( m.user_name || __( 'User', 'mediashield' ) ) + ' \u2013 ' + ( 100 <= m.milestone_pct
+													{ m.user_name + ' \u2013 ' + ( 100 <= m.milestone_pct
 														? __( 'finished', 'mediashield' )
 														: sprintf( /* translators: %d: percent of the video reached. */ __( 'reached %d%%', 'mediashield' ), m.milestone_pct ) ) }
 												</span>

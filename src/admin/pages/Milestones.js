@@ -156,7 +156,7 @@ const Milestones = () => {
 											</div>
 											<div className="mediashield-user__info">
 												<span className="mediashield-user__name" style={ { cursor: 'default' } }>
-													{ m.user_name || `User #${ m.user_id }` }
+													{ m.user_name }
 												</span>
 											</div>
 										</div>
