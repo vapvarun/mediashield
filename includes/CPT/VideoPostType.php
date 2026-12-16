@@ -1335,6 +1335,24 @@ class VideoPostType {
 			);
 		}
 
+		// The upload screen draws a poster in the browser and saves it through
+		// wp/v2/media (assets/js/admin-video.js capturePoster). Sending this
+		// mark with it is what lets the delete cascade remove that poster with
+		// its video (Basecamp 10611743323). Only someone who can edit the
+		// attachment can set it, and they can already delete it.
+		register_post_meta(
+			'attachment',
+			\MediaShield\CPT\Thumbnail::PLATFORM_POSTER,
+			array(
+				'show_in_rest'  => true,
+				'single'        => true,
+				'type'          => 'boolean',
+				'auth_callback' => static function ( $allowed, $meta_key, $object_id ) {
+					return current_user_can( 'edit_post', (int) $object_id );
+				},
+			)
+		);
+
 		// Milestone tags are a nested object ({ pct: { enabled, tag } }), so they
 		// need a custom REST schema + sanitizer instead of the scalar loop above.
 		// Without this the admin SPA cannot read/write milestone tags via REST —

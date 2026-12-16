@@ -46,6 +46,39 @@ class VideoDeleteRemovesPosterTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The upload screen's poster, made the way assets/js/admin-video.js
+	 * capturePoster() makes it: POST wp/v2/media with the mark, then the
+	 * video takes it as featured_media. QA bounce on 10611743323: that path
+	 * never set the mark, so the poster outlived the video.
+	 */
+	public function test_poster_made_on_the_upload_screen_is_deleted(): void {
+		// The test case resets post types between tests, which drops meta
+		// registered on init; a live site registers it once and keeps it.
+		\MediaShield\CPT\VideoPostType::register_meta();
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		do_action( 'rest_api_init' );
+		$video = self::factory()->post->create( array( 'post_type' => 'mediashield_video', 'post_author' => get_current_user_id() ) );
+
+		$tmp = wp_tempnam( 'poster.jpg' );
+		$img = imagecreatetruecolor( 32, 18 );
+		imagejpeg( $img, $tmp );
+		$upload = new \WP_REST_Request( 'POST', '/wp/v2/media' );
+		$upload->set_file_params( array( 'file' => array( 'name' => 'clip-poster.jpg', 'type' => 'image/jpeg', 'tmp_name' => $tmp, 'error' => 0, 'size' => filesize( $tmp ) ) ) );
+		$upload->set_body_params( array( 'post' => $video, 'meta' => array( Thumbnail::PLATFORM_POSTER => true ) ) );
+		$res = rest_do_request( $upload );
+		$this->assertSame( 201, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$poster = (int) $res->get_data()['id'];
+
+		$take = new \WP_REST_Request( 'POST', '/wp/v2/mediashield-videos/' . $video );
+		$take->set_body_params( array( 'featured_media' => $poster ) );
+		$this->assertSame( 200, rest_do_request( $take )->get_status() );
+
+		wp_delete_post( $video, true );
+
+		$this->assertNull( get_post( $poster ) );
+	}
+
+	/**
 	 * A poster the owner picked stays in the Media Library.
 	 */
 	public function test_owner_picked_poster_stays(): void {
