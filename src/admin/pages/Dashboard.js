@@ -27,6 +27,7 @@ import {
 // tooltips), not chart.js/auto's every chart type.
 Chart.register( LineController, LineElement, PointElement, LinearScale, CategoryScale, Filler, Legend, Tooltip );
 import Icon from '../components/Icon';
+import MilestoneBadge from '../components/MilestoneBadge';
 import FirstRunSteps, { showFirstRun } from '../components/FirstRunSteps';
 import { restUrl } from '../utils/rest';
 import LoadError from '../components/LoadError';
@@ -401,11 +402,7 @@ const Dashboard = () => {
 												</span>
 												<span className="mediashield-quick-stat__item-meta">{ m.video_title }</span>
 											</div>
-											<span className="mediashield-milestone-badge" title={ m.reached_at_fmt }>
-												<span className={ `mediashield-milestone-badge__ring mediashield-milestone-badge__ring--${ m.milestone_pct }` }>
-													{ m.milestone_pct }
-												</span>
-											</span>
+											<MilestoneBadge pct={ m.milestone_pct } title={ m.reached_at_fmt } />
 										</li>
 									) ) }
 								</ul>

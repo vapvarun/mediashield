@@ -12,6 +12,7 @@ import { Button, Spinner } from '@wordpress/components';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import Icon from '../components/Icon';
+import MilestoneBadge from '../components/MilestoneBadge';
 import { restUrl } from '../utils/rest';
 import LoadError from '../components/LoadError';
 
@@ -58,18 +59,6 @@ function timeAgo( dateStr ) {
 	if ( diffDay < 7 ) return `${ diffDay }d ago`;
 	return date.toLocaleDateString( undefined, { month: 'short', day: 'numeric', year: 'numeric' } );
 }
-
-const MilestoneBadge = ( { pct } ) => {
-	const tier = pct >= 100 ? '100' : pct >= 75 ? '75' : pct >= 50 ? '50' : '25';
-
-	return (
-		<span className="mediashield-milestone-badge">
-			<span className={ `mediashield-milestone-badge__ring mediashield-milestone-badge__ring--${ tier }` }>
-				{ `${ pct }%` }
-			</span>
-		</span>
-	);
-};
 
 const Milestones = () => {
 	const [ milestones, setMilestones ] = useState( [] );
@@ -216,7 +205,7 @@ const Milestones = () => {
 				<div className="ms-upsell-inline">
 					<Icon name="megaphone" />
 					<span>
-						{ __( 'With', 'mediashield' ) } <strong>{ __( 'Pro', 'mediashield' ) }</strong>{ __( ', trigger actions on milestones: tag users, send emails, fire webhooks to CRMs.', 'mediashield' ) }
+						{ __( 'With Pro, a milestone can also email the viewer or you and send a webhook to your CRM. Free already adds the tags you set on each video.', 'mediashield' ) }
 					</span>
 					<a href="https://wbcomdesigns.com/downloads/mediashield-pro/" target="_blank" rel="noopener noreferrer">{ __( 'Learn more', 'mediashield' ) } &rarr;</a>
 				</div>
