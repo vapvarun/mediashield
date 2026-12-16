@@ -163,7 +163,7 @@ describe( 'Player states (Basecamp 10545260568)', () => {
 		boot( { markup: nativePlayer(), session: { body: {} }, loggedIn: false } );
 
 		const overlay = document.querySelector( '.ms-login-overlay' );
-		expect( overlay.textContent ).toContain( 'It is for members of this site.' );
+		expect( overlay.textContent ).toContain( 'Already a member? Log in to continue.' );
 		expect( overlay.querySelector( 'a.ms-login-button' ).getAttribute( 'href' ) ).toBe( '/wp-login.php' );
 		expect( document.activeElement ).toBe( document.body );
 	} );

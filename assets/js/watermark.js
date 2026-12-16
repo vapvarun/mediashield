@@ -92,23 +92,46 @@
 			return { top: top + GAP, bottom: bottom + GAP };
 		}
 
-		// Split the text into lines no wider than maxW, breaking between the
-		// fields Pro joins with SEP. The font steps down until every line fits
-		// the width AND the block fits maxH, the room between the top chrome
-		// and the bottom chrome; otherwise a tall block on a short player was
-		// pushed up under the badge and speed button.
+		// The pieces a line may break between, at the current font: whole
+		// fields (joined by SEP); a field wider than maxW by its words; a word
+		// wider than maxW by its letters. A long custom text with no SEP ran
+		// to the player's edge (Basecamp 10607286901).
+		function pieces(parts, maxW) {
+			var out = [];
+			parts.forEach(function (part, p) {
+				var words = ctx.measureText(part).width > maxW ? part.split(' ') : [part];
+				words.forEach(function (word, w) {
+					var sep = w ? ' ' : (p ? SEP : '');
+					while (word.length > 1 && ctx.measureText(word).width > maxW) {
+						var n = word.length - 1;
+						while (n > 1 && ctx.measureText(word.slice(0, n)).width > maxW) n--;
+						out.push({ text: word.slice(0, n), sep: sep });
+						sep = '';
+						word = word.slice(n);
+					}
+					out.push({ text: word, sep: sep });
+				});
+			});
+			return out;
+		}
+
+		// Split the text into lines no wider than maxW, breaking between
+		// pieces(). The font steps down until the block fits maxH, the room
+		// between the top chrome and the bottom chrome; otherwise a tall block
+		// on a short player was pushed up under the badge and speed button.
 		function layout(text, maxW, maxH, fontSize) {
 			var parts = text.split(SEP);
 			for (var size = fontSize; size >= 8; size--) {
 				ctx.font = size + 'px sans-serif';
+				var units = pieces(parts, maxW);
 				var lines = [];
 				var line = '';
 				var fits = true;
-				for (var i = 0; i < parts.length; i++) {
-					var next = line ? line + SEP + parts[i] : parts[i];
+				for (var i = 0; i < units.length; i++) {
+					var next = line ? line + units[i].sep + units[i].text : units[i].text;
 					if (line && ctx.measureText(next).width > maxW) {
 						lines.push(line);
-						next = parts[i];
+						next = units[i].text;
 					}
 					line = next;
 					if (ctx.measureText(line).width > maxW) fits = false;
@@ -134,10 +157,16 @@
 
 		function render() {
 			var rect = el.getBoundingClientRect();
-			canvas.width = rect.width;
-			canvas.height = rect.height;
+			// Drawn in CSS pixels (W x H) on a backing store at the screen's
+			// density, so a phone (DPR 3) is sharp, not stretched (Basecamp 10578823713).
+			var dpr = window.devicePixelRatio || 1;
+			var W = rect.width;
+			var H = rect.height;
+			canvas.width = Math.round(W * dpr);
+			canvas.height = Math.round(H * dpr);
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-			ctx.clearRect(0, 0, canvas.width, canvas.height);
+			ctx.clearRect(0, 0, W, H);
 
 			// Owner-chosen size (Pro sends font_size small/medium/large), one
 			// step smaller on narrow players. Medium is the historic 16/12.
@@ -162,8 +191,8 @@
 			var padding = isMobile ? 12 : 20;
 			var edge = insets(rect);
 			var top = Math.max(padding, edge.top);
-			var bottom = canvas.height - Math.max(padding, edge.bottom);
-			var block = layout(text, canvas.width - 2 * padding, bottom - top, fontSize);
+			var bottom = H - Math.max(padding, edge.bottom);
+			var block = layout(text, W - 2 * padding, bottom - top, fontSize);
 			var lineH = block.lineH;
 			var blockH = lineH * block.lines.length;
 
@@ -176,7 +205,7 @@
 					y = top;
 					break;
 				case 'top-right':
-					x = canvas.width - block.width - padding;
+					x = W - block.width - padding;
 					y = top;
 					break;
 				case 'bottom-left':
@@ -184,13 +213,13 @@
 					y = bottom - blockH;
 					break;
 				case 'bottom-right':
-					x = canvas.width - block.width - padding;
+					x = W - block.width - padding;
 					y = bottom - blockH;
 					break;
 				case 'center':
 				default:
-					x = (canvas.width - block.width) / 2;
-					y = (canvas.height - blockH) / 2;
+					x = (W - block.width) / 2;
+					y = (H - blockH) / 2;
 					break;
 			}
 
@@ -214,7 +243,7 @@
 					}
 				}
 			}
-			y = Math.max(0, Math.min(y, canvas.height - blockH));
+			y = Math.max(0, Math.min(y, H - blockH));
 			// A thin outline in the opposite tone, so the name reads on bright
 			// and dark footage alike (front-end walk F27). Text and outline are
 			// drawn solid on a buffer, then laid on at the owner's opacity, so
@@ -223,6 +252,7 @@
 			buf.width = canvas.width;
 			buf.height = canvas.height;
 			var bctx = buf.getContext('2d');
+			bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 			bctx.font = block.size + 'px sans-serif';
 			bctx.textBaseline = 'top';
 			bctx.fillStyle = ctx.fillStyle;
@@ -233,7 +263,7 @@
 				bctx.strokeText(l, Math.max(padding, x), y + i * lineH);
 				bctx.fillText(l, Math.max(padding, x), y + i * lineH);
 			});
-			ctx.drawImage(buf, 0, 0);
+			ctx.drawImage(buf, 0, 0, W, H);
 			ctx.globalAlpha = 1;
 		}
 
