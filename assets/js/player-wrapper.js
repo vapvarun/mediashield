@@ -2352,7 +2352,7 @@
 		// Who it is for, so the viewer knows logging in is the way in.
 		var sub = document.createElement( 'p' );
 		sub.className = 'ms-login-sub';
-		sub.textContent = t( 'loginSub', 'It is for members of this site.' );
+		sub.textContent = t( 'loginSub', 'Already a member? Log in to continue.' );
 
 		message.appendChild( text );
 		message.appendChild( sub );

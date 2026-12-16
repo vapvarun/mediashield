@@ -576,7 +576,7 @@ class Settings {
 				'unavailable'     => self::message( 'ms_unavailable_text', __( 'This video is unavailable.', 'mediashield' ) ),
 				'viewCourse'      => self::message( 'ms_view_course_text', __( 'View course', 'mediashield' ) ),
 				// The second line of each state (Basecamp 10545260568).
-				'loginSub'        => __( 'It is for members of this site.', 'mediashield' ),
+				'loginSub'        => __( 'Already a member? Log in to continue.', 'mediashield' ),
 				'unavailableSub'  => __( 'The site owner has been told. Please try again later.', 'mediashield' ),
 				// A refused member with no course or membership page to go to.
 				'askOwner'        => __( 'Ask the site owner for access.', 'mediashield' ),

@@ -416,9 +416,22 @@ iframe.ms-player-target {
 	height: 100%;
 	z-index: 20;
 	display: flex;
+	/* Same as .ms-error-overlay: a short player (a phone) scrolls the
+	   message instead of clipping the lock and the button (Basecamp 10598117190). */
 	align-items: center;
+	align-items: safe center;
 	justify-content: center;
+	overflow-y: auto;
 	background: rgba(0, 0, 0, 0.85) center / cover no-repeat;
+}
+
+/* Both messages stay inside the player: a long unbroken word in an
+   owner's text wraps instead of running past the edges (Basecamp 10607321160). */
+.ms-login-message,
+.ms-error-message {
+	box-sizing: border-box;
+	max-width: min(32rem, 100%);
+	overflow-wrap: anywhere;
 }
 
 .ms-login-message {
@@ -427,6 +440,7 @@ iframe.ms-player-target {
 	line-height: 1.6;
 	padding: 2rem;
 }
+
 
 .ms-login-message p {
 	font-size: 1.125rem;
@@ -1453,5 +1467,41 @@ video.ms-playlist-item-thumb {
 @media ( max-width: 480px ) {
 	.ms-ad-timeline__caption {
 		display: none;
+	}
+}
+
+/* After the base login and error rules so it overrides them. */
+/* A phone-sized player: less padding and smaller type, so the whole
+   message fits without scrolling in the common case. */
+@media (max-width: 480px) {
+	.ms-login-message,
+	.ms-error-message {
+		padding: var(--ms-space-3);
+		line-height: 1.4;
+	}
+
+	.ms-login-message .ms-login-title {
+		margin-block-end: var(--ms-space-1);
+	}
+
+	.ms-login-lock svg {
+		width: 20px;
+		height: 20px;
+	}
+
+	.ms-login-message p,
+	.ms-error-message p {
+		font-size: var(--ms-font-size-md);
+	}
+
+	.ms-login-lock {
+		margin-block-end: var(--ms-space-1);
+	}
+
+	.ms-login-button {
+		margin-block-start: var(--ms-space-2);
+		min-height: 40px;
+		padding-block: 0;
+		line-height: 40px;
 	}
 }
