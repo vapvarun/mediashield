@@ -108,6 +108,24 @@ class StreamRefreshAccessTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Basecamp 10585699331 follow-up (1.4.6): a self-hosted video added as a
+	 * file link has no signed stream, and the page plays its link. Preview
+	 * asked this route, got 404 and showed an error. Fails before the fix.
+	 */
+	public function test_editor_previews_a_file_link(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$link = 'https://cdn.example.org/lesson.mp4';
+		$id   = self::factory()->post->create( array( 'post_type' => 'mediashield_video', 'post_status' => 'draft' ) );
+		update_post_meta( $id, '_ms_platform', 'self' );
+		update_post_meta( $id, '_ms_source_url', $link );
+
+		$res = $this->refresh( $id );
+
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertSame( $link, $res->get_data()['url'] );
+	}
+
+	/**
 	 * Fails before the fix: a draft video got a fresh address. Refused as not
 	 * found since BC#10499264493, the same answer as an unknown id.
 	 */

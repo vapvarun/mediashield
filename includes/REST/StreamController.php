@@ -175,11 +175,17 @@ class StreamController extends WP_REST_Controller {
 			}
 		}
 
-		if ( '' === $addresses['stream_url'] ) {
+		// A self-hosted video added as a file link has no signed stream: the
+		// page plays its (protected) link, so Preview gets that same link.
+		$url = $addresses['stream_url'];
+		if ( '' === $url && 'self' === $addresses['platform'] ) {
+			$url = $addresses['source_url'];
+		}
+		if ( '' === $url ) {
 			return new WP_Error( 'mediashield_no_stream', __( 'This video has no stream address to refresh.', 'mediashield' ), array( 'status' => 404 ) );
 		}
 
-		return rest_ensure_response( array( 'url' => $addresses['stream_url'] ) );
+		return rest_ensure_response( array( 'url' => $url ) );
 	}
 
 
