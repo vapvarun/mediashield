@@ -121,6 +121,7 @@ export default function FirstVideoStep( { hosts = [], created = null, setCreated
 	const openUpload = () => {
 		newestId().then( ( row ) => {
 			uploadBaseline.current = row ? row.id : 0;
+		// ms-silent-ok: no baseline means no auto-pick on return; the field still works.
 		} ).catch( () => {} );
 	};
 	useEffect( () => {
@@ -138,6 +139,7 @@ export default function FirstVideoStep( { hosts = [], created = null, setCreated
 						duration: row.meta?._ms_duration || 0,
 					} );
 				}
+			// ms-silent-ok: a failed read leaves the step as it was; nothing is saved.
 			} ).catch( () => {} );
 		};
 		document.addEventListener( 'visibilitychange', onReturn );

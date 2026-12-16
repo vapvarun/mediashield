@@ -498,7 +498,7 @@ class Renderer {
 	/**
 	 * Markup a later wpautop() leaves alone.
 	 *
-	 * wpautop() acts on newlines between tags: a host that runs it after
+	 * WordPress's wpautop() acts on newlines between tags: a host that runs it after
 	 * shortcodes (a LearnDash lesson, page builders) wrapped the canvas and
 	 * the fullscreen button in <p> and put a <br /> in the button, a black
 	 * strip under the video (Basecamp 10603368617). A newline run becomes one
