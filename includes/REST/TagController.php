@@ -217,15 +217,16 @@ class TagController extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_items( $request ): WP_REST_Response {
-		$result = TagManager::list(
-			$request->get_param( 'per_page' ),
-			$request->get_param( 'page' ),
-			$request->get_param( 'search' )
+		$per_page = min( 100, max( 1, (int) $request->get_param( 'per_page' ) ) );
+		$result   = TagManager::list(
+			$per_page,
+			max( 1, (int) $request->get_param( 'page' ) ),
+			(string) $request->get_param( 'search' )
 		);
 
 		$response = rest_ensure_response( $result['items'] );
 		$response->header( 'X-WP-Total', $result['total'] );
-		$response->header( 'X-WP-TotalPages', (int) ceil( $result['total'] / $request->get_param( 'per_page' ) ) );
+		$response->header( 'X-WP-TotalPages', (int) ceil( $result['total'] / $per_page ) );
 
 		return $response;
 	}

@@ -143,7 +143,7 @@ class StreamController extends WP_REST_Controller {
 		// An unpublished video answers exactly like an unknown id, so nobody can
 		// probe which ids are drafts (BC#10499264493).
 		$video = get_post( (int) $request->get_param( 'video_id' ) );
-		if ( ! $video || 'mediashield_video' !== $video->post_type || 'publish' !== $video->post_status ) {
+		if ( ! self::viewable( $video, get_current_user_id() ) ) {
 			return new WP_Error( 'mediashield_not_found', __( 'Video not found.', 'mediashield' ), array( 'status' => 404 ) );
 		}
 
@@ -184,6 +184,23 @@ class StreamController extends WP_REST_Controller {
 
 
 	/**
+	 * Can this viewer reach this video's stream at all, before access rules?
+	 * A published video, or any video the viewer can edit (the Videos screen's
+	 * Preview of a draft, Basecamp 10585699331). Anything else answers like an
+	 * unknown id, so a draft id cannot be probed (BC#10499264493). Whether the
+	 * viewer may watch is AccessControl::can_watch(), not this.
+	 *
+	 * @param \WP_Post|null $video   Post.
+	 * @param int           $user_id Viewer.
+	 * @return bool
+	 */
+	private static function viewable( $video, int $user_id ): bool {
+		return $video instanceof \WP_Post
+			&& 'mediashield_video' === $video->post_type
+			&& ( 'publish' === $video->post_status || ( $user_id > 0 && user_can( $user_id, 'edit_post', $video->ID ) ) );
+	}
+
+	/**
 	 * Permission check — uses the same mediashield_can_watch filter as SessionController.
 	 *
 	 * @param WP_REST_Request $request Request object.
@@ -219,6 +236,11 @@ class StreamController extends WP_REST_Controller {
 			}
 		}
 
+		// Checked here, where the token has named the viewer: stream_video() runs as user 0.
+		if ( ! self::viewable( get_post( $video_id ), $user_id ) ) {
+			return new WP_Error( 'not_found', __( 'Video not found.', 'mediashield' ), array( 'status' => 404 ) );
+		}
+
 		$access = AccessControl::can_watch( $video_id, $user_id );
 		if ( ! $access['allowed'] ) {
 			return new WP_Error(
@@ -240,10 +262,9 @@ class StreamController extends WP_REST_Controller {
 	public function stream_video( WP_REST_Request $request ) {
 		$video_id = (int) $request->get_param( 'video_id' );
 
-		// Verify the video exists and is a mediashield_video CPT.
-		// Unpublished answers like unknown, so a draft id cannot be probed.
+		// Published-or-editor is decided in stream_permissions_check() (viewable()).
 		$video = get_post( $video_id );
-		if ( ! $video || 'mediashield_video' !== $video->post_type || 'publish' !== $video->post_status ) {
+		if ( ! $video || 'mediashield_video' !== $video->post_type ) {
 			return new WP_Error( 'not_found', __( 'Video not found.', 'mediashield' ), array( 'status' => 404 ) );
 		}
 

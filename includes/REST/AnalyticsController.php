@@ -536,8 +536,8 @@ class AnalyticsController extends WP_REST_Controller {
 	public function get_milestones( WP_REST_Request $request ): WP_REST_Response {
 		global $wpdb;
 
-		$per_page = $request->get_param( 'per_page' );
-		$page     = $request->get_param( 'page' );
+		$per_page = min( 100, max( 1, (int) $request->get_param( 'per_page' ) ) );
+		$page     = max( 1, (int) $request->get_param( 'page' ) );
 		$video_id = $request->get_param( 'video_id' );
 		$offset   = ( $page - 1 ) * $per_page;
 
@@ -596,8 +596,8 @@ class AnalyticsController extends WP_REST_Controller {
 	public function get_users( WP_REST_Request $request ): WP_REST_Response {
 		global $wpdb;
 
-		$per_page = $request->get_param( 'per_page' );
-		$page     = $request->get_param( 'page' );
+		$per_page = min( 100, max( 1, (int) $request->get_param( 'per_page' ) ) );
+		$page     = max( 1, (int) $request->get_param( 'page' ) );
 		$search   = $request->get_param( 'search' );
 		$offset   = ( $page - 1 ) * $per_page;
 

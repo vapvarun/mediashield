@@ -118,6 +118,11 @@
 		white-space: nowrap;
 	}
 
+	/* Trash rows: Restore and Delete permanently stack instead of clipping. */
+	.ms-videos__table td.ms-videos__col-actions.is-trash {
+		flex-wrap: wrap;
+	}
+
 	.ms-videos__table td.ms-videos__col-actions .mediashield-action-btn {
 		justify-content: center;
 		width: auto;

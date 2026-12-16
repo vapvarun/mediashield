@@ -101,10 +101,12 @@
 /* Scoped to .mediashield-admin per wbcom-modern-admin standard */
 /* The playlist meta box on the WP edit screen mounts outside .mediashield-admin,
    so it had no tokens and every token-driven space in it collapsed to 0.
-   The Manage items modal renders in a portal outside both, the same gap. */
+   The Manage items modal renders in a portal outside both, the same gap, and
+   so does every <Modal>: give each one the mediashield-modal class. */
 .mediashield-admin,
 #mediashield-playlist-items-root,
-.components-modal__frame.mediashield-playlist-items-modal {
+.components-modal__frame.mediashield-playlist-items-modal,
+.components-modal__frame.mediashield-modal {
 	--ms-sidebar-width: 260px;
 
 	/* Palette */
@@ -2508,6 +2510,11 @@
 .ms-preview-modal__body {
 	padding: 0;
 }
+.ms-preview-modal__body > .components-spinner,
+.ms-preview-modal__empty {
+	display: block;
+	margin: var( --ms-space-5 );
+}
 .ms-preview-modal__player {
 	position: relative;
 	width: 100%;
@@ -3406,7 +3413,8 @@
 	color: var( --ms-color-danger, #b91c1c );
 }
 
-.ms-playlist-items__actions {
+.ms-playlist-items__actions,
+.mediashield-modal__actions {
 	display: flex;
 	gap: var( --ms-space-3 );
 	justify-content: flex-end;
