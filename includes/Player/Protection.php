@@ -49,7 +49,7 @@ class Protection {
 		// None follows the site-wide right-click switch (owner decision,
 		// Basecamp 10537111817), so its words say so while the switch is on.
 		$none = Settings::get( 'ms_block_right_click' )
-			? __( 'The video plays as the platform shows it. Right-click stays blocked while Block right-click on every video is on.', 'mediashield' )
+			? __( 'The video plays as the platform shows it. Right-click is still blocked, because Block right-click is on for every video in Settings.', 'mediashield' )
 			: __( 'The video plays as the platform shows it.', 'mediashield' );
 
 		return array(
@@ -72,8 +72,8 @@ class Protection {
 				'label'   => __( 'Strict', 'mediashield' ),
 				// YouTube, Vimeo and Wistia serve their own videos: there is no
 				// file address to hide, only their links to cover (UX test MSUX-04).
-				'summary' => __( 'Everything in Standard, plus the file address hidden from the page and developer tools detected. On YouTube, Vimeo and Wistia videos MediaShield covers the platform\'s own links, but the platform still serves the video.', 'mediashield' ),
-				'adds'    => __( 'Plus file address hidden and developer tools detected.', 'mediashield' ),
+				'summary' => __( 'Everything in Standard, plus the video file\'s address is kept out of the page, and the video pauses when a viewer opens the browser\'s developer tools. On YouTube, Vimeo and Wistia videos MediaShield covers the platform\'s own links, but the platform still serves the video.', 'mediashield' ),
+				'adds'    => __( 'Plus the file address kept out of the page, and the video paused when developer tools open.', 'mediashield' ),
 			),
 		);
 	}

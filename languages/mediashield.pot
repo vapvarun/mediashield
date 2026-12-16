@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T08:23:24+00:00\n"
+"POT-Creation-Date: 2026-12-16T15:14:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mediashield\n"
@@ -44,19 +44,19 @@ msgstr ""
 
 #. translators: %s: course title.
 #: includes/Access/AccessControl.php:287
-#: src/admin/pages/Settings.js:993
+#: src/admin/pages/Settings.js:1009
 #, php-format,js-format
 msgid "This video is part of %s. Enroll to watch it."
 msgstr ""
 
 #: includes/Access/AccessControl.php:291
-#: includes/Core/Settings.php:577
-#: src/admin/pages/Settings.js:1000
+#: includes/Core/Settings.php:582
+#: src/admin/pages/Settings.js:1016
 msgid "View course"
 msgstr ""
 
 #: includes/Access/AccessControl.php:300
-#: src/admin/pages/Settings.js:981
+#: src/admin/pages/Settings.js:997
 msgid "See membership options"
 msgstr ""
 
@@ -131,7 +131,6 @@ msgstr ""
 #: includes/Admin/Menu.php:67
 #: includes/CPT/VideoPostType.php:109
 #: includes/CPT/VideoPostType.php:110
-#: src/admin/pages/Videos.js:563
 msgid "Add New Video"
 msgstr ""
 
@@ -143,19 +142,19 @@ msgstr ""
 msgid "JavaScript is required for the MediaShield admin dashboard."
 msgstr ""
 
-#: includes/Admin/Menu.php:244
+#: includes/Admin/Menu.php:246
 msgid "Unlock the full power of MediaShield"
 msgstr ""
 
-#: includes/Admin/Menu.php:245
+#: includes/Admin/Menu.php:247
 msgid "Heatmap analytics, LMS integration, platform imports, and more."
 msgstr ""
 
-#: includes/Admin/Menu.php:246
+#: includes/Admin/Menu.php:248
 msgid "Get MediaShield Pro"
 msgstr ""
 
-#: includes/Admin/Menu.php:262
+#: includes/Admin/Menu.php:264
 msgid "Insufficient permissions."
 msgstr ""
 
@@ -200,203 +199,204 @@ msgstr ""
 msgid "JavaScript is required for the setup wizard."
 msgstr ""
 
-#: includes/Core/Settings.php:573
-#: src/admin/pages/Settings.js:948
+#: includes/Core/Settings.php:578
+#: src/admin/pages/Settings.js:964
 msgid "Please log in to watch this video"
 msgstr ""
 
-#: includes/Core/Settings.php:574
+#: includes/Core/Settings.php:579
 #: src/blocks/my-videos/render.php:51
-#: src/admin/pages/Settings.js:956
+#: src/admin/pages/Settings.js:972
 msgid "Log in"
 msgstr ""
 
-#: includes/Core/Settings.php:575
-#: src/admin/pages/Settings.js:964
+#: includes/Core/Settings.php:580
+#: src/admin/pages/Settings.js:980
 msgid "You do not have access to this video"
 msgstr ""
 
-#: includes/Core/Settings.php:576
+#: includes/Core/Settings.php:581
 #: includes/Player/Renderer.php:59
-#: src/admin/pages/Settings.js:1010
+#: src/admin/pages/Settings.js:1026
 msgid "This video is unavailable."
 msgstr ""
 
-#: includes/Core/Settings.php:579
+#: includes/Core/Settings.php:584
 msgid "Already a member? Log in to continue."
 msgstr ""
 
-#: includes/Core/Settings.php:580
+#: includes/Core/Settings.php:585
 msgid "The site owner has been told. Please try again later."
 msgstr ""
 
-#: includes/Core/Settings.php:582
+#: includes/Core/Settings.php:587
 msgid "Ask the site owner for access."
 msgstr ""
 
-#: includes/Core/Settings.php:584
+#: includes/Core/Settings.php:589
 #: includes/Player/Renderer.php:53
 msgid "Only editors see this:"
 msgstr ""
 
-#: includes/Core/Settings.php:585
+#: includes/Core/Settings.php:590
 #: includes/Player/Renderer.php:235
 #: includes/Player/Renderer.php:257
 msgid "Edit video"
 msgstr ""
 
 #. translators: %s: video platform, for example YouTube.
-#: includes/Core/Settings.php:587
+#: includes/Core/Settings.php:592
 #, php-format
 msgid "%s says this video was removed or is private."
 msgstr ""
 
 #. translators: %s: video platform, for example YouTube.
-#: includes/Core/Settings.php:589
+#: includes/Core/Settings.php:594
 #, php-format
 msgid "%s will not play this video here. It may be private, removed, or not allowed on other sites."
 msgstr ""
 
-#: includes/Core/Settings.php:590
+#: includes/Core/Settings.php:595
 msgid "The video platform"
 msgstr ""
 
-#: includes/Core/Settings.php:594
+#: includes/Core/Settings.php:599
 #: src/admin/components/LoadError.js:19
 #: src/admin/pages/Settings.js:540
 #: src/admin/pages/Videos.js:676
 msgid "Try again"
 msgstr ""
 
-#: includes/Core/Settings.php:596
+#: includes/Core/Settings.php:601
 msgid "Reconnecting…"
 msgstr ""
 
-#: includes/Core/Settings.php:597
+#: includes/Core/Settings.php:602
 msgid "This video could not be loaded. If you are the site owner, check the video URL in the admin."
 msgstr ""
 
-#: includes/Core/Settings.php:599
+#: includes/Core/Settings.php:604
 msgid "This video was stopped by the site. Reload the page to watch it again if you still have access."
 msgstr ""
 
-#: includes/Core/Settings.php:600
+#: includes/Core/Settings.php:605
 #: includes/REST/SessionController.php:322
 msgid "You are playing too many videos at once. Close another video first."
 msgstr ""
 
-#: includes/Core/Settings.php:601
+#: includes/Core/Settings.php:606
 msgid "This video could not be loaded. Please try again."
 msgstr ""
 
-#: includes/Core/Settings.php:602
-#: src/admin/pages/Settings.js:770
+#: includes/Core/Settings.php:607
+#: src/admin/pages/Settings.js:784
 msgid "Protected by MediaShield"
 msgstr ""
 
-#: includes/Core/Settings.php:603
+#: includes/Core/Settings.php:608
 msgid "Playback speed"
 msgstr ""
 
-#: includes/Core/Settings.php:604
+#: includes/Core/Settings.php:609
 msgid "Close sticky player"
 msgstr ""
 
-#: includes/Core/Settings.php:605
+#: includes/Core/Settings.php:610
 msgid "Thanks for watching!"
 msgstr ""
 
-#: includes/Core/Settings.php:606
+#: includes/Core/Settings.php:611
 msgid "Continue"
 msgstr ""
 
-#: includes/Core/Settings.php:607
+#: includes/Core/Settings.php:612
 msgid "Replay"
 msgstr ""
 
-#: includes/Core/Settings.php:608
+#: includes/Core/Settings.php:613
 msgid "Play video"
 msgstr ""
 
-#: includes/Core/Settings.php:610
+#: includes/Core/Settings.php:615
 msgid "Video controls"
 msgstr ""
 
-#: includes/Core/Settings.php:611
+#: includes/Core/Settings.php:616
 msgid "Play"
 msgstr ""
 
-#: includes/Core/Settings.php:612
+#: includes/Core/Settings.php:617
 msgid "Pause"
 msgstr ""
 
-#: includes/Core/Settings.php:613
+#: includes/Core/Settings.php:618
 msgid "Seek"
 msgstr ""
 
-#: includes/Core/Settings.php:614
+#: includes/Core/Settings.php:619
 msgid "Mute"
 msgstr ""
 
-#: includes/Core/Settings.php:615
+#: includes/Core/Settings.php:620
 msgid "Unmute"
 msgstr ""
 
-#: includes/Core/Settings.php:616
+#: includes/Core/Settings.php:621
 msgid "Captions"
 msgstr ""
 
-#: includes/Core/Settings.php:617
+#: includes/Core/Settings.php:622
 msgid "Quality"
 msgstr ""
 
-#: includes/Core/Settings.php:618
+#: includes/Core/Settings.php:623
 msgid "Auto"
 msgstr ""
 
 #. translators: %s: playback position, for example 12:34.
-#: includes/Core/Settings.php:620
+#: includes/Core/Settings.php:625
 #, php-format
 msgid "Resume from %s"
 msgstr ""
 
-#: includes/Core/Settings.php:621
+#: includes/Core/Settings.php:626
 msgid "Start over"
 msgstr ""
 
-#: includes/Core/Settings.php:622
+#: includes/Core/Settings.php:627
 msgid "Ad breaks"
 msgstr ""
 
-#: includes/Core/Settings.php:623
+#: includes/Core/Settings.php:628
 msgid "Ad"
 msgstr ""
 
-#: includes/Core/Settings.php:624
+#: includes/Core/Settings.php:629
 msgid "Advertisement"
 msgstr ""
 
-#: includes/Core/Settings.php:625
-#: src/admin/pages/Settings.js:1048
+#: includes/Core/Settings.php:630
+#: src/admin/pages/Settings.js:1064
 msgid "Pre-roll"
 msgstr ""
 
-#: includes/Core/Settings.php:626
+#: includes/Core/Settings.php:631
+#: src/admin/pages/Settings.js:1088
 msgid "Post-roll"
 msgstr ""
 
-#: includes/Core/Settings.php:627
+#: includes/Core/Settings.php:632
 msgid "Skip Ad"
 msgstr ""
 
 #. translators: %s: number of seconds until the ad can be skipped.
-#: includes/Core/Settings.php:629
+#: includes/Core/Settings.php:634
 #, php-format
 msgid "Skip in %ss"
 msgstr ""
 
 #. translators: %s: number of seconds left in the ad.
-#: includes/Core/Settings.php:631
+#: includes/Core/Settings.php:636
 #, php-format
 msgid "Ad · %ss"
 msgstr ""
@@ -426,7 +426,6 @@ msgstr ""
 
 #: includes/CPT/PlaylistPostType.php:155
 #: includes/CPT/PlaylistPostType.php:156
-#: src/admin/pages/Playlists.js:84
 msgid "Add New Playlist"
 msgstr ""
 
@@ -581,428 +580,440 @@ msgid "2. Who can watch, and how it is protected"
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:173
-msgid "Embed This Video"
+msgid "Embed this video"
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:182
 msgid "3. Milestones"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:191
-msgid "Player Options"
+#: includes/CPT/VideoPostType.php:192
+msgid "4. Player"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:205
+#: includes/CPT/VideoPostType.php:206
 msgid "LMS Integration"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:214
+#: includes/CPT/VideoPostType.php:215
 msgid "Pro Features"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:245
+#: includes/CPT/VideoPostType.php:246
 #: src/admin/wizard/steps/PlatformStep.js:22
 msgid "YouTube"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:246
+#: includes/CPT/VideoPostType.php:247
 #: src/admin/wizard/steps/PlatformStep.js:23
 msgid "Vimeo"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:247
+#: includes/CPT/VideoPostType.php:248
 #: src/admin/wizard/steps/PlatformStep.js:24
 msgid "Wistia"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:248
+#: includes/CPT/VideoPostType.php:249
 #: src/admin/wizard/steps/PlatformStep.js:27
 #: src/admin/wizard/steps/PlatformStep.js:61
 msgid "Bunny Stream"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:250
+#: includes/CPT/VideoPostType.php:251
 msgid "That is a Bunny collection (a folder of videos), not a single video. Open the video itself in Bunny Stream and paste that URL, or paste its embed URL."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:251
+#: includes/CPT/VideoPostType.php:252
 msgid "That looks like a Bunny dashboard link we cannot read a video ID from. Open the video in Bunny Stream and copy the URL from the address bar, or use its embed URL."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:253
+#: includes/CPT/VideoPostType.php:254
 msgid "This is a Bunny stream file from a library this site is not connected to, so it will be saved as a direct stream. That only plays if token authentication is off for the library. To use Bunny's player instead, paste the video's embed URL."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:254
+#: includes/CPT/VideoPostType.php:255
 msgid "Uploading…"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:255
+#: includes/CPT/VideoPostType.php:256
 msgid "No poster was made from the file, so set a featured image yourself:"
 msgstr ""
 
 #. translators: %s: percentage sent so far, e.g. "42%".
-#: includes/CPT/VideoPostType.php:257
+#: includes/CPT/VideoPostType.php:258
 #, php-format
 msgid "Sending to your site: %s"
 msgstr ""
 
 #. translators: %s: upload target, e.g. "Bunny Stream - Course videos".
-#: includes/CPT/VideoPostType.php:259
+#: includes/CPT/VideoPostType.php:260
 #, php-format
 msgid "Sending to %s. A large file can take a few minutes; keep this page open."
 msgstr ""
 
 #. translators: 1: size of the file, e.g. "27 MB"; 2: largest upload this server accepts, e.g. "2 MB"
-#: includes/CPT/VideoPostType.php:261
+#: includes/CPT/VideoPostType.php:262
 #: includes/REST/UploadController.php:262
 #, php-format
 msgid "This file is %1$s; your server allows %2$s."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:262
+#: includes/CPT/VideoPostType.php:263
 msgid "Upload it in Bunny, then use Browse & Import."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:263
+#: includes/CPT/VideoPostType.php:264
 msgid "Ask your host to raise the upload limit, or upload the file to your video platform and paste its URL above."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:264
+#: includes/CPT/VideoPostType.php:265
 msgid "Uploaded. Save the video to keep this file."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:265
+#: includes/CPT/VideoPostType.php:266
 msgid "Uploaded file (save the video to keep it):"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:266
+#: includes/CPT/VideoPostType.php:267
 msgid "Upload failed:"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:267
+#: includes/CPT/VideoPostType.php:268
 msgid "Upload failed: the connection dropped or the file is larger than this server accepts."
 msgstr ""
 
 #. translators: %s: platform name, e.g. YouTube.
-#: includes/CPT/VideoPostType.php:328
+#: includes/CPT/VideoPostType.php:329
 #: src/admin/pages/Videos.js:214
 #, php-format,js-format
 msgid "Unavailable at %s"
 msgstr ""
 
 #. translators: %s: platform name, e.g. YouTube.
-#: includes/CPT/VideoPostType.php:329
+#: includes/CPT/VideoPostType.php:330
 #, php-format
 msgid "%s no longer plays this video (it was removed or made private), so members cannot watch it. Paste a new link below, or make the video public again there."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:337
+#: includes/CPT/VideoPostType.php:338
 msgid "Paste a link or upload a file. The platform is read from the link."
 msgstr ""
 
 #. translators: %s: comma-separated platform names
-#: includes/CPT/VideoPostType.php:356
+#: includes/CPT/VideoPostType.php:357
 #, php-format
 msgid "Connected platforms: %s. Use Browse & Import for bulk actions."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:360
+#: includes/CPT/VideoPostType.php:361
 msgid "Manage Platforms →"
 msgstr ""
 
 #. translators: %s: link to the Platforms screen
-#: includes/CPT/VideoPostType.php:371
+#: includes/CPT/VideoPostType.php:372
 #, php-format
 msgid "YouTube, Vimeo and Wistia links play here without an account. %s only to browse your library and import videos in one step."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:372
+#: includes/CPT/VideoPostType.php:373
 msgid "Connect a platform"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:388
+#: includes/CPT/VideoPostType.php:389
 msgid "YouTube, Vimeo and Wistia links play here as they are. MediaShield Pro adds Bunny Stream: browse your Bunny library and import videos in one step."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:411
+#: includes/CPT/VideoPostType.php:412
 #: includes/Support/Platforms.php:278
 #: src/admin/pages/Videos.js:182
 msgid "Uploaded file"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:414
+#: includes/CPT/VideoPostType.php:415
 msgid "kept private, played through a signed link"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:426
+#: includes/CPT/VideoPostType.php:427
 msgid "Replace with a link"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:426
+#: includes/CPT/VideoPostType.php:427
 #: src/admin/wizard/steps/FirstVideoStep.js:179
 #: src/blocks/video/edit.js:193
 msgid "Video link"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:432
+#: includes/CPT/VideoPostType.php:433
 msgid "https://www.youtube.com/watch?v=... or https://vimeo.com/..."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:433
+#: includes/CPT/VideoPostType.php:434
 msgid "Leave empty to keep the uploaded file."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:447
+#: includes/CPT/VideoPostType.php:448
 msgid "Or upload a file"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:451
+#: includes/CPT/VideoPostType.php:452
 msgid "Upload"
 msgstr ""
 
 #. translators: 1: upload target, e.g. "Bunny Stream - Course videos"; 2: largest upload this server accepts, e.g. "64 MB".
-#: includes/CPT/VideoPostType.php:462
+#: includes/CPT/VideoPostType.php:463
 #, php-format
 msgid "Uploads to: %1$s. Largest file this server accepts: %2$s."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:472
+#: includes/CPT/VideoPostType.php:473
 msgid "Detected Platform"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:490
+#: includes/CPT/VideoPostType.php:491
 msgid "Duration"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:496
+#: includes/CPT/VideoPostType.php:497
 msgid "Length in seconds. Used to validate watch progress; leave 0 if unknown."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:498
+#. translators: %s: length in seconds measured by viewers' players.
+#: includes/CPT/VideoPostType.php:506
+#, php-format
+msgid "Viewers' players measured %s second, which is used while this is 0. Type it in to fix the length."
+msgid_plural "Viewers' players measured %s seconds, which is used while this is 0. Type it in to fix the length."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/CPT/VideoPostType.php:511
 #: src/admin/pages/Videos.js:770
 #: src/admin/pages/Videos.js:771
 msgid "Add this video's length so the watch rule can't be skipped."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:567
+#: includes/CPT/VideoPostType.php:580
 msgid "Protection Level"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:586
+#: includes/CPT/VideoPostType.php:599
 msgid "This file is on another site, so MediaShield cannot hide its address, even on Strict. The watermark, session tracking and developer-tools detection still work. To hide the address, upload the file to this site."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:591
+#: includes/CPT/VideoPostType.php:604
 #: src/admin/pages/Settings.js:167
 msgid "Who can watch"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:599
+#: includes/CPT/VideoPostType.php:612
 msgid "Everyone the site allows (Require login is on: logged-in members)"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:600
+#: includes/CPT/VideoPostType.php:613
 msgid "Everyone the site allows (Require login is off: anyone)"
 msgstr ""
 
 #. translators: %s: a user role, e.g. Subscriber.
-#: includes/CPT/VideoPostType.php:608
+#: includes/CPT/VideoPostType.php:621
 #, php-format
 msgid "Only %s"
 msgstr ""
 
 #. translators: %s: link to the Who can watch settings.
-#: includes/CPT/VideoPostType.php:617
+#: includes/CPT/VideoPostType.php:630
 #, php-format
 msgid "Require login is set once for the whole site, under %s."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:618
+#: includes/CPT/VideoPostType.php:631
 msgid "Settings > Who can watch"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:645
+#: includes/CPT/VideoPostType.php:658
 #: src/admin/App.js:62
 #: src/admin/pages/Tags.js:149
 msgid "Tags"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:650
+#: includes/CPT/VideoPostType.php:663
 msgid "Tags on this video. Untick to remove."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:665
+#: includes/CPT/VideoPostType.php:678
 msgid "Add tags, separated by commas. Untick a tag to remove it. Saved with the video."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:717
+#: includes/CPT/VideoPostType.php:730
 msgid "Save the video first to get the embed codes."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:726
+#: includes/CPT/VideoPostType.php:739
 msgid "On a page or post"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:728
+#: includes/CPT/VideoPostType.php:741
 msgid "Add the MediaShield Video block and pick this video, or paste this video's link into the block."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:731
+#: includes/CPT/VideoPostType.php:744
 #: src/admin/pages/Videos.js:840
 msgid "Shortcode"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:734
+#: includes/CPT/VideoPostType.php:747
 msgid "Copy"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:754
+#: includes/CPT/VideoPostType.php:767
 msgid "For the Classic editor, widgets and page builders."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:785
+#: includes/CPT/VideoPostType.php:798
 msgid "When a member reaches 25%, 50%, 75% or 100% of this video, MediaShield records it. To add a tag to the member at a milestone, type the tag and tick the box."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:790
+#: includes/CPT/VideoPostType.php:803
 #: includes/Privacy/PrivacyExporter.php:338
 #: src/admin/pages/Milestones.js:137
 #: src/admin/pages/Milestones.js:165
 msgid "Milestone"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:791
+#: includes/CPT/VideoPostType.php:804
 msgid "Tag to add to the member"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:792
-#: includes/CPT/VideoPostType.php:892
+#: includes/CPT/VideoPostType.php:805
+#: includes/CPT/VideoPostType.php:913
 #: src/blocks/playlist/edit.js:86
 msgid "On"
 msgstr ""
 
 #. translators: %d: milestone percentage
-#: includes/CPT/VideoPostType.php:808
+#: includes/CPT/VideoPostType.php:821
 #, php-format
 msgid "Tag at %d%%"
 msgstr ""
 
 #. translators: %d: milestone percentage
-#: includes/CPT/VideoPostType.php:809
+#: includes/CPT/VideoPostType.php:822
 #, php-format
 msgid "e.g. watched-%d"
 msgstr ""
 
 #. translators: %d: milestone percentage
-#: includes/CPT/VideoPostType.php:814
+#: includes/CPT/VideoPostType.php:827
 #, php-format
 msgid "Add the tag at %d%%"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:822
+#: includes/CPT/VideoPostType.php:835
 msgid "The tag goes on the member, for your CRM, LMS or automation rules, and shows on their page under MediaShield > Viewers. It is not a video tag: the Tags box above and MediaShield > Tags are for organising your videos."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:843
+#: includes/CPT/VideoPostType.php:856
 msgid "These options apply to every video source. Two exceptions for Show player controls: a Bunny embed always shows Bunny's own controls, and Vimeo hides its controls only on a paid Vimeo plan. Most browsers start a video automatically only when it is muted."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:848
+#: includes/CPT/VideoPostType.php:861
 #: src/admin/pages/Playlists.js:125
 msgid "Autoplay"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:850
+#: includes/CPT/VideoPostType.php:863
 msgid "Start playing automatically (muted in most browsers)."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:855
+#: includes/CPT/VideoPostType.php:868
 #: src/admin/pages/Playlists.js:126
 #: src/blocks/playlist/edit.js:123
 msgid "Loop"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:861
+#: includes/CPT/VideoPostType.php:874
 msgid "Start muted"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:867
+#: includes/CPT/VideoPostType.php:880
 msgid "Show player controls"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:872
-msgid "Feature Overrides"
+#: includes/CPT/VideoPostType.php:885
+msgid "Feature overrides"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:874
-msgid "Override global settings for this video. \"Default\" uses the value from Settings → Player Controls."
+#: includes/CPT/VideoPostType.php:887
+msgid "Change a player feature for this video only. \"Site setting\" follows Settings > Player."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:891
-msgid "Default (global)"
+#: includes/CPT/VideoPostType.php:908
+msgid "Site setting (On)"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:893
+#: includes/CPT/VideoPostType.php:909
+msgid "Site setting (Off)"
+msgstr ""
+
+#: includes/CPT/VideoPostType.php:914
 #: src/blocks/playlist/edit.js:86
 msgid "Off"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:905
-msgid "End Screen Text:"
+#: includes/CPT/VideoPostType.php:926
+msgid "End screen text:"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:906
-#: includes/CPT/VideoPostType.php:911
-msgid "Leave blank to use global default"
-msgstr ""
-
-#: includes/CPT/VideoPostType.php:910
-msgid "End Screen URL:"
+#: includes/CPT/VideoPostType.php:927
+#: includes/CPT/VideoPostType.php:932
+msgid "Leave blank to use the site setting"
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:931
-msgid "Link this video to a LearnDash, Tutor LMS, or LifterLMS lesson."
-msgstr ""
-
-#: includes/CPT/VideoPostType.php:933
-msgid "Auto-mark lesson complete on video finish"
-msgstr ""
-
-#: includes/CPT/VideoPostType.php:934
-msgid "Require course enrollment to watch"
-msgstr ""
-
-#: includes/CPT/VideoPostType.php:935
-msgid "Configurable completion threshold"
-msgstr ""
-
-#: includes/CPT/VideoPostType.php:937
-msgid "Get Pro"
-msgstr ""
-
-#: includes/CPT/VideoPostType.php:951
-msgid "Advanced Watermark"
-msgstr ""
-
-#: includes/CPT/VideoPostType.php:951
-msgid "7 fields (email, IP, timestamp...)"
+msgid "End screen URL:"
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:952
+msgid "Link this video to a LearnDash, Tutor LMS, or LifterLMS lesson."
+msgstr ""
+
+#: includes/CPT/VideoPostType.php:954
+msgid "Auto-mark lesson complete on video finish"
+msgstr ""
+
+#: includes/CPT/VideoPostType.php:955
+msgid "Require course enrollment to watch"
+msgstr ""
+
+#: includes/CPT/VideoPostType.php:956
+msgid "Configurable completion threshold"
+msgstr ""
+
+#: includes/CPT/VideoPostType.php:958
+msgid "Get Pro"
+msgstr ""
+
+#: includes/CPT/VideoPostType.php:972
+msgid "Advanced Watermark"
+msgstr ""
+
+#: includes/CPT/VideoPostType.php:972
+msgid "7 fields (email, IP, timestamp...)"
+msgstr ""
+
+#: includes/CPT/VideoPostType.php:973
 #: src/admin/components/Sidebar.js:34
 msgid "Heatmaps"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:952
+#: includes/CPT/VideoPostType.php:973
 msgid "See where viewers watch"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:954
+#: includes/CPT/VideoPostType.php:975
 msgid "Upgrade"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:1033
+#: includes/CPT/VideoPostType.php:1054
 msgid "The video link was not saved."
 msgstr ""
 
@@ -1058,27 +1069,33 @@ msgid "a Learnomy course"
 msgstr ""
 
 #: includes/Player/FeatureOverrides.php:69
-msgid "Speed Control"
+#: src/admin/pages/Settings.js:871
+msgid "Speed control"
 msgstr ""
 
 #: includes/Player/FeatureOverrides.php:70
-msgid "Keyboard Shortcuts"
+#: src/admin/pages/Settings.js:878
+msgid "Keyboard shortcuts"
 msgstr ""
 
 #: includes/Player/FeatureOverrides.php:71
-msgid "Resume Playback"
+#: src/admin/pages/Settings.js:885
+msgid "Resume playback"
 msgstr ""
 
 #: includes/Player/FeatureOverrides.php:72
-msgid "Sticky Player"
+#: src/admin/pages/Settings.js:901
+msgid "Sticky player"
 msgstr ""
 
 #: includes/Player/FeatureOverrides.php:73
-msgid "End Screen"
+#: src/admin/pages/Settings.js:908
+msgid "End screen"
 msgstr ""
 
 #: includes/Player/FeatureOverrides.php:74
-msgid "Prevent Skipping Ahead"
+#: src/admin/pages/Settings.js:892
+msgid "Prevent skipping ahead"
 msgstr ""
 
 #: includes/Player/PlayerWrapper.php:304
@@ -1115,7 +1132,7 @@ msgid "Locked"
 msgstr ""
 
 #: includes/Player/Protection.php:52
-msgid "The video plays as the platform shows it. Right-click stays blocked while Block right-click on every video is on."
+msgid "The video plays as the platform shows it. Right-click is still blocked, because Block right-click is on for every video in Settings."
 msgstr ""
 
 #: includes/Player/Protection.php:53
@@ -1152,11 +1169,11 @@ msgid "Strict"
 msgstr ""
 
 #: includes/Player/Protection.php:75
-msgid "Everything in Standard, plus the file address hidden from the page and developer tools detected. On YouTube, Vimeo and Wistia videos MediaShield covers the platform's own links, but the platform still serves the video."
+msgid "Everything in Standard, plus the video file's address is kept out of the page, and the video pauses when a viewer opens the browser's developer tools. On YouTube, Vimeo and Wistia videos MediaShield covers the platform's own links, but the platform still serves the video."
 msgstr ""
 
 #: includes/Player/Protection.php:76
-msgid "Plus file address hidden and developer tools detected."
+msgid "Plus the file address kept out of the page, and the video paused when developer tools open."
 msgstr ""
 
 #. translators: %s: the site-wide protection level, e.g. Standard.
@@ -1167,12 +1184,11 @@ msgid "Site default (%s)"
 msgstr ""
 
 #: includes/Player/Protection.php:235
-#: src/admin/pages/Settings.js:1017
 msgid "Developer Tools Detected"
 msgstr ""
 
 #: includes/Player/Protection.php:236
-#: src/admin/pages/Settings.js:1024
+#: src/admin/pages/Settings.js:1040
 msgid "Please close developer tools to continue watching this video."
 msgstr ""
 
@@ -1306,6 +1322,7 @@ msgstr ""
 
 #: includes/REST/Abilities.php:46
 #: src/admin/pages/Settings.js:173
+#: src/admin/pages/Students.js:181
 msgid "Watch history"
 msgstr ""
 
@@ -1318,7 +1335,7 @@ msgid "Video library"
 msgstr ""
 
 #: includes/REST/Abilities.php:47
-msgid "Add, protect, tag and organise protected videos and playlists."
+msgid "Add, protect, tag and organize protected videos and playlists."
 msgstr ""
 
 #: includes/REST/Abilities.php:48
@@ -1415,7 +1432,7 @@ msgid "List video tags"
 msgstr ""
 
 #: includes/REST/Abilities.php:94
-msgid "Tags used to organise the library."
+msgid "Tags used to organize the library."
 msgstr ""
 
 #: includes/REST/Abilities.php:95
@@ -1423,7 +1440,7 @@ msgid "Create a video tag"
 msgstr ""
 
 #: includes/REST/Abilities.php:95
-msgid "Add a tag for organising videos."
+msgid "Add a tag for organizing videos."
 msgstr ""
 
 #: includes/REST/Abilities.php:96
@@ -1970,7 +1987,7 @@ msgstr ""
 
 #: src/admin/App.js:38
 #: src/admin/components/Sidebar.js:21
-#: src/admin/pages/Dashboard.js:298
+#: src/admin/pages/Dashboard.js:304
 msgid "Dashboard"
 msgstr ""
 
@@ -1993,7 +2010,7 @@ msgstr ""
 #: src/admin/components/Sidebar.js:26
 #: src/admin/pages/Playlists.js:108
 #: src/admin/pages/Playlists.js:151
-#: src/admin/pages/Settings.js:648
+#: src/admin/pages/Settings.js:662
 msgid "Settings"
 msgstr ""
 
@@ -2072,7 +2089,7 @@ msgid "(opens in a new tab)"
 msgstr ""
 
 #: src/admin/components/LevelPicker.js:26
-#: src/admin/pages/Settings.js:699
+#: src/admin/pages/Settings.js:713
 msgid "Protection level"
 msgstr ""
 
@@ -2223,7 +2240,7 @@ msgid "Export"
 msgstr ""
 
 #: src/admin/components/Sidebar.js:37
-#: src/admin/pages/Dashboard.js:92
+#: src/admin/pages/Dashboard.js:93
 msgid "Alerts"
 msgstr ""
 
@@ -2291,7 +2308,7 @@ msgid "Ready videos"
 msgstr ""
 
 #: src/admin/pages/Dashboard.js:56
-#: src/admin/pages/Dashboard.js:208
+#: src/admin/pages/Dashboard.js:213
 msgid "Views"
 msgstr ""
 
@@ -2320,7 +2337,11 @@ msgstr ""
 msgid "Blocked attempts"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:101
+#: src/admin/pages/Dashboard.js:89
+msgid "Times a viewer opened developer tools on a Strict video and it paused."
+msgstr ""
+
+#: src/admin/pages/Dashboard.js:103
 #: src/admin/pages/Settings.js:166
 #: src/admin/pages/Videos.js:611
 #: src/admin/pages/Videos.js:714
@@ -2329,108 +2350,108 @@ msgid "Protection"
 msgstr ""
 
 #. translators: %d: number of videos with no source or unavailable at their platform.
-#: src/admin/pages/Dashboard.js:108
+#: src/admin/pages/Dashboard.js:111
 #, js-format
 msgid "%d video needs attention and is not counted."
 msgid_plural "%d videos need attention and are not counted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/pages/Dashboard.js:120
+#: src/admin/pages/Dashboard.js:123
 msgid "Recorded with Pro"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:158
+#: src/admin/pages/Dashboard.js:163
 msgid "Failed to load analytics."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:312
+#: src/admin/pages/Dashboard.js:318
 msgid "Loading analytics..."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:322
+#: src/admin/pages/Dashboard.js:328
 msgid "Get started"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:350
-msgid "Activity Overview"
+#: src/admin/pages/Dashboard.js:356
+msgid "Activity overview"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:358
+#: src/admin/pages/Dashboard.js:363
 msgid "No analytics data yet."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:359
+#: src/admin/pages/Dashboard.js:364
 msgid "Data will appear here once viewers start watching your videos."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:370
-msgid "Top Videos"
+#: src/admin/pages/Dashboard.js:376
+msgid "Top videos"
 msgstr ""
 
 #. translators: %d: number of views (one per member).
-#: src/admin/pages/Dashboard.js:379
+#: src/admin/pages/Dashboard.js:385
 #, js-format
 msgid "%d view"
 msgid_plural "%d views"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/pages/Dashboard.js:392
-msgid "Recent Milestones"
+#: src/admin/pages/Dashboard.js:399
+msgid "Recent milestones"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:400
+#: src/admin/pages/Dashboard.js:407
 msgid "finished"
 msgstr ""
 
 #. translators: %d: percent of the video reached.
-#: src/admin/pages/Dashboard.js:401
+#: src/admin/pages/Dashboard.js:408
 #, js-format
 msgid "reached %d%%"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:419
-msgid "Playback Heatmaps"
+#: src/admin/pages/Dashboard.js:426
+msgid "Playback heatmaps"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:420
+#: src/admin/pages/Dashboard.js:427
 msgid "See exactly where viewers watch, rewatch, and drop off with 10-second precision heatmaps."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:424
-msgid "Realtime Viewers"
+#: src/admin/pages/Dashboard.js:431
+msgid "Realtime viewers"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:425
+#: src/admin/pages/Dashboard.js:432
 msgid "Live dashboard showing who's watching right now with 15-second auto-refresh."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:429
-msgid "Suspicious Activity"
+#: src/admin/pages/Dashboard.js:436
+msgid "Suspicious activity"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:430
+#: src/admin/pages/Dashboard.js:437
 msgid "Detect multi-IP usage, VPN, devtools, and rapid seeking with automatic alerts."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:434
+#: src/admin/pages/Dashboard.js:441
 msgid "CSV & PDF Export"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:435
+#: src/admin/pages/Dashboard.js:442
 msgid "Export playback sessions, milestones and member data as CSV or PDF reports."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:440
-msgid "Unlock Advanced Analytics with MediaShield Pro"
+#: src/admin/pages/Dashboard.js:447
+msgid "Unlock advanced analytics with MediaShield Pro"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:441
+#: src/admin/pages/Dashboard.js:448
 msgid "Heatmaps, realtime viewers, suspicious activity alerts, data export, and more."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:444
+#: src/admin/pages/Dashboard.js:451
 msgid "Upgrade to Pro"
 msgstr ""
 
@@ -2517,6 +2538,10 @@ msgstr ""
 
 #: src/admin/pages/Playlists.js:76
 msgid "playlists"
+msgstr ""
+
+#: src/admin/pages/Playlists.js:84
+msgid "Add new playlist"
 msgstr ""
 
 #: src/admin/pages/Playlists.js:92
@@ -2668,494 +2693,479 @@ msgstr ""
 msgid "Loading settings..."
 msgstr ""
 
-#: src/admin/pages/Settings.js:634
+#: src/admin/pages/Settings.js:648
 msgid "Hide the file address"
 msgstr ""
 
-#: src/admin/pages/Settings.js:635
+#: src/admin/pages/Settings.js:649
 msgid "Detect developer tools"
 msgstr ""
 
-#: src/admin/pages/Settings.js:636
+#: src/admin/pages/Settings.js:650
 msgid "Pause when developer tools open"
 msgstr ""
 
-#: src/admin/pages/Settings.js:650
+#: src/admin/pages/Settings.js:664
 msgid "Changes save automatically"
 msgstr ""
 
-#: src/admin/pages/Settings.js:662
+#: src/admin/pages/Settings.js:676
 msgid "The level a video uses unless it sets its own. Each level includes the one above it."
 msgstr ""
 
-#: src/admin/pages/Settings.js:665
+#: src/admin/pages/Settings.js:679
 #: src/admin/wizard/steps/GeneralStep.js:52
 msgid "Protect videos"
 msgstr ""
 
-#: src/admin/pages/Settings.js:666
+#: src/admin/pages/Settings.js:680
 msgid "Off: every video plays with no MediaShield protection."
 msgstr ""
 
-#: src/admin/pages/Settings.js:675
+#: src/admin/pages/Settings.js:689
 msgid "Protection is off, so the protection level and the right-click and save-shortcut blocking do not apply. Turn Protect videos on to change them; your choices are kept."
 msgstr ""
 
-#: src/admin/pages/Settings.js:681
+#: src/admin/pages/Settings.js:695
 msgid "Your site keeps its earlier protection switches."
 msgstr ""
 
 #. translators: %s: the switches still on, e.g. "Hide the file address, Detect developer tools".
-#: src/admin/pages/Settings.js:684
+#: src/admin/pages/Settings.js:698
 #, js-format
 msgid "Before this version these were site-wide switches. On your site these are on, and keep working for every protected video, so nothing changed for your members: %s. Pick a level below to use the levels instead: then hiding the file address and detecting developer tools belong to Strict."
 msgstr ""
 
 #. translators: %s: the current protection level, e.g. Standard.
-#: src/admin/pages/Settings.js:691
+#: src/admin/pages/Settings.js:705
 #, js-format
 msgid "Use the levels (keep %s)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:702
+#: src/admin/pages/Settings.js:716
 msgid "Login is set once, under Who can watch, and applies at every level."
 msgstr ""
 
-#: src/admin/pages/Settings.js:705
+#: src/admin/pages/Settings.js:719
 msgid "Block right-click on every video"
 msgstr ""
 
-#: src/admin/pages/Settings.js:706
-msgid "Basic, Standard and Strict always block it. On: videos set to None block it too."
-msgstr ""
-
-#: src/admin/pages/Settings.js:712
-msgid "Block the save shortcut (Ctrl+S / Cmd+S)"
-msgstr ""
-
-#: src/admin/pages/Settings.js:713
-msgid "While the player has focus. Only the save shortcut: View Source and developer tools shortcuts are not blocked."
+#: src/admin/pages/Settings.js:720
+msgid "Videos at Basic, Standard or Strict always block right-click. Turn this on to block it on videos set to None as well."
 msgstr ""
 
 #: src/admin/pages/Settings.js:726
+msgid "Block the save shortcut (Ctrl+S / Cmd+S)"
+msgstr ""
+
+#: src/admin/pages/Settings.js:727
+msgid "Stops Ctrl+S (Cmd+S on a Mac) from saving the page after the viewer clicks the player. Other shortcuts, such as View Source, still work."
+msgstr ""
+
+#: src/admin/pages/Settings.js:740
 msgid "Who may play protected videos, wherever they are shown."
 msgstr ""
 
-#: src/admin/pages/Settings.js:729
+#: src/admin/pages/Settings.js:743
 msgid "Require login"
 msgstr ""
 
-#: src/admin/pages/Settings.js:730
+#: src/admin/pages/Settings.js:744
 msgid "Only logged-in members can watch. Applies at every protection level. A video can also allow only one role."
 msgstr ""
 
-#: src/admin/pages/Settings.js:736
+#: src/admin/pages/Settings.js:750
 msgid "Streams at once per member"
 msgstr ""
 
-#: src/admin/pages/Settings.js:737
+#: src/admin/pages/Settings.js:751
 msgid "How many videos one member can play at the same time, on any devices."
 msgstr ""
 
-#: src/admin/pages/Settings.js:747
+#: src/admin/pages/Settings.js:761
 msgid "Allowed domains"
 msgstr ""
 
-#: src/admin/pages/Settings.js:748
+#: src/admin/pages/Settings.js:762
 msgid "Sites allowed to show your videos. One domain per line, or separated by commas. A full URL is fine too; only the domain is used. Leave empty to allow all."
 msgstr ""
 
-#: src/admin/pages/Settings.js:760
+#: src/admin/pages/Settings.js:774
 msgid "Text over the video that names the viewer, so a recording points to the account it came from."
 msgstr ""
 
-#: src/admin/pages/Settings.js:780
+#: src/admin/pages/Settings.js:794
 msgid "Viewer Name"
 msgstr ""
 
-#: src/admin/pages/Settings.js:784
+#: src/admin/pages/Settings.js:798
 msgid "Preview. Each viewer sees their own name, and moves around the video."
 msgstr ""
 
-#: src/admin/pages/Settings.js:788
+#: src/admin/pages/Settings.js:802
 msgid "Show on the video"
 msgstr ""
 
-#: src/admin/pages/Settings.js:789
+#: src/admin/pages/Settings.js:803
 msgid "The member's name is always shown."
 msgstr ""
 
-#: src/admin/pages/Settings.js:791
+#: src/admin/pages/Settings.js:805
 msgid "Email address"
 msgstr ""
 
-#: src/admin/pages/Settings.js:797
+#: src/admin/pages/Settings.js:811
 msgid "IP address"
 msgstr ""
 
-#: src/admin/pages/Settings.js:803
+#: src/admin/pages/Settings.js:817
 msgid "Email and IP address are personal data, so both start off. Turn one on only if your privacy policy says you show it. A site that set them keeps its choice."
 msgstr ""
 
-#: src/admin/pages/Settings.js:808
+#: src/admin/pages/Settings.js:824
 #: src/admin/wizard/steps/WatermarkStep.js:36
 msgid "Opacity"
 msgstr ""
 
-#: src/admin/pages/Settings.js:818
+#: src/admin/pages/Settings.js:834
 #: src/admin/wizard/steps/WatermarkStep.js:48
 msgid "Watermark color"
 msgstr ""
 
-#: src/admin/pages/Settings.js:824
-msgid "Position swap interval"
+#: src/admin/pages/Settings.js:840
+#: src/admin/wizard/steps/WatermarkStep.js:56
+msgid "Move the watermark every (seconds)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:825
+#: src/admin/pages/Settings.js:841
 msgid "Seconds between watermark position changes. Moving the watermark stops a viewer cropping it out, so lower is safer and higher is less distracting."
 msgstr ""
 
-#: src/admin/pages/Settings.js:831
+#: src/admin/pages/Settings.js:847
 msgid "Keep the watermark at the edges"
 msgstr ""
 
-#: src/admin/pages/Settings.js:832
-msgid "Keeps the watermark in the corners, off the centre of the video."
+#: src/admin/pages/Settings.js:848
+msgid "Keeps the watermark in the corners, off the center of the video."
 msgstr ""
 
-#: src/admin/pages/Settings.js:838
+#: src/admin/pages/Settings.js:854
 msgid "Show MediaShield badge"
 msgstr ""
 
-#: src/admin/pages/Settings.js:839
+#: src/admin/pages/Settings.js:855
 msgid "Off by default. Shows a small \"Protected by MediaShield\" label on the player, in your brand color, so viewers know the video is protected."
 msgstr ""
 
-#: src/admin/pages/Settings.js:852
+#: src/admin/pages/Settings.js:868
 msgid "How the player behaves for every video."
 msgstr ""
 
-#: src/admin/pages/Settings.js:855
-msgid "Speed control"
-msgstr ""
-
-#: src/admin/pages/Settings.js:856
+#: src/admin/pages/Settings.js:872
 msgid "Show playback speed selector (0.5x to 2x) on self-hosted and Bunny videos. Platform players (YouTube, Vimeo, Wistia) use their own speed controls."
 msgstr ""
 
-#: src/admin/pages/Settings.js:862
-msgid "Keyboard shortcuts"
-msgstr ""
-
-#: src/admin/pages/Settings.js:863
-msgid "Space = play/pause, ← → = seek 5s, ↑ ↓ = volume, M = mute, F = fullscreen. Only active when player is focused."
-msgstr ""
-
-#: src/admin/pages/Settings.js:869
-msgid "Resume playback"
-msgstr ""
-
-#: src/admin/pages/Settings.js:870
-msgid "Remember where the viewer left off and offer to resume on return."
-msgstr ""
-
-#: src/admin/pages/Settings.js:876
-msgid "Prevent skipping ahead"
-msgstr ""
-
-#: src/admin/pages/Settings.js:877
-msgid "Stop viewers seeking past the furthest point they have watched. Rewinding stays allowed. Useful for course and compliance videos."
-msgstr ""
-
-#: src/admin/pages/Settings.js:885
-msgid "Sticky player"
+#: src/admin/pages/Settings.js:879
+msgid "Space = play/pause, ← → = seek 5s, ↑ ↓ = volume, M = mute, F = fullscreen. They work after the viewer clicks the player."
 msgstr ""
 
 #: src/admin/pages/Settings.js:886
-msgid "Float the player in a corner when the viewer scrolls past it."
-msgstr ""
-
-#: src/admin/pages/Settings.js:892
-msgid "End screen"
+msgid "Remember where the viewer left off and offer to resume on return."
 msgstr ""
 
 #: src/admin/pages/Settings.js:893
+msgid "Stop viewers seeking past the furthest point they have watched. Rewinding stays allowed. Useful for course and compliance videos."
+msgstr ""
+
+#: src/admin/pages/Settings.js:902
+msgid "Float the player in a corner when the viewer scrolls past it."
+msgstr ""
+
+#: src/admin/pages/Settings.js:909
 msgid "Show a call-to-action overlay when the video finishes."
 msgstr ""
 
-#: src/admin/pages/Settings.js:901
+#: src/admin/pages/Settings.js:917
 msgid "End screen message"
 msgstr ""
 
-#: src/admin/pages/Settings.js:904
+#: src/admin/pages/Settings.js:920
 msgid "Enjoyed this video? Explore more content."
 msgstr ""
 
-#: src/admin/pages/Settings.js:908
+#: src/admin/pages/Settings.js:924
 msgid "End screen button URL"
 msgstr ""
 
-#: src/admin/pages/Settings.js:920
+#: src/admin/pages/Settings.js:936
 msgid "Brand color"
 msgstr ""
 
-#: src/admin/pages/Settings.js:923
+#: src/admin/pages/Settings.js:939
 msgid "Your theme's color"
 msgstr ""
 
-#: src/admin/pages/Settings.js:928
+#: src/admin/pages/Settings.js:944
 msgid "Use the theme color"
 msgstr ""
 
-#: src/admin/pages/Settings.js:933
+#: src/admin/pages/Settings.js:949
 msgid "Used for the player's buttons, focus outlines and the current playlist item. Pick a color to use your own instead of your theme's."
 msgstr ""
 
-#: src/admin/pages/Settings.js:941
+#: src/admin/pages/Settings.js:957
 msgid "What viewers read on the player when they cannot watch yet."
 msgstr ""
 
-#: src/admin/pages/Settings.js:944
+#: src/admin/pages/Settings.js:960
 msgid "Login overlay text"
 msgstr ""
 
-#: src/admin/pages/Settings.js:945
+#: src/admin/pages/Settings.js:961
 msgid "Message shown on the video overlay when login is required."
 msgstr ""
 
-#: src/admin/pages/Settings.js:952
+#: src/admin/pages/Settings.js:968
 msgid "Login button text"
 msgstr ""
 
-#: src/admin/pages/Settings.js:953
+#: src/admin/pages/Settings.js:969
 msgid "Label for the login button on the video overlay."
 msgstr ""
 
-#: src/admin/pages/Settings.js:960
+#: src/admin/pages/Settings.js:976
 msgid "Access denied text"
 msgstr ""
 
-#: src/admin/pages/Settings.js:961
-msgid "Message shown when a logged-in user does not have permission to view a video."
+#: src/admin/pages/Settings.js:977
+msgid "Message shown when a logged-in member does not have permission to view a video."
 msgstr ""
 
-#: src/admin/pages/Settings.js:968
+#: src/admin/pages/Settings.js:984
 msgid "Membership page"
 msgstr ""
 
-#: src/admin/pages/Settings.js:969
+#: src/admin/pages/Settings.js:985
 msgid "Where a logged-in member who may not watch a video can get access, such as your membership or pricing page. Leave empty to show no button. A course link from your LMS is used instead when there is one."
 msgstr ""
 
-#: src/admin/pages/Settings.js:978
+#: src/admin/pages/Settings.js:994
 msgid "Membership button text"
 msgstr ""
 
-#: src/admin/pages/Settings.js:989
+#: src/admin/pages/Settings.js:1005
 msgid "Course access text"
 msgstr ""
 
 #. translators: %s is typed as written; the site replaces it with the course name.
-#: src/admin/pages/Settings.js:990
+#: src/admin/pages/Settings.js:1006
 #, js-format
 msgid "Shown to a member who is not enrolled in the course a video belongs to, above a button to the course. %s is replaced by the course name."
 msgstr ""
 
-#: src/admin/pages/Settings.js:997
+#: src/admin/pages/Settings.js:1013
 msgid "Course button text"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1006
+#: src/admin/pages/Settings.js:1022
 msgid "Unavailable video text"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1007
+#: src/admin/pages/Settings.js:1023
 msgid "Shown when the video host says the video was removed or made private."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1014
+#: src/admin/pages/Settings.js:1030
 msgid "Developer tools title (Strict)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1015
+#: src/admin/pages/Settings.js:1031
 msgid "Shown on a Strict video that pauses because developer tools are open."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1022
+#: src/admin/pages/Settings.js:1033
+msgid "Developer tools detected"
+msgstr ""
+
+#: src/admin/pages/Settings.js:1038
 msgid "Developer tools message (Strict)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1036
-msgid "Site-wide placement for in-video ad breaks sourced from WB Ad Manager. Individual videos can override this under the video’s \"Video Ads\" box."
-msgstr ""
-
-#: src/admin/pages/Settings.js:1039
-msgid "Enable in-video ads"
-msgstr ""
-
-#: src/admin/pages/Settings.js:1040
-msgid "Master switch for ad breaks inside the player. Off means no ads play anywhere, no matter what is set below. Default: on."
-msgstr ""
-
-#: src/admin/pages/Settings.js:1049
-msgid "Play one ad before the video starts. Default: on."
+#: src/admin/pages/Settings.js:1052
+msgid "Ad breaks inside the player. The ads come from Ad Manager > Ads, the ones with the Video ad type. A video can change this in its \"Video ads\" box."
 msgstr ""
 
 #: src/admin/pages/Settings.js:1055
+msgid "Enable in-video ads"
+msgstr ""
+
+#: src/admin/pages/Settings.js:1056
+msgid "Master switch for ad breaks inside the player. Off means no ads play anywhere, no matter what is set below."
+msgstr ""
+
+#: src/admin/pages/Settings.js:1065
+msgid "Play one ad before the video starts."
+msgstr ""
+
+#: src/admin/pages/Settings.js:1071
 msgid "Mid-roll count"
 msgstr ""
 
 #. translators: 1: number of mid-roll breaks, 2: example timecodes on a 46-minute video
-#: src/admin/pages/Settings.js:1060
+#: src/admin/pages/Settings.js:1076
 #, js-format
-msgid "Ad breaks spaced evenly across the middle 10-90%% of the video (0-10, default: 3). On a 46-minute video, %1$d mid-roll break would land at roughly %2$s."
-msgid_plural "Ad breaks spaced evenly across the middle 10-90%% of the video (0-10, default: 3). On a 46-minute video, %1$d mid-roll breaks would land at roughly %2$s."
+msgid "Up to 10 ad breaks, spaced evenly across the middle 10-90%% of the video. On a 46-minute video, %1$d mid-roll break would land at roughly %2$s."
+msgid_plural "Up to 10 ad breaks, spaced evenly across the middle 10-90%% of the video. On a 46-minute video, %1$d mid-roll breaks would land at roughly %2$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/pages/Settings.js:1064
-msgid "No mid-roll breaks will play. When enabled, breaks are spaced evenly across the middle of the video, between the 10th and 90th percent mark (0-10, default: 3)."
-msgstr ""
-
-#: src/admin/pages/Settings.js:1072
-msgid "Require full view"
-msgstr ""
-
-#: src/admin/pages/Settings.js:1073
-msgid "Viewer must watch each ad in full. The Skip button never appears. Overrides the skip delay below. Default: off."
-msgstr ""
-
 #: src/admin/pages/Settings.js:1080
-msgid "Skip delay (seconds)"
-msgstr ""
-
-#: src/admin/pages/Settings.js:1081
-msgid "Seconds before the Skip button unlocks on each ad. 0 = skippable immediately. An ad that sets its own skip delay in WB Ad Manager keeps it; an ad whose own delay is blank or 0 uses this value. Clamped 0-60. Default: 5."
+msgid "No mid-roll breaks will play. When enabled, breaks are spaced evenly across the middle of the video, between the 10th and 90th percent mark. Set 1 to 10 to add them."
 msgstr ""
 
 #: src/admin/pages/Settings.js:1089
-msgid "Show break markers"
+msgid "Play one ad after the video ends."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1090
-msgid "Display a marker on the seek bar for each upcoming ad break. Default: on."
+#: src/admin/pages/Settings.js:1095
+msgid "Require full view"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1105
-msgid "Where a file uploaded on Add video goes."
+#: src/admin/pages/Settings.js:1096
+msgid "Viewers must watch each ad in full. The Skip button never appears. Overrides the skip delay below."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1108
-msgid "Default upload target"
+#: src/admin/pages/Settings.js:1103
+msgid "Skip delay (seconds)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1109
-msgid "Where new uploads go when you do not pick a platform yourself. \"Auto\" uses the first connected cloud platform."
+#: src/admin/pages/Settings.js:1104
+msgid "Seconds before the Skip button unlocks on each ad, from 0 to 60. 0 means viewers can skip at once. An ad with its own skip delay in Ad Manager keeps it; an ad whose own delay is blank or 0 uses this value."
 msgstr ""
 
 #: src/admin/pages/Settings.js:1112
-msgid "Auto (use connected platform)"
+msgid "Show break markers"
 msgstr ""
 
 #: src/admin/pages/Settings.js:1113
+msgid "Shows a marker on the seek bar for each upcoming ad break."
+msgstr ""
+
+#: src/admin/pages/Settings.js:1129
+msgid "Where a file uploaded on Add video goes."
+msgstr ""
+
+#: src/admin/pages/Settings.js:1132
+msgid "Default upload target"
+msgstr ""
+
+#: src/admin/pages/Settings.js:1133
+msgid "Where new uploads go when you do not pick a platform yourself. \"Auto\" uses the first connected cloud platform."
+msgstr ""
+
+#: src/admin/pages/Settings.js:1136
+msgid "Auto (use connected platform)"
+msgstr ""
+
+#: src/admin/pages/Settings.js:1137
 msgid "This site (uploaded file)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1130
+#: src/admin/pages/Settings.js:1154
 msgid "How long watch history stays in your reports."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1134
+#: src/admin/pages/Settings.js:1158
 msgid "Keep watch history forever"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1135
-msgid "Recommended. Turn off only if a data-retention policy requires older watch history to leave your reports."
+#: src/admin/pages/Settings.js:1159
+msgid "Recommended. When off, watch history older than the months set below (12 to start) leaves your reports. Turn it off only if a data-retention policy requires it."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1142
+#: src/admin/pages/Settings.js:1166
 msgid "Keep watch history for (months)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1143
+#: src/admin/pages/Settings.js:1167
 msgid "Watch history older than this is moved out of your reports every month. Views, completion rates and top videos stop counting it, and this cannot be undone from here."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1160
+#: src/admin/pages/Settings.js:1184
 msgid "When a lesson that plays a protected video counts as complete."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1165
+#: src/admin/pages/Settings.js:1189
 msgid "Learnomy: set this on each lesson (Completion: Auto: video watched)."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1168
+#: src/admin/pages/Settings.js:1192
 msgid "Default for new protected video lessons (%)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1169
+#: src/admin/pages/Settings.js:1193
 msgid "The share a new Learnomy lesson that plays a protected video starts with. It changes only lessons created from now on; each existing lesson keeps its own % in Learnomy. 0: MediaShield sets no starting %, and Learnomy uses its own."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1180
+#: src/admin/pages/Settings.js:1204
 msgid "LearnDash lessons: require this % of the video watched"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1181
+#: src/admin/pages/Settings.js:1205
 msgid "Require this % of the video watched before Complete"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1183
+#: src/admin/pages/Settings.js:1207
 msgid "0 turns this off. With 80, the Mark Complete button of a LearnDash lesson linked to a video stays disabled until the member has watched 80% of it, and the lesson completes by itself at that point when Auto-complete is on. Time spent watching counts; skipping ahead does not, and a part watched twice counts once. Site administrators are not held back."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1184
+#: src/admin/pages/Settings.js:1208
 msgid "0 turns this off. With 80, the lesson's Complete button stays disabled with \"Watch 80% to complete\" until the member has watched 80% of the lesson video (time spent watching; skipping ahead does not count, and a part watched twice counts once). Site administrators are not held back."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1194
+#: src/admin/pages/Settings.js:1218
 msgid "Auto-complete lessons"
 msgstr ""
 
 #. translators: %s: LMS name, e.g. Tutor LMS.
-#: src/admin/pages/Settings.js:1196
+#: src/admin/pages/Settings.js:1220
 #, js-format
 msgid "Mark the linked %s lesson complete when the member reaches the % below."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1197
+#: src/admin/pages/Settings.js:1221
 msgid "Mark the linked lesson complete when the member reaches the % below."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1203
+#: src/admin/pages/Settings.js:1227
 msgid "Require enrollment"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1204
+#: src/admin/pages/Settings.js:1228
 msgid "On: a video linked to a lesson plays only for members enrolled in its course, where the video's own box asks for it. Off: enrollment is never checked."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1214
+#: src/admin/pages/Settings.js:1238
 msgid "LearnDash lessons complete at (while the required % above is 0)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1215
+#: src/admin/pages/Settings.js:1239
 msgid "Complete lessons at"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1217
+#: src/admin/pages/Settings.js:1241
 msgid "Set a required % above and the lesson completes there instead; this choice then no longer applies and is hidden."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1218
+#: src/admin/pages/Settings.js:1242
 msgid "The share of the video watched that completes the lesson. A video can set its own."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1234
+#: src/admin/pages/Settings.js:1258
 msgid "MediaShield Pro adds watermark fields, Bunny Stream, LMS lesson completion and watch heatmaps."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1235
+#: src/admin/pages/Settings.js:1259
 #: src/admin/pages/Videos.js:888
 #: src/admin/wizard/steps/PlatformStep.js:67
 msgid "See MediaShield Pro"
@@ -3170,15 +3180,11 @@ msgid "Back to Viewers"
 msgstr ""
 
 #: src/admin/pages/Students.js:165
-msgid "Unknown User"
+msgid "Unknown viewer"
 msgstr ""
 
 #: src/admin/pages/Students.js:169
 msgid "Milestone tags:"
-msgstr ""
-
-#: src/admin/pages/Students.js:181
-msgid "Watch History"
 msgstr ""
 
 #. translators: %d: number of videos
@@ -3341,7 +3347,7 @@ msgid "Enter tag name..."
 msgstr ""
 
 #: src/admin/pages/Tags.js:172
-msgid "Add Tag"
+msgid "Add tag"
 msgstr ""
 
 #: src/admin/pages/Tags.js:180
@@ -3359,7 +3365,7 @@ msgid "Slug"
 msgstr ""
 
 #: src/admin/pages/Tags.js:205
-msgid "No video tags yet. Add one above, or in the Tags box on a video, to organise your videos."
+msgid "No video tags yet. Add one above, or in the Tags box on a video, to organize your videos."
 msgstr ""
 
 #: src/admin/pages/Tags.js:215
@@ -3550,6 +3556,10 @@ msgstr ""
 
 #: src/admin/pages/Videos.js:551
 msgid "videos"
+msgstr ""
+
+#: src/admin/pages/Videos.js:563
+msgid "Add new video"
 msgstr ""
 
 #: src/admin/pages/Videos.js:573
@@ -3759,7 +3769,7 @@ msgid "Visitors see a login prompt instead of the video."
 msgstr ""
 
 #: src/admin/wizard/steps/GeneralStep.js:45
-msgid "General Settings"
+msgid "General settings"
 msgstr ""
 
 #: src/admin/wizard/steps/GeneralStep.js:46
@@ -3829,7 +3839,7 @@ msgid "Only videos you add to MediaShield are protected. Embeds pasted straight 
 msgstr ""
 
 #: src/admin/wizard/steps/WatermarkStep.js:25
-msgid "Watermark Settings"
+msgid "Watermark settings"
 msgstr ""
 
 #: src/admin/wizard/steps/WatermarkStep.js:28
@@ -3838,10 +3848,6 @@ msgstr ""
 
 #: src/admin/wizard/steps/WatermarkStep.js:29
 msgid "Configure how the watermark appears on your videos. It shows the viewer's name. You can add their email or IP address under Settings > Watermark."
-msgstr ""
-
-#: src/admin/wizard/steps/WatermarkStep.js:56
-msgid "Position swap interval (seconds)"
 msgstr ""
 
 #: src/admin/wizard/steps/WatermarkStep.js:57
@@ -3889,7 +3895,7 @@ msgid "Skip this step"
 msgstr ""
 
 #: src/admin/wizard/Wizard.js:252
-msgid "Finish Setup"
+msgid "Finish setup"
 msgstr ""
 
 #: src/admin/wizard/Wizard.js:252

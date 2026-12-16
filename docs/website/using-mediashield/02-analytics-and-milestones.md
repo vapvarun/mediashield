@@ -21,15 +21,19 @@ The date range selector at the top offers Today, Last 7 days (the default), Last
 - **Avg completion** - the average, over viewers and videos, of each viewer's furthest completion of each video in the period. A viewer who watched a video twice, to 40% and then to the end, counts once at 100%. A page load that never played is not counted.
 - **Watching now** - distinct viewers playing a video in the last 5 minutes. A page left open that never played is not a viewer. This is live, and ignores the date range.
 
-### Activity chart
+### Activity overview
 
 A daily chart of views over the selected period. Each view sits on the day of its first play, so the days add up to the Views card.
 
-### Top Videos
+### Blocked attempts
+
+The number of times a viewer opened developer tools on a Strict video and it paused.
+
+### Top videos
 
 The five most-viewed videos for the active date range (views, one per member), with each one's average completion (each viewer's furthest point, averaged).
 
-### Recent Milestones
+### Recent milestones
 
 The most recent milestones reached across all videos, within the same date range as the rest of the dashboard.
 

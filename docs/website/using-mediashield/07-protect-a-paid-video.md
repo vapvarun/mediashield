@@ -24,7 +24,7 @@ MediaShield puts a protected player around videos in your library. It checks who
 3. Under **Video Settings**, set **Protection Level** to **Standard** (watermark, tracking, milestones) or **Strict** (adds developer-tools detection and source hiding).
 4. Optional: set **Restrict to Role** if only one role may watch. Leave it on "Any logged-in user" otherwise.
 5. Click **Publish**.
-6. Copy the shortcode from the **Embed This Video** box, or insert the **MediaShield Video** block in the page editor.
+6. Copy the shortcode from the **Embed this video** box, or insert the **MediaShield Video** block in the page editor.
 7. Make sure **MediaShield > Settings > Require Login** is on (it is by default).
 8. Open the page in a private window while logged out. You should see the login message. Log in and the video plays with your name on it.
 

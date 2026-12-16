@@ -84,6 +84,7 @@ The pre / mid / post-roll engine and the WB Ad Manager bridge (`Integrations\AdM
 | `ms_ads_enabled` | bool | `true` | Master toggle for the ad engine. |
 | `ms_ads_preroll` | bool | `true` | Play a pre-roll before the video starts. |
 | `ms_ads_midroll_count` | int | `3` | How many mid-rolls to space across the video. Clamped 0-10; `0` disables mid-rolls. |
+| `ms_ads_postroll` | bool | `false` | Play one ad after the video ends. A video set to "Use site default ads" follows it. |
 | `ms_ads_require_full_view` | bool | `false` | Mandatory viewing: the Skip button never appears and the viewer must watch each ad in full. Overrides `ms_ads_skip_after`. |
 | `ms_ads_skip_after` | int | `5` | Seconds before Skip unlocks, when full-view is off. Clamped 0-60; `0` here is skippable immediately. A creative's own `skip_after` above 0 wins for that ad (clamped to 60); a creative's `0` or blank means "not set" and uses this value, because WB Ad Manager stores a blank field as 0 (`AdManagerBridge::to_break()`). A creative cannot ask for an immediate skip on its own; set this to 0 site-wide for that. |
 | `ms_ads_show_markers` | bool | `true` | Show the ad-break marker ruler under the player. |

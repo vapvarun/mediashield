@@ -560,7 +560,7 @@ const Videos = () => {
 						href={ `${ config.adminUrl }post-new.php?post_type=mediashield_video` }
 						className="components-button is-primary"
 					>
-						{ __( 'Add New Video', 'mediashield' ) }
+						{ __( 'Add new video', 'mediashield' ) }
 					</a>
 				</div>
 			</header>
@@ -648,7 +648,7 @@ const Videos = () => {
 					</Button>
 				) ) }
 				<Button
-					variant={ 'trash' === view ? 'primary' : 'tertiary' }
+					variant={ 'trash' === view ? 'primary' : 'secondary' }
 					aria-pressed={ 'trash' === view }
 					onClick={ () => {
 						setView( 'trash' );

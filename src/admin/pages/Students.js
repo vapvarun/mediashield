@@ -162,7 +162,7 @@ const StudentDetail = ( { userId, onBack } ) => {
 							{ getInitials( detail.name ) }
 						</div>
 						<div className="mediashield-student-detail__info">
-							<h2>{ detail.name || __( 'Unknown User', 'mediashield' ) }</h2>
+							<h2>{ detail.name || __( 'Unknown viewer', 'mediashield' ) }</h2>
 							<p>{ detail.email }</p>
 							{ detail.milestoneTags.length > 0 && (
 								<p className="mediashield-student-detail__tags">
@@ -178,7 +178,7 @@ const StudentDetail = ( { userId, onBack } ) => {
 					<div className="mediashield-table-card">
 						<div className="mediashield-table-card__header">
 							<span className="mediashield-table-card__title">
-								{ __( 'Watch History', 'mediashield' ) }
+								{ __( 'Watch history', 'mediashield' ) }
 							</span>
 							<span className="mediashield-table-card__count">
 								{ sprintf(

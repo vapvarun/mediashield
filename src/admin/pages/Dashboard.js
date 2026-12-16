@@ -86,6 +86,7 @@ const ProtectionCard = ( { protection } ) => {
 		},
 		{
 			label: __( 'Blocked attempts', 'mediashield' ),
+			note: __( 'Times a viewer opened developer tools on a Strict video and it paused.', 'mediashield' ),
 			value: null === protection.blocked ? null : String( protection.blocked ),
 		},
 		{
@@ -95,11 +96,13 @@ const ProtectionCard = ( { protection } ) => {
 		},
 	];
 	return (
+		// Card headers follow Settings' header (1.4.6: the Dashboard had three header styles).
 		<section className="mediashield-protection-card" aria-labelledby="mediashield-protection-title">
-			<div className="mediashield-protection-card__head">
-				<span className="mediashield-protection-card__icon"><Icon name="shield" /></span>
-				<h2 id="mediashield-protection-title">{ __( 'Protection', 'mediashield' ) }</h2>
+			<div className="mediashield-settings__section-header">
+				<div className="mediashield-settings__section-icon"><Icon name="shield" /></div>
+				<h2 id="mediashield-protection-title" className="mediashield-settings__section-title">{ __( 'Protection', 'mediashield' ) }</h2>
 			</div>
+			<div className="mediashield-protection-card__body">
 			{ protection.attention > 0 && (
 				<p className="mediashield-protection-card__attention">
 					<a href="#/videos/attention">
@@ -118,13 +121,15 @@ const ProtectionCard = ( { protection } ) => {
 						<dd>
 							{ null === item.value ? (
 								<span className="mediashield-protection-card__pro">{ __( 'Recorded with Pro', 'mediashield' ) }</span>
-							) : item.href ? (
+							) : item.href && '0' !== item.value ? ( /* "0" is not something to open. */
 								<a href={ item.href }>{ item.value }</a>
 							) : item.value }
 						</dd>
+						{ item.note && <dd className="mediashield-protection-card__note">{ item.note }</dd> }
 					</div>
 				) ) }
 			</dl>
+			</div>
 		</section>
 	);
 };
@@ -273,6 +278,7 @@ const Dashboard = () => {
 							font: { size: 11 },
 							color: '#a7aaad',
 							padding: 8,
+							precision: 0, // Views are whole numbers: no 0.5 steps on a small chart.
 						},
 						border: { display: false },
 						beginAtZero: true,
@@ -345,10 +351,9 @@ const Dashboard = () => {
 
 					{ /* Chart */ }
 					<div className="mediashield-chart-card">
-						<div className="mediashield-chart-card__header">
-							<span className="mediashield-chart-card__title">
-								{ __( 'Activity Overview', 'mediashield' ) }
-							</span>
+						<div className="mediashield-settings__section-header">
+							<div className="mediashield-settings__section-icon"><Icon name="chart-area" /></div>
+							<h2 className="mediashield-settings__section-title">{ __( 'Activity overview', 'mediashield' ) }</h2>
 						</div>
 						<div className="mediashield-chart-card__body">
 							{ hasChartData ? (
@@ -366,8 +371,9 @@ const Dashboard = () => {
 					<div className="mediashield-quick-stats">
 						{ topVideos.length > 0 && (
 							<div className="mediashield-quick-stat">
-								<div className="mediashield-quick-stat__title">
-									{ __( 'Top Videos', 'mediashield' ) }
+								<div className="mediashield-settings__section-header">
+									<div className="mediashield-settings__section-icon"><Icon name="format-video" /></div>
+									<h2 className="mediashield-settings__section-title">{ __( 'Top videos', 'mediashield' ) }</h2>
 								</div>
 								<ul className="mediashield-quick-stat__list">
 									{ topVideos.slice( 0, 5 ).map( ( v, i ) => (
@@ -388,8 +394,9 @@ const Dashboard = () => {
 
 						{ recentMilestones.length > 0 && (
 							<div className="mediashield-quick-stat">
-								<div className="mediashield-quick-stat__title">
-									{ __( 'Recent Milestones', 'mediashield' ) }
+								<div className="mediashield-settings__section-header">
+									<div className="mediashield-settings__section-icon"><Icon name="flag" /></div>
+									<h2 className="mediashield-settings__section-title">{ __( 'Recent milestones', 'mediashield' ) }</h2>
 								</div>
 								<ul className="mediashield-quick-stat__list">
 									{ recentMilestones.slice( 0, 5 ).map( ( m ) => (
@@ -416,17 +423,17 @@ const Dashboard = () => {
 							<div className="ms-upsell-grid">
 								<div className="ms-upsell-card">
 									<Icon name="chart-area" className="ms-upsell-card__icon" />
-									<h3>{ __( 'Playback Heatmaps', 'mediashield' ) }</h3>
+									<h3>{ __( 'Playback heatmaps', 'mediashield' ) }</h3>
 									<p>{ __( 'See exactly where viewers watch, rewatch, and drop off with 10-second precision heatmaps.', 'mediashield' ) }</p>
 								</div>
 								<div className="ms-upsell-card">
 									<Icon name="controls-play" className="ms-upsell-card__icon" />
-									<h3>{ __( 'Realtime Viewers', 'mediashield' ) }</h3>
+									<h3>{ __( 'Realtime viewers', 'mediashield' ) }</h3>
 									<p>{ __( 'Live dashboard showing who\'s watching right now with 15-second auto-refresh.', 'mediashield' ) }</p>
 								</div>
 								<div className="ms-upsell-card">
 									<Icon name="warning" className="ms-upsell-card__icon" />
-									<h3>{ __( 'Suspicious Activity', 'mediashield' ) }</h3>
+									<h3>{ __( 'Suspicious activity', 'mediashield' ) }</h3>
 									<p>{ __( 'Detect multi-IP usage, VPN, devtools, and rapid seeking with automatic alerts.', 'mediashield' ) }</p>
 								</div>
 								<div className="ms-upsell-card">
@@ -437,7 +444,7 @@ const Dashboard = () => {
 							</div>
 							<div className="ms-upsell-banner">
 								<div className="ms-upsell-banner__content">
-									<h3>{ __( 'Unlock Advanced Analytics with MediaShield Pro', 'mediashield' ) }</h3>
+									<h3>{ __( 'Unlock advanced analytics with MediaShield Pro', 'mediashield' ) }</h3>
 									<p>{ __( 'Heatmaps, realtime viewers, suspicious activity alerts, data export, and more.', 'mediashield' ) }</p>
 								</div>
 								<a href="https://wbcomdesigns.com/downloads/mediashield-pro/" target="_blank" rel="noopener noreferrer" className="ms-upsell-banner__btn">

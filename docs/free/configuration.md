@@ -67,7 +67,7 @@ The watermark is a text overlay that sits on top of the video while it plays. It
 |---------|---------|-------------|
 | Opacity | 0.5 | How visible the watermark is, on a 0 to 1 slider. 0 is invisible, 1 is fully solid. Around 0.3 to 0.5 is visible without being distracting. |
 | Watermark Color | White | The watermark text color. Use a color that's visible against your video content. |
-| Position swap interval | 30 seconds | How often the watermark moves to a new position. Shorter intervals make it harder to crop out. |
+| Move the watermark every (seconds) | 30 seconds | How often the watermark moves to a new position. Shorter intervals make it harder to crop out. |
 | Show MediaShield badge | On | Displays a "Protected by MediaShield" badge on the player. Many site owners turn this off for a cleaner look. |
 
 The free watermark shows the viewer's display name and IP address. Pro adds 7 configurable fields.
@@ -161,17 +161,18 @@ The **Player Controls** section tunes how the video player behaves for the peopl
 
 ---
 
-## Video Ads
+## Video ads
 
-MediaShield can play sponsor ads inside your videos - one before the video starts, and a number spaced through the middle. The ad creatives themselves come from **WB Ad Manager**; if that plugin isn't active, or has no video ads set up, nothing here has any effect and no ads play. Individual videos can override these placements from the video's own "Video Ads" box.
+MediaShield can play sponsor ads inside your videos - one before the video starts, a number spaced through the middle, and optionally one after it ends. Ads come from **Ad Manager > Ads**, the ones with the Video ad type; if that plugin isn't active, or has no video ads set up, nothing here has any effect and no ads play. With Pro, individual videos can override these placements from the video's own "5. Video ads" box.
 
 | Setting | Default | What it does |
 |---------|---------|-------------|
 | Enable in-video ads | On | Master switch. Off means no ads play anywhere, whatever else is set here. |
 | Pre-roll | On | Play one ad before the video starts. |
-| Mid-roll count | 3 | How many breaks to space evenly across the middle of the video, between the 10% and 90% marks. 0 to 10; 0 means no mid-rolls. The screen shows you roughly where they would land. |
+| Mid-roll count | 3 | How many breaks to space evenly across the middle of the video, between the 10% and 90% marks. 0 to 10; 0 means no mid-rolls. |
+| Post-roll | Off | Play one ad after the video ends. |
 | Require full view | Off | The viewer must watch each ad in full - the Skip button never appears. Use this where the law requires it (CLE and similar). Overrides the skip delay. |
-| Skip delay (seconds) | 5 | How long before the Skip button unlocks on each ad. 0 to 60. |
+| Skip delay (seconds) | 5 | How long before the Skip button unlocks on each ad, from 0 to 60. |
 | Show break markers | On | Draw a marker on the seek bar for each upcoming ad break. |
 
 **Skip delay is a fallback, not a hard rule.** If an individual ad creative in WB Ad Manager has its own "allow skip after" value, that value wins for that ad and the setting here is used only for ads that don't specify one. (Before 1.3.0 the per-ad value was thrown away and every ad counted down from the site-wide default.) Require full view still beats both.

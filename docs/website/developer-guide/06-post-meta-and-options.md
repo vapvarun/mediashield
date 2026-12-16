@@ -90,6 +90,7 @@ Registered with `show_in_rest`; edited through `/wp/v2/mediashield-playlists/{id
 | `ms_ads_skip_after` | integer | `5` | Seconds, clamped to 0-60. Used for ads whose own `skip_after` is 0 or missing. |
 | `ms_ads_preroll` | boolean | `true` | Pre-roll break. |
 | `ms_ads_midroll_count` | integer | `3` | Clamped to 0-10. |
+| `ms_ads_postroll` | boolean | `false` | Play one ad after the video ends. A video set to "Use site default ads" follows it. |
 | `ms_ads_show_markers` | boolean | `true` | Break markers on the seek bar. |
 | `ms_block_right_click` | boolean | `true` | Block the context menu. |
 | `ms_block_keyboard` | boolean | `false` | Block Ctrl+S / Cmd+S inside the player only. Ctrl+U and F12 are not blocked. |

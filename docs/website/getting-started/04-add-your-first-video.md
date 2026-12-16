@@ -27,9 +27,9 @@ Fill in the fields:
 
 **Who can watch** (optional) - Leave it on "Everyone the site allows", or pick "Only <role>" to restrict playback to one WordPress role. The match is exact: a video restricted to `subscriber` is not watchable by an `author`. Administrators always pass. Whether guests must log in is one site setting, **Require login** under Settings > Who can watch.
 
-**Player Options** (sidebar) - Autoplay, Loop, Start muted, and Show player controls. These apply to self-hosted videos and to Bunny videos played through Pro direct playback; YouTube, Vimeo, Wistia and Bunny's own embedded player use their own controls.
+**4. Player** (main column) - Autoplay, Loop, Start muted, and Show player controls. These apply to self-hosted videos and to Bunny videos played through Pro direct playback; YouTube, Vimeo, Wistia and Bunny's own embedded player use their own controls.
 
-**Feature Overrides** (sidebar) - Set Speed control, Keyboard shortcuts, Resume playback, Sticky player, and End screen to On or Off for this video, or leave them on "Default (global)". End screen text and URL can also be set per video.
+**Feature overrides** (in the same box) - Set Speed control, Keyboard shortcuts, Resume playback, Sticky player, and End screen to On or Off for this video, or leave them on "Site setting (On)" or "Site setting (Off)", which follows Settings > Player. End screen text and URL can also be set per video.
 
 **Milestone tags** - Assign a tag to this video at 10%, 25%, 50%, 75%, or 100%. When a viewer crosses an enabled threshold, the tag is written to that viewer's user profile.
 

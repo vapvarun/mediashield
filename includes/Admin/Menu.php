@@ -163,6 +163,8 @@ class Menu {
 				'nonce'                 => wp_create_nonce( 'wp_rest' ),
 				'version'               => $ver,
 				'userId'                => get_current_user_id(),
+				// The signed-in admin's own address: tests such as Pro's test digest go there.
+				'userEmail'             => wp_get_current_user()->user_email,
 				'adminUrl'              => admin_url(),
 				'siteUrl'               => home_url(),
 				'isProActive'           => defined( 'MEDIASHIELD_PRO_VERSION' ),

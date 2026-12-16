@@ -551,20 +551,6 @@
 	overflow: hidden;
 }
 
-.mediashield-chart-card__header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	padding: 18px 22px;
-	border-bottom: 1px solid var( --ms-color-border-light );
-}
-
-.mediashield-chart-card__title {
-	font-size: 14px;
-	font-weight: 700;
-	color: var( --ms-color-text );
-}
-
 .mediashield-chart-card__body {
 	padding: var( --ms-space-5 ) 22px var( --ms-space-4 );
 	position: relative;
@@ -717,7 +703,7 @@
 .mediashield-table th,
 .mediashield-table td {
 	padding: var( --ms-space-3 ) 22px;
-	text-align: left;
+	text-align: start;
 	border-bottom: 1px solid var( --ms-color-border-light );
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -749,11 +735,16 @@
    each button stays on one line, and a column too narrow for all of them
    (a long translation, a narrow screen) moves the last one down a row. */
 .mediashield-table__actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var( --ms-space-1 );
-	white-space: nowrap;
+	/* A table cell, not flex (1.4.6): a flex cell drew its row line at its own height and top-aligned "—". */
+	white-space: normal;
 	overflow: visible;
+}
+
+.mediashield-table__actions > * {
+	margin-block: 2px;
+	margin-inline-end: var( --ms-space-1 );
+	white-space: nowrap;
+	vertical-align: middle;
 }
 
 /* A cell holding several badges wraps them instead of clipping the last. */
@@ -781,6 +772,8 @@
 	flex-basis: 100%;
 }
 
+/* Matches `.mediashield-table td`, which would otherwise left-align the text under a centred icon. */
+.mediashield-table td.mediashield-table__empty,
 .mediashield-table__empty {
 	text-align: center;
 	color: var( --ms-color-text-tertiary );
@@ -971,6 +964,7 @@
 .mediashield-action-btn {
 	display: inline-flex;
 	align-items: center;
+	box-sizing: border-box; /* A link and a button share one height (1.4.6: Edit links were 48px). */
 	gap: var( --ms-space-1 );
 	/* Density-exception floor (34px) for admin list-row actions. The previous
 	 * 4px padding produced ~28px buttons, below ux-foundation's touch target.
@@ -1681,6 +1675,11 @@
 	font: 16px sans-serif;
 }
 
+/* A number needs a few digits, not the card's full width (1.4.6); the unit is in the label. */
+.mediashield-number-field .components-text-control__input {
+	max-width: 120px;
+}
+
 .mediashield-number-field.is-refused .components-base-control__help {
 	color: var( --ms-color-error );
 }
@@ -1763,23 +1762,14 @@
 	background: var( --ms-color-surface );
 	border: 1px solid var( --ms-color-border );
 	border-radius: var( --ms-radius-lg );
-	padding: 18px 22px;
 	box-shadow: var( --ms-shadow-sm );
-}
-
-.mediashield-quick-stat__title {
-	font-size: 12px;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.05em;
-	color: var( --ms-color-text-secondary );
-	margin-bottom: var( --ms-space-3 );
+	overflow: hidden;
 }
 
 .mediashield-quick-stat__list {
 	list-style: none;
 	margin: 0;
-	padding: 0;
+	padding: var( --ms-space-2 ) 22px var( --ms-space-4 );
 }
 
 .mediashield-quick-stat__item {
@@ -3083,13 +3073,13 @@
 .mediashield-protection-card {
 	background: var( --ms-color-surface );
 	border: 1px solid var( --ms-color-border );
-	border-radius: var( --ms-radius-md );
-	padding: var( --ms-space-5 ) var( --ms-space-6 );
+	border-radius: var( --ms-radius-lg );
+	box-shadow: var( --ms-shadow-sm );
+	overflow: hidden;
 	margin-block-end: var( --ms-space-6 );
 }
 
-.mediashield-first-run__head,
-.mediashield-protection-card__head {
+.mediashield-first-run__head {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -3097,8 +3087,7 @@
 	margin-block-end: var( --ms-space-4 );
 }
 
-.mediashield-first-run__head h2,
-.mediashield-protection-card__head h2 {
+.mediashield-first-run__head h2 {
 	margin: 0;
 	font-size: 15px;
 	font-weight: 600;
@@ -3185,13 +3174,15 @@
 }
 
 /* Protection card: videos protected, blocked attempts, alerts. */
-.mediashield-protection-card__head {
-	justify-content: flex-start;
+.mediashield-protection-card__item dd.mediashield-protection-card__note {
+	margin: var( --ms-space-1 ) 0 0;
+	font-size: var( --ms-font-size-sm );
+	font-weight: 400;
+	color: var( --ms-color-text-secondary );
 }
 
-.mediashield-protection-card__icon {
-	display: inline-flex;
-	color: var( --ms-color-success );
+.mediashield-protection-card__body {
+	padding: var( --ms-space-5 ) 22px;
 }
 
 .mediashield-protection-card__list {
@@ -3225,7 +3216,7 @@
 
 @media (max-width: 640px) {
 	.mediashield-first-run,
-	.mediashield-protection-card {
+	.mediashield-protection-card__body {
 		padding: var( --ms-space-4 );
 	}
 

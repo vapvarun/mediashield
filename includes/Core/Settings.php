@@ -311,6 +311,11 @@ class Settings {
 				'type'    => 'boolean',
 				'default' => true,
 			),
+			// Play a post-roll after the video ends (1.4.6; off keeps the old behaviour).
+			'ms_ads_postroll'            => array(
+				'type'    => 'boolean',
+				'default' => false,
+			),
 			// How many mid-rolls to space across the video (0 disables). Clamped 0-10.
 			'ms_ads_midroll_count'       => array(
 				'type'     => 'integer',

@@ -107,6 +107,7 @@
 .ms-feature-overrides {
 	display: grid;
 	gap: 8px;
+	max-width: 560px; /* Main column since 1.4.6: keeps each select near its label. */
 	margin: 0 0 4px;
 }
 

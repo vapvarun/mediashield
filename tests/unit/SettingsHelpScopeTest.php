@@ -43,7 +43,9 @@ class SettingsHelpScopeTest extends WP_UnitTestCase {
 		$row = $this->row( $this->file( 'docs/developer/settings-reference.md' ), 'ms_block_keyboard' );
 		$this->assertStringContainsString( 'Ctrl+S / Cmd+S', $row );
 		$this->assertMatchesRegularExpression( '/not blocked/', $row, 'The reference says Ctrl+U and F12 are not blocked.' );
-		$this->assertStringContainsString( 'Only the save shortcut', $this->file( 'src/admin/pages/Settings.js' ) );
+		$settings = $this->file( 'src/admin/pages/Settings.js' );
+		$this->assertStringContainsString( 'Stops Ctrl+S (Cmd+S on a Mac)', $settings );
+		$this->assertStringContainsString( 'Other shortcuts, such as View Source, still work.', $settings );
 	}
 
 	/**

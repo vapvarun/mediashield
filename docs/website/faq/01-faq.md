@@ -113,7 +113,7 @@ Your Pro features keep working. License status in MediaShield Pro controls updat
 
 **Can I white-label the watermark?**
 
-In the free plugin you can adjust opacity, color, and swap interval, and choose whether the viewer's IP address is shown next to their display name and email (off by default). Pro lets you choose from 7 fields (display name, email, IP, user ID, timestamp, site name, custom text) and set the font size.
+In the free plugin you can adjust opacity, color, and how often it moves ("Move the watermark every (seconds)"), and choose whether the viewer's IP address is shown next to their display name and email (off by default). Pro lets you choose from 7 fields (display name, email, IP, user ID, timestamp, site name, custom text) and set the font size.
 
 **How do I remove the "Protected by MediaShield" badge?**
 

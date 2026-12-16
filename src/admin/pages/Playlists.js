@@ -81,7 +81,7 @@ const Playlists = () => {
 					href={ `${ config.adminUrl }post-new.php?post_type=mediashield_playlist` }
 					className="components-button is-primary"
 				>
-					{ __( 'Add New Playlist', 'mediashield' ) }
+					{ __( 'Add new playlist', 'mediashield' ) }
 				</a>
 			</header>
 

@@ -17,11 +17,10 @@ All MediaShield settings live under **MediaShield > Settings**. The cards sit in
 |------|------------------|-------------|
 | Protection | Protect videos (master switch), the site's protection level, right-click on None videos, save shortcut | [Protection Settings](02-protection-settings.md) |
 | Who can watch | Require login, streams at once per member, allowed domains | [Access Control](04-access-control.md) |
-| Watermark | What it shows (Free: email and IP address, both off on a new install), opacity, colour, move interval, badge | [Watermarks](../using-mediashield/01-watermarks.md) |
-| Watermark fields (Pro) | The fields Pro prints | Pro documentation |
+| Watermark | What it shows (Free: email and IP address, both off on a new install; with Pro, the fields under "Show on the video" in the same card), opacity, colour, move interval, badge | [Watermarks](../using-mediashield/01-watermarks.md) |
 | Player | Speed, keyboard, resume, skipping, sticky, end screen, brand colour | [Player Settings](03-player-settings.md) |
 | Messages | Login, denied, membership, course, unavailable and Strict's developer tools messages | This page |
-| Video ads | Break placement for in-video ads | [Video Ads](../using-mediashield/13-video-ads.md) |
+| Video ads | Break placement for in-video ads | [Video ads](../using-mediashield/13-video-ads.md) |
 | Uploads (Pro) | Where an uploaded file goes | Pro documentation |
 | Watch history | How long watch history is kept | This page |
 | Lesson completion | Learnomy: set on each lesson. LearnDash (Pro): the one "require this % watched" setting. Tutor LMS, LifterLMS (Pro): auto-complete at a %. Auto-complete and enrollment switches with Pro | This page |
@@ -43,7 +42,7 @@ All MediaShield settings live under **MediaShield > Settings**. The cards sit in
 | IP address (watermark) | Off | Adds the viewer's IP address to the watermark. Free only. |
 | Opacity | 0.5 | Watermark strength from 0 to 1. A decimal, not a percentage. |
 | Watermark Color | #ffffff | Colour of the watermark text, as a hex code. |
-| Position swap interval | 30 | Seconds before the watermark moves. Minimum 1. |
+| Move the watermark every (seconds) | 30 | Seconds before the watermark moves. Minimum 1. |
 | Keep the watermark at the edges | Off | Keeps the watermark in the corners, off the centre of the video. |
 | Show MediaShield badge | Off | Small "Protected by MediaShield" label on the player, a pill in your brand color. Off on new installs. A site updated from an earlier version keeps its setting and sees one notice on the MediaShield screens offering the new defaults (badge off; watermark name and email, IP opt-in): **Apply new defaults** or **Keep my settings**, and the notice is gone for good. **Not now** hides it for a week. |
 | Allowed Domains | Empty | Sites allowed to embed your videos. Separate entries with commas, spaces or new lines, in any mix. A pasted web address is reduced to its domain. Empty allows any. See [Access Control](04-access-control.md). |
@@ -68,9 +67,10 @@ All MediaShield settings live under **MediaShield > Settings**. The cards sit in
 | Brand color | Unset (follows the theme) | Colour of buttons, focus outlines and the current playlist item. |
 | Enable in-video ads | On | Master switch for ad breaks. Needs WB Ad Manager to supply ads. |
 | Pre-roll | On | One ad before the video starts. |
-| Mid-roll count | 3 | Ads spaced across the middle of the video. 0 to 10. |
+| Mid-roll count | 3 | Up to 10 ad breaks, spaced evenly across the middle 10-90% of the video. |
+| Post-roll | Off | Play one ad after the video ends. A video's "Use site default ads" follows it. |
 | Require full view | Off | Hides the Skip button so every ad must be watched. |
-| Skip delay (seconds) | 5 | Seconds before Skip unlocks. 0 to 60; 0 means skippable at once. An ad with its own skip delay in WB Ad Manager keeps it; an ad left blank or at 0 uses this value. Ignored when Require full view is on. |
+| Skip delay (seconds) | 5 | Seconds before Skip unlocks, from 0 to 60; 0 means skippable at once. An ad with its own skip delay in WB Ad Manager keeps it; an ad left blank or at 0 uses this value. Ignored when Require full view is on. |
 | Show break markers | On | Marks on the seek bar for upcoming ad breaks. |
 
 The ad rows only appear while Enable in-video ads is on. The end screen rows only appear while End screen is on.
@@ -83,10 +83,10 @@ Setting names such as `ms_watermark_opacity` are listed for developers in the [S
 
 **Protection level** decides what a video gets when it has no level of its own, in the same words as every other screen:
 
-- None - The video plays as the platform shows it. Right-click stays blocked while Block right-click on every video is on.
+- None - The video plays as the platform shows it. When Block right-click on every video is on, it adds: "Right-click is still blocked, because Block right-click is on for every video in Settings."
 - Basic - Right-click and download blocked.
 - Standard - Plus a watermark and tracked playback.
-- Strict - Plus file address hidden and developer tools detected.
+- Strict - Plus the file address kept out of the page, and the video paused when developer tools open.
 
 **Require login** (under Who can watch) is on by default and applies at every level. Per-video roles, the domain list and any custom rules still apply when it is off.
 

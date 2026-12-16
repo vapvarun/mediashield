@@ -249,7 +249,7 @@ export default function Wizard() {
 						disabled={ saving || busy }
 						__experimentalIsFocusable
 					>
-						{ isLast ? __( 'Finish Setup', 'mediashield' ) : __( 'Save & Continue', 'mediashield' ) }
+						{ isLast ? __( 'Finish setup', 'mediashield' ) : __( 'Save & Continue', 'mediashield' ) }
 						{ ! isLast && <Icon name="arrow-right-alt2" /> }
 					</Button>
 				</div>

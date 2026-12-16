@@ -24,7 +24,7 @@ The Player Controls section of **MediaShield > Settings** tunes how the video pl
 
 ## Per-video overrides
 
-Speed control, Keyboard shortcuts, Resume playback, Sticky player, End screen and Prevent skipping ahead each have a Default / On / Off selector on every video, under Player Options in the sidebar of the video edit screen. The per-video value wins over the global default. This lets you keep speed control off site-wide and enable it for one specific course, for example. End screen text and URL can be overridden there too.
+Speed control, Keyboard shortcuts, Resume playback, Sticky player, End screen and Prevent skipping ahead each have a selector on every video, in the "4. Player" box in the main column of the video edit screen. Its first option reads "Site setting (On)" or "Site setting (Off)", showing the current value from Settings > Player. The per-video value wins over the site setting. This lets you keep speed control off site-wide and enable it for one specific course, for example. End screen text and URL can be overridden there too.
 
 Four more options exist only per video, with no global equivalent: **Autoplay**, **Loop**, **Start muted**, and **Show player controls**. Like speed control, they apply to self-hosted videos and to Bunny videos played through Pro direct playback; platform embeds use their own controls.
 

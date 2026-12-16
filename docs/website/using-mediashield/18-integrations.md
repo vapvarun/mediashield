@@ -83,7 +83,7 @@ Limits: lessons only (plus topics in LearnDash), up to 200 per list, and complet
 What it does for you: sponsor ads play inside the protected player, and the plays count in WB Ad Manager's own statistics.
 
 1. Create a video ad in WB Ad Manager.
-2. Go to **MediaShield > Settings > Video Ads** and check **Enable in-video ads**.
+2. Go to **MediaShield > Settings > Video ads** and check **Enable in-video ads**.
 3. Choose pre-roll, mid-rolls and skip rules.
 4. Watch a video as a member to check.
 
@@ -117,7 +117,7 @@ What works: put the shortcode `[mediashield id=X]` in a builder's shortcode, tex
 **Pro.** What it does for you: when a viewer reaches a milestone, MediaShield sends the details to any service that accepts a web address call. That starts a Zapier or Make scenario, a CRM entry or a follow-up sequence.
 
 1. In your tool, create a catch-hook or webhook trigger and copy its address.
-2. In MediaShield, go to **MediaShield > Milestone Actions**.
+2. In MediaShield, go to **MediaShield > Milestone actions**.
 3. On a milestone card, set the **Action type** to **Fire webhook** and paste the address into **Webhook URL**.
 4. Click **Save milestone actions**, then **Test fire**.
 

@@ -478,7 +478,7 @@ Schema covers **34 keys** (this list is the full set — verified against `Setti
 - **Watermark:** `ms_watermark_opacity`, `ms_watermark_color`, `ms_watermark_swap_interval`
 - **Messages:** `ms_login_overlay_text`, `ms_login_button_text`, `ms_access_denied_text`, `ms_access_denied_url` + `ms_access_denied_button_text` (1.4.4: the refused member's membership button; empty URL = no button)
 - **Player:** `ms_player_speed_control`, `ms_player_prevent_forward_seek`, `ms_player_sticky`, `ms_player_keyboard`, `ms_player_resume`, `ms_player_endscreen`, `ms_player_endscreen_text`, `ms_player_endscreen_url`
-- **Ads:** `ms_ads_enabled`, `ms_ads_require_full_view`, `ms_ads_skip_after`, `ms_ads_preroll`, `ms_ads_midroll_count`, `ms_ads_show_markers`
+- **Ads:** `ms_ads_enabled`, `ms_ads_require_full_view`, `ms_ads_skip_after`, `ms_ads_preroll`, `ms_ads_midroll_count`, `ms_ads_postroll`, `ms_ads_show_markers`
 - **Protection:** `ms_block_right_click`, `ms_block_keyboard`, `ms_hide_source`, `ms_detect_devtools`, `ms_pause_on_devtools`, `ms_devtools_title`, `ms_devtools_message`
 
 Removed in 1.3.0 (do not re-add): `ms_custom_url_patterns`, `ms_max_upload_size`. `ms_session_retention_months` was added in 1.3.0 and **defaults to `0` = keep everything**; archiving is opt-in.

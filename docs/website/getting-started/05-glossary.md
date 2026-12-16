@@ -27,10 +27,10 @@ MediaShield uses one word for one thing on every screen: Settings, the video edi
 | Word | Means |
 |------|-------|
 | Protection level | None, Basic, Standard or Strict. Each includes the one before. |
-| None | The video plays as the platform shows it. Right-click stays blocked while Block right-click on every video is on. |
+| None | The video plays as the platform shows it. When Block right-click on every video is on, it adds: "Right-click is still blocked, because Block right-click is on for every video in Settings." |
 | Basic | Right-click and download blocked. |
 | Standard | Plus a watermark and tracked playback. |
-| Strict | Plus file address hidden and developer tools detected. |
+| Strict | Plus the file address kept out of the page, and the video paused when developer tools open. |
 | Site default (Standard) | A video that follows the level set in Settings > Protection; the level is named in brackets. |
 | Who can watch | Who may play a video: everyone the site allows, or only one role. |
 | Require login | The one site setting that asks guests to log in, at every level. Not "Members only". |

@@ -63,6 +63,21 @@ class AdSlotKindsTest extends WP_UnitTestCase {
 		$this->assertSame( array( 'mid' => array( 60, 60 ) ), $this->by_type( $this->breaks() ) );
 	}
 
+	/**
+	 * Fails on 1.4.5: the site plan hard-coded post-roll off, so a site switch could not turn it on.
+	 */
+	public function test_site_post_roll_switch_asks_for_a_post_roll(): void {
+		Video_Ad_Resolver::$ads = array( $this->ad( 30, 'pre' ) );
+		update_option( 'ms_ads_postroll', 1 );
+
+		$this->breaks();
+
+		$this->assertSame( array( 'pre', 'mid', 'mid', 'post' ), Video_Ad_Resolver::$asked );
+		delete_option( 'ms_ads_postroll' );
+		$this->breaks();
+		$this->assertSame( array( 'pre', 'mid', 'mid' ), Video_Ad_Resolver::$asked, 'Off by default, as before' );
+	}
+
 	private function by_type( array $breaks ): array {
 		$out = array();
 		foreach ( $breaks as $b ) {

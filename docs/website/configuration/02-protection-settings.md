@@ -10,10 +10,10 @@ Settings, the video edit screen, the setup wizard, the Videos list and the block
 
 | Level | What the viewer gets |
 |-------|-------------|
-| None | The video plays as the platform shows it. Right-click stays blocked while **Block right-click on every video** is on (the default). Player features (speed, resume, sticky, end screen) still work. |
+| None | The video plays as the platform shows it. When **Block right-click on every video** is on (the default), the screen adds "Right-click is still blocked, because Block right-click is on for every video in Settings." Player features (speed, resume, sticky, end screen) still work. |
 | Basic | Right-click and download blocked. No watermark, and no tracked playback or milestones, because no watch session is started (except to measure a lesson's "Watch X% to complete", below). |
 | Standard | Basic, plus a watermark with the viewer's name and tracked playback (milestones, resume, analytics, the stream limit). |
-| Strict | Standard, plus the file address hidden from the page and developer tools detected (the video pauses while they are open). |
+| Strict | Standard, plus the file address kept out of the page, and the video paused when developer tools open. The summary reads "Everything in Standard, plus the video file's address is kept out of the page, and the video pauses when a viewer opens the browser's developer tools." |
 
 Login is not part of a level. **Require login** is one site setting, under **Settings > Who can watch**, and applies at every level, None included.
 

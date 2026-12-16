@@ -44,7 +44,7 @@ class ProtectionModelTest extends WP_UnitTestCase {
 
 		// None's words stay true about the site-wide right-click switch.
 		update_option( 'ms_block_right_click', 1 );
-		$this->assertStringContainsString( 'Right-click stays blocked', Protection::levels()['none']['summary'] );
+		$this->assertStringContainsString( 'Right-click is still blocked', Protection::levels()['none']['summary'] );
 		update_option( 'ms_block_right_click', '' );
 		$this->assertStringNotContainsString( 'Right-click', Protection::levels()['none']['summary'] );
 		update_option( 'ms_block_right_click', 1 );

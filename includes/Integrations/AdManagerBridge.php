@@ -125,7 +125,7 @@ class AdManagerBridge {
 			array(
 				'pre'       => (bool) \MediaShield\Core\Settings::get( 'ms_ads_preroll' ),
 				'mid_count' => (int) \MediaShield\Core\Settings::get( 'ms_ads_midroll_count' ),
-				'post'      => false,
+				'post'      => (bool) \MediaShield\Core\Settings::get( 'ms_ads_postroll' ),
 			),
 			$video_id,
 			$duration

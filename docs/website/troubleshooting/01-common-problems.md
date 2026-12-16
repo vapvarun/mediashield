@@ -153,7 +153,7 @@ The video behind the lesson is not published, or was deleted. Open it under **Me
 ## No ads play
 
 1. WB Ad Manager must be active with at least one enabled ad of type Video Ad.
-2. **Enable in-video ads** must be on under **MediaShield > Settings > Video Ads**.
+2. **Enable in-video ads** must be on under **MediaShield > Settings > Video ads**.
 3. The video must play in the MediaShield player. A video in YouTube's embedded player, or in Bunny's own embed, cannot carry in-video ads.
 4. For mid-rolls, the video needs a **Duration**. Set it on the video if the player does not report one.
 5. Test as a member. See [Video Ads](../using-mediashield/13-video-ads.md) and [Integrations](../using-mediashield/18-integrations.md).

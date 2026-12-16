@@ -35,7 +35,7 @@ On first activation MediaShield redirects you to a setup wizard. The wizard has 
 1. **General** -- toggle Enable video protection, decide whether playback requires login, and pick a default protection level. The wizard offers only the two levels most people want here: **Standard** (watermark + tracking) and **None**. Basic and Strict are available afterwards on the Settings page and per video.
 2. **Platform** -- an overview of the video hosts MediaShield works with (YouTube, Vimeo, Bunny Stream, Wistia). This step is informational only: there is nothing to pick and nothing is saved. Actual API connections to those platforms are Pro-only. Self-hosted files need no setup here.
 3. **First video** -- optionally paste a video URL right now. The wizard auto-detects the platform from the URL and creates a video library entry for you. This step takes a URL only; to upload a file, use **Videos > Add New** afterwards.
-4. **Watermark** -- set the overlay opacity (0.1 to 1), colour, and swap interval (5 to 120 seconds). The free watermark renders the viewer's display name and email; their IP address only if you turn it on under Settings > Watermark.
+4. **Watermark** -- set the overlay opacity (0.1 to 1), colour, and how often it moves (**Move the watermark every (seconds)**, 5 to 120 seconds). The free watermark renders the viewer's display name and email; their IP address only if you turn it on under Settings > Watermark.
 
 Each step saves when you click **Save & Continue**; **Skip this step** moves on without saving that step.
 
@@ -107,11 +107,11 @@ The sections you'll touch on Day 1:
 
 - **General** -- the master on/off switch, default protection level, and login requirement.
 - **Protection** -- right-click blocking, the Ctrl+S / Cmd+S block, source URL hiding, developer-tools detection, and the text shown on the developer-tools overlay.
-- **Watermark** -- opacity, colour, swap interval, and whether the "Protected by MediaShield" badge appears.
+- **Watermark** -- opacity, colour, how often it moves, and whether the "Protected by MediaShield" badge appears.
 - **Allowed Domains** and **Concurrent Streams** -- which domains may embed your videos, and how many streams one account can hold at once.
 - **Login & Access Messages** -- the wording shown when someone has to log in or lacks access.
 - **Player Controls** -- global defaults for speed control, keyboard shortcuts, playback resume, sticky player, and end-screen call-to-action. Every one of these can be overridden per-video via the video edit screen.
-- **Video Ads** -- where sponsor ad breaks land inside your videos. Only does anything if you also run WB Ad Manager.
+- **Video ads** -- where sponsor ad breaks land inside your videos. Only does anything if you also run WB Ad Manager.
 
 For a complete description of every setting, see [`configuration.md`](configuration.md).
 

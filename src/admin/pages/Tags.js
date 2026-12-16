@@ -169,7 +169,7 @@ const Tags = () => {
 					disabled={ creating || ! newName.trim() }
 					onClick={ handleCreate }
 				>
-					{ __( 'Add Tag', 'mediashield' ) }
+					{ __( 'Add tag', 'mediashield' ) }
 				</Button>
 			</div>
 
@@ -202,7 +202,7 @@ const Tags = () => {
 								<tr>
 									<td colSpan="4" className="mediashield-table__empty">
 										<Icon name="tag" className="mediashield-table__empty-icon" />
-										{ __( 'No video tags yet. Add one above, or in the Tags box on a video, to organise your videos.', 'mediashield' ) }
+										{ __( 'No video tags yet. Add one above, or in the Tags box on a video, to organize your videos.', 'mediashield' ) }
 									</td>
 								</tr>
 							) }

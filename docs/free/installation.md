@@ -44,7 +44,7 @@ On first activation, MediaShield redirects you to a setup wizard with four steps
 
 - **Opacity** -- How visible the watermark overlay is, from 0.1 to 1.
 - **Color** -- Watermark text color.
-- **Position swap interval** -- How often the watermark position changes, from 5 to 120 seconds.
+- **Move the watermark every (seconds)** -- How often the watermark position changes, from 5 to 120 seconds.
 
 ### If you don't finish the wizard
 

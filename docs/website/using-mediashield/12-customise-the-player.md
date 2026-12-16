@@ -25,7 +25,7 @@ Every option and default is in [Player Settings](../configuration/03-player-sett
 ## Change one video
 
 1. Open the video.
-2. In the sidebar **Player Options** box, choose On or Off under **Feature Overrides**. Default (global) follows Settings.
+2. In the **4. Player** box, choose On or Off under **Feature overrides**. "Site setting (On)" or "Site setting (Off)" follows Settings > Player and shows its current value.
 3. Set **Autoplay**, **Loop**, **Start muted** and **Show player controls** as needed. These exist only per video.
 4. Click **Update**.
 
@@ -60,4 +60,4 @@ Open the page logged in and use the control. The fullscreen button and the contr
 ## Next steps
 
 - [Playlists](03-playlists.md)
-- [Video Ads](13-video-ads.md)
+- [Video ads](13-video-ads.md)
