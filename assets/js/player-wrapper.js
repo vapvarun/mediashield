@@ -2462,9 +2462,11 @@
 		var bar = el.querySelector( '.ms-controls' );
 		if ( bar && bar.offsetHeight ) {
 			chip.style.bottom = ( bar.offsetHeight + 8 ) + 'px';
-		} else if ( cover ) {
-			// The poster hides the platform's bar until play: sit low, clear
-			// of the poster's play mark (a phone player is only 186px tall).
+		} else if ( cover && ! cover.classList.contains( 'ms-iframe-poster--clear' ) ) {
+			// A Featured Image poster hides the platform's bar until play: sit
+			// low, clear of the poster's play mark (a phone player is only
+			// 186px tall). A clear cover shows the platform's bar through it,
+			// so the default height above that bar stays (Basecamp 10611676521).
 			chip.classList.add( 'ms-resume-chip--low' );
 		}
 		el.appendChild( chip );

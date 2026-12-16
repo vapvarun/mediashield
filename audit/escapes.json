@@ -266,6 +266,13 @@
       "guard": "tests/unit/PlayerSurvivesAutopTest.php",
       "added": "2026-12-16",
       "proven_failing_on": "1.4.5 renderers (test: 1 and 5 layout tags added)"
+    },
+    {
+      "card": "10611676521",
+      "title": "On an embed with no poster image the resume chip dropped onto the platform's own play button and timeline (Wistia, Vimeo)",
+      "guard": "tests/js/player-states.test.js (Wistia with no poster: the resume chip stays above the platform bar)",
+      "added": "2026-12-16",
+      "proven_failing_on": "b1dfb66 (chip got ms-resume-chip--low under a clear cover)"
     }
   ]
 }

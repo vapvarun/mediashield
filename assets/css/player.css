@@ -1110,6 +1110,13 @@ iframe.ms-player-target {
 		display: none;
 	}
 
+	/* Same for the play mark drawn on an embed's cover; the cover itself
+	   still starts the video (Basecamp 10611676521). */
+	.ms-has-resume .ms-iframe-poster::before,
+	.ms-has-resume .ms-iframe-poster::after {
+		display: none;
+	}
+
 		.ms-login-message p {
 		font-size: 1rem;
 	}
