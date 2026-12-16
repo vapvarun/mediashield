@@ -3,7 +3,7 @@ journey: admin-lists
 plugin: mediashield
 priority: high
 roles: [administrator]
-covers: [admin-playlists, admin-tags, admin-videos, card:10526587425, card:10530930295]
+covers: [admin-playlists, admin-tags, admin-videos, card:10526587425, card:10530930295, card:10598119587, card:10598118790, card:10598142631, card:10598152220]
 prerequisites:
   - "Site reachable at $SITE_URL, Free active"
   - "25 or more published playlists (wp post generate --post_type=mediashield_playlist --count=25)"
@@ -23,6 +23,10 @@ admin screens, not only the first page the REST API returns by default.
 3. card:10530930295 - Set Platform = YouTube, then Protection = Strict. **Expect** only matching videos and the header count follows the filter. Clear both.
 4. card:10530930295 - Search a few test videos, tick "Select all on this page", choose "Set protection: Basic", Apply. **Expect** "N updated." and every row now shows Basic. Tick two test drafts, choose "Move to Trash", Apply. **Expect** they leave the list; the Trash view lists them and "Restore" brings them back. Nothing is deleted at the video platform.
 5. card:10530930295 - With Pro and a Bunny connection, the header shows "Import from Bunny" next to "Add New Video" and it opens the Bunny Library.
+6. card:10598119587 - Trash one video, open Videos > Trash. **Expect** the row actions Restore and Delete permanently (no Edit), the same two in Bulk actions, and Delete permanently opening the plugin modal ("Delete permanently? ... This cannot be undone."). Confirming removes the row and the post. **On fail**: `src/admin/pages/Videos.js` (trash view actions), the videos REST delete with `force`.
+7. card:10598118790 - Preview any video on Videos at 1440 and 390. **Expect** the modal title has the admin token padding (not flush to the edge), and the footer shows Platform and Duration as a spaced row. **On fail**: `src/admin/admin.css` (`.ms-preview-modal`).
+8. card:10598142631 - Create a draft playlist (`wp post create --post_type=mediashield_playlist --post_status=draft`). Open Videos > Playlists. **Expect** it is listed with a Draft badge. **On fail**: `src/admin/pages/Playlists.js` (status list sent to REST).
+9. card:10598152220 - Add a tag on Tags. **Expect** the "Tag created." toast is sized to its text (about 115px wide), not a 520px bar; a long error toast still wraps inside 520px. **On fail**: `src/admin/admin.css` (`.mediashield-toast .components-snackbar` width).
 
 ## Pass criteria
 Every step's Expect holds.

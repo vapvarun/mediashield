@@ -308,6 +308,48 @@
       "guard": "tests/js/watermark.test.js (a long text wraps inside the player's padding)",
       "added": "2026-12-16",
       "proven_failing_on": "1.4.5 (single line wider than the player)"
+    },
+    {
+      "card": "10598114948",
+      "title": "A trashed video showed the Ready status in the Videos list",
+      "guard": "tests/unit/TrashStatusTest.php",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (status read ignored the trash post status)"
+    },
+    {
+      "card": "10598119587",
+      "title": "The Trash view had no Delete permanently, so trashed videos could not be removed from MediaShield's screen",
+      "guard": "audit/journeys/admin/admin-lists.md step 6 (card:10598119587); tests/unit/TrashStatusTest.php",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (Trash rows offered Edit and Restore only)"
+    },
+    {
+      "card": "10585699331",
+      "title": "Preview showed a blank player for self-hosted videos: it used the raw stored file address the stream gate refuses",
+      "guard": "tests/unit/StreamRefreshAccessTest.php (test_editor_previews_a_draft, test_editor_previews_a_file_link)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (raw source URL), 55028f3 (file link got 404)"
+    },
+    {
+      "card": "10598118790",
+      "title": "The video Preview modal title sat flush against the left edge",
+      "guard": "audit/journeys/admin/admin-lists.md step 7 (card:10598118790)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (no inline padding on the modal header)"
+    },
+    {
+      "card": "10598142631",
+      "title": "Draft playlists did not appear in the Playlists list",
+      "guard": "audit/journeys/admin/admin-lists.md step 8 (card:10598142631)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (list asked for published playlists only)"
+    },
+    {
+      "card": "10598152220",
+      "title": "A short success toast was a 520px-wide black bar",
+      "guard": "audit/journeys/admin/admin-lists.md step 9 (card:10598152220)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (snackbar stretched to the lane width)"
     }
   ]
 }
