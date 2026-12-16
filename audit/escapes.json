@@ -245,6 +245,27 @@
       "guard": "audit/journeys/admin/admin-menu-groups.md step 5 (card:10573079081)",
       "added": "2026-12-04",
       "proven_failing_on": "d1ebc2d (QA first-hour break-it walk: no Try again, range change sent no request)"
+    },
+    {
+      "card": "10603039393",
+      "title": "On a phone held sideways the page player was sized by width only, so its control bar and fullscreen button sat below the screen",
+      "guard": "audit/journeys/customer/player-owner-audit.md step 9 (card:10603039393)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (844x390: player 814x458, fullscreen bottom at ~775)"
+    },
+    {
+      "card": "10574688688",
+      "title": "The mini-player's close button covered Vimeo's and Wistia's own fullscreen control in the top corner",
+      "guard": "audit/journeys/customer/player-owner-audit.md step 10 (card:10574688688)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (close button inside the player's top corner at 200px)"
+    },
+    {
+      "card": "10603368617",
+      "title": "A host running wpautop after shortcodes (LearnDash lessons) wrapped the player's canvas and button in <p>/<br>, leaving a black strip under the video",
+      "guard": "tests/unit/PlayerSurvivesAutopTest.php",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 renderers (test: 1 and 5 layout tags added)"
     }
   ]
 }
