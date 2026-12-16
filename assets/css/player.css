@@ -266,6 +266,14 @@ iframe.ms-player-target {
 	}
 }
 
+/* A host that runs wpautop() after shortcodes (LearnDash lessons, page
+   builders) wraps the canvas and the fullscreen button in <p>. Its box goes,
+   so they sit on the player as before, with no strip under the video
+   (Basecamp 10603368617). */
+.ms-protected-player > p {
+	display: contents;
+}
+
 /* Watermark canvas overlay */
 .ms-watermark-canvas {
 	position: absolute;

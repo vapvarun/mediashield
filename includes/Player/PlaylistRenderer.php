@@ -187,7 +187,7 @@ class PlaylistRenderer {
 	</div>
 </div>
 		<?php
-		return (string) ob_get_clean();
+		return Renderer::autop_safe( (string) ob_get_clean() );
 	}
 
 	/**
