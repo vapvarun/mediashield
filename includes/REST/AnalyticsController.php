@@ -572,7 +572,7 @@ class AnalyticsController extends WP_REST_Controller {
 					'video_id'      => (int) $row->video_id,
 					'video_title'   => sanitize_text_field( \MediaShield\Support\Text::plain( (string) $row->video_title ) ),
 					'user_id'       => (int) $row->user_id,
-					'user_name'     => self::viewer_name( (int) $row->user_id, $row->user_name ),
+					'user_name'     => \MediaShield\Support\Text::viewer_name( (int) $row->user_id, $row->user_name ),
 					'milestone_pct' => (int) $row->milestone_pct,
 					'reached_at'    => self::utc_marked( $row->reached_at ),
 				);
@@ -653,7 +653,7 @@ class AnalyticsController extends WP_REST_Controller {
 			function ( $row ) {
 				return array(
 					'user_id'        => (int) $row->user_id,
-					'display_name'   => self::viewer_name( (int) $row->user_id, $row->display_name ),
+					'display_name'   => \MediaShield\Support\Text::viewer_name( (int) $row->user_id, $row->display_name ),
 					'email'          => sanitize_email( $row->user_email ),
 					'videos_watched' => (int) $row->videos_watched,
 					'avg_completion' => round( (float) $row->avg_completion, 1 ),
@@ -723,7 +723,7 @@ class AnalyticsController extends WP_REST_Controller {
 				'videos_watched' => $counts ? (int) $counts->videos : 0,
 				'user'     => array(
 					'id'           => $user_id,
-					'display_name' => self::viewer_name( $user_id, $user ? $user->display_name : null ),
+					'display_name' => \MediaShield\Support\Text::viewer_name( $user_id, $user ? $user->display_name : null ),
 					'email'        => $user ? sanitize_email( $user->user_email ) : '',
 				),
 				// Tags this member got at milestones (MilestoneTracker), once
@@ -885,23 +885,6 @@ class AnalyticsController extends WP_REST_Controller {
 	}
 
 	/**
-	 * The name every analytics screen shows for a viewer: their display name,
-	 * "Deleted member" once the account is gone (their history stays), or
-	 * "Guest" for a logged-out viewer. One rule, so the Dashboard, Milestones
-	 * and Students never disagree (Basecamp 10611723293).
-	 *
-	 * @param int         $user_id      Viewer id; 0 for a guest.
-	 * @param string|null $display_name The users table name, null when the account is gone.
-	 * @return string Plain text.
-	 */
-	private static function viewer_name( int $user_id, ?string $display_name ): string {
-		if ( null !== $display_name ) {
-			return sanitize_text_field( \MediaShield\Support\Text::plain( $display_name ) );
-		}
-		return $user_id > 0 ? __( 'Deleted member', 'mediashield' ) : __( 'Guest', 'mediashield' );
-	}
-
-	/**
 	 * A UTC datetime shown in the site's timezone.
 	 *
 	 * @param string $utc_datetime MySQL datetime in UTC.
@@ -966,7 +949,7 @@ class AnalyticsController extends WP_REST_Controller {
 					'video_id'       => (int) $row->video_id,
 					'video_title'    => sanitize_text_field( \MediaShield\Support\Text::plain( (string) $row->video_title ) ),
 					'user_id'        => (int) $row->user_id,
-					'user_name'      => self::viewer_name( (int) $row->user_id, $row->user_name ),
+					'user_name'      => \MediaShield\Support\Text::viewer_name( (int) $row->user_id, $row->user_name ),
 					'milestone_pct'  => (int) $row->milestone_pct,
 					'reached_at'     => (string) $row->reached_at, // raw UTC for clients that prefer ISO
 					'reached_at_fmt' => self::local_datetime( (string) $row->reached_at ),
