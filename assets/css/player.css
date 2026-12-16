@@ -1572,3 +1572,12 @@ video.ms-playlist-item-thumb {
 		line-height: 40px;
 	}
 }
+
+/* At 320px a 16:9 player is about 180px tall: the guest line repeats what
+   the Log in button says, so it gives the button its room (Basecamp
+   10598117190). */
+@media (max-width: 360px) {
+	.ms-login-message .ms-login-sub {
+		display: none;
+	}
+}
