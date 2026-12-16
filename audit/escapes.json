@@ -350,6 +350,62 @@
       "guard": "audit/journeys/admin/admin-lists.md step 9 (card:10598152220)",
       "added": "2026-12-16",
       "proven_failing_on": "1.4.5 (snackbar stretched to the lane width)"
+    },
+    {
+      "card": "10585811809",
+      "title": "Milestones analytics REST threw a division-by-zero fatal on per_page=0 or a non-numeric value",
+      "guard": "tests/unit/RestPagingArgsTest.php",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (500 on per_page=0)"
+    },
+    {
+      "card": "10585812089",
+      "title": "Milestones analytics REST page=0 counted rows but returned none",
+      "guard": "tests/unit/RestPagingArgsTest.php (test_page_zero_returns_the_rows_it_counts)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (X-WP-Total > 0, empty body)"
+    },
+    {
+      "card": "10585812528",
+      "title": "Dashboard milestone badge had no colour for a custom percentage, so white text sat on white",
+      "guard": "audit/journeys/admin/settings-milestones-wizard.md step 1 (card:10585812528)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (90% row unreadable on the Dashboard)"
+    },
+    {
+      "card": "10585812849",
+      "title": "The Milestones upsell listed tagging as Pro-only although Free tags viewers",
+      "guard": "audit/journeys/admin/settings-milestones-wizard.md step 2 (card:10585812849)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (old upsell string)"
+    },
+    {
+      "card": "10610279555",
+      "title": "Owner screens used Title Case labels, em dashes and a fixed plural for the mid-roll count",
+      "guard": "audit/journeys/admin/settings-milestones-wizard.md step 3 (card:10610279555); bin/coding-rules-check.sh Rule 4",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (em dashes in labels and plugin description)"
+    },
+    {
+      "card": "10584935525",
+      "title": "Protection options stayed editable with Protect videos off, implying they still applied",
+      "guard": "audit/journeys/admin/settings-milestones-wizard.md step 4 (card:10584935525)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (level picker and toggles shown while off)"
+    },
+    {
+      "card": "10584892092",
+      "title": "Upload a file instead left the Setup Wizard and the First video step never completed",
+      "guard": "audit/journeys/admin/settings-milestones-wizard.md step 5 (card:10584892092)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (same-tab navigation away from the wizard)"
+    },
+    {
+      "card": "10594957007",
+      "title": "Video ads filled pre-roll and mid-roll breaks in rotation; an ad could not be kept to one kind of break",
+      "guard": "tests/unit/AdSlotKindsTest.php",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (round-robin over every break)"
     }
   ]
 }
