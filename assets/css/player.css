@@ -931,6 +931,15 @@ iframe.ms-player-target {
 	justify-content: center;
 }
 
+/* In the mini-player the close button sits just above it, on the page, so
+   it never covers a platform's own controls in the top corner: Vimeo and
+   Wistia put fullscreen there at this size (Basecamp 10574688688). */
+.ms-sticky-player > .ms-sticky-close {
+	top: auto;
+	bottom: calc(100% + var(--ms-space-1, 4px));
+	inset-inline-end: 0;
+}
+
 /* Touch / coarse-pointer devices: restore the 40px tap-target minimum so
    thumb taps land comfortably (WCAG 2.5.5). Pointer-feature query is
    widely supported and falls back gracefully where unsupported. */
@@ -1106,6 +1115,13 @@ iframe.ms-player-target {
 		width: 200px;
 		bottom: 10px;
 		right: 10px;
+	}
+
+	/* A 200px mini-player keeps play, seek, mute and fullscreen inside it;
+	   time and the menus wait for the page player (Basecamp 10574688688). */
+	.ms-sticky-player .ms-controls__time,
+	.ms-sticky-player .ms-menu-control {
+		display: none;
 	}
 }
 
