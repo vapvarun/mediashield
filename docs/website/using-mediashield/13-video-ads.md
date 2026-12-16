@@ -40,6 +40,10 @@ If you sell sponsorship or show house promotions, ads can play inside the same p
 
 MediaShield plans one slot for the pre-roll and one for each mid-roll. If you have fewer creatives than slots, the remaining slots stay empty. There is no post-roll control in the screen.
 
+## Keep an ad to one kind of break
+
+With WB Ad Manager Pro 3.2.1 or later, each video ad has **Plays in** (under **Allow skip after** on the ad's edit screen): **Any ad break**, **Pre-roll only** or **Mid-roll only**. A pre-roll slot takes an ad set to Pre-roll only first, then one set to Any ad break; mid-roll slots work the same way. A break no ad may fill is skipped, and the other breaks stay where they are. With an older WB Ad Manager Pro, every ad can play in any break.
+
 ## What viewers see
 
 "Advertisement", an "Ad - Ns" countdown and a Skip Ad button (or "Skip in Ns") on the player. Ads count through WB Ad Manager's own tracking.

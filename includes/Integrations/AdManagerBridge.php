@@ -163,11 +163,11 @@ class AdManagerBridge {
 			);
 		}
 
-		$filled = $this->fill_slots( $ads, count( $slots ) );
+		$filled = $this->fill_slots( $ads, array_column( $slots, 'type' ) );
 
 		foreach ( $slots as $i => $slot ) {
 			if ( ! isset( $filled[ $i ] ) ) {
-				break; // Fewer creatives than slots — the rest stay empty.
+				continue; // Nothing may fill this break; the later ones keep their place.
 			}
 			$breaks[] = $this->to_break( $slot['type'], $slot['at'], $filled[ $i ] );
 		}
@@ -185,11 +185,17 @@ class AdManagerBridge {
 	 * ignored on this surface, and that one creative was repeated into every
 	 * slot regardless of whether its impression cap could cover them.
 	 *
-	 * @param array $ads   Ordered creative pool.
-	 * @param int   $count Slots to fill.
+	 * WB Ad Manager Pro 3.2.1+ (SLOT_KINDS) takes each slot's kind, so a
+	 * pre-roll-only ad plays only as the pre-roll and a mid-roll-only ad only
+	 * in a mid-roll ("Plays in" on the ad; Basecamp 10594957007). The result
+	 * is keyed by slot index, with gaps where nothing may play.
+	 *
+	 * @param array    $ads   Ordered creative pool.
+	 * @param string[] $kinds Kind of each slot in order: pre | mid | post.
 	 * @return array<int,array<string,mixed>>
 	 */
-	private function fill_slots( array $ads, $count ) {
+	private function fill_slots( array $ads, array $kinds ) {
+		$count = count( $kinds );
 		if ( $count < 1 || empty( $ads ) ) {
 			return array();
 		}
@@ -201,7 +207,8 @@ class AdManagerBridge {
 		$resolver = '\WBAM_Pro\Modules\AdTypes\Video_Ad_Resolver';
 
 		if ( class_exists( $resolver ) && is_callable( array( $resolver, 'fill_slots' ) ) ) {
-			return $resolver::fill_slots( $ads, $count, 'mediashield_video' );
+			// A post-roll has no kind of its own: WB Ad Manager reads it as 'any'.
+			return $resolver::fill_slots( $ads, defined( $resolver . '::SLOT_KINDS' ) ? $kinds : $count, 'mediashield_video' );
 		}
 
 		// Older WB Ad Manager Pro without slot filling: one creative per slot,
