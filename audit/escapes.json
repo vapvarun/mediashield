@@ -273,6 +273,41 @@
       "guard": "tests/js/player-states.test.js (Wistia with no poster: the resume chip stays above the platform bar)",
       "added": "2026-12-16",
       "proven_failing_on": "b1dfb66 (chip got ms-resume-chip--low under a clear cover)"
+    },
+    {
+      "card": "10598117190",
+      "title": "On a phone the login overlay ran past the player: a theme's prose line-height (Reign) sized its lines and the Log in button fell below the player at 375 and 320",
+      "guard": "audit/journeys/customer/player-owner-audit.md step 11 (card:10598117190)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 and b1dfb66 at 320 (QA: Log in at 395-435 in a player ending at 401)"
+    },
+    {
+      "card": "10607321160",
+      "title": "A long unbroken word in the login or access-denied text ran past the player's edges",
+      "guard": "audit/journeys/customer/player-owner-audit.md step 12 (card:10607321160)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (120-character text overflowed the 315px box at 375)"
+    },
+    {
+      "card": "10607263590",
+      "title": "A guest saw a membership line that did not say how to get in; it now reads Already a member? Log in to continue.",
+      "guard": "tests/js/player-states.test.js (logged out: message, who it is for, Log in, focus left alone)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (old guest line)"
+    },
+    {
+      "card": "10578823713",
+      "title": "The watermark was blurry on high-density phone screens: the canvas was drawn at CSS size",
+      "guard": "tests/js/watermark.test.js (the canvas is drawn at the screen's pixel density)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (canvas 330x186 at DPR 3)"
+    },
+    {
+      "card": "10607286901",
+      "title": "A long custom watermark text ran out of the player instead of wrapping",
+      "guard": "tests/js/watermark.test.js (a long text wraps inside the player's padding)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (single line wider than the player)"
     }
   ]
 }
