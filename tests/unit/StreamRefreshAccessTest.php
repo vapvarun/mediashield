@@ -85,6 +85,47 @@ class StreamRefreshAccessTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Basecamp 10585699331 (1.4.6): Preview on the Videos screen plays a draft
+	 * for someone who can edit it. Fails before the fix: 404 for the editor.
+	 * The stream gate admits the same editor through the signed token.
+	 */
+	public function test_editor_previews_a_draft(): void {
+		$editor = self::factory()->user->create( array( 'role' => 'editor' ) );
+		wp_set_current_user( $editor );
+		wp_update_post( array( 'ID' => $this->video, 'post_status' => 'draft' ) );
+
+		$this->assertSame( 200, $this->refresh( $this->video )->get_status() );
+
+		wp_set_current_user( 0 );
+		$stream = new WP_REST_Request( 'GET', "/mediashield/v1/stream/{$this->video}" );
+		$stream->set_param( 'video_id', $this->video );
+		$stream->set_param( 'ms_token', \MediaShield\Embed\EmbedLink::token( $this->video, $editor, \MediaShield\Embed\EmbedLink::STREAM_TTL ) );
+		$this->assertTrue( ( new \MediaShield\REST\StreamController() )->stream_permissions_check( $stream ) );
+
+		$guest = new WP_REST_Request( 'GET', "/mediashield/v1/stream/{$this->video}" );
+		$guest->set_param( 'video_id', $this->video );
+		$this->assertSame( 404, ( new \MediaShield\REST\StreamController() )->stream_permissions_check( $guest )->get_error_data()['status'] ?? 0 );
+	}
+
+	/**
+	 * Basecamp 10585699331 follow-up (1.4.6): a self-hosted video added as a
+	 * file link has no signed stream, and the page plays its link. Preview
+	 * asked this route, got 404 and showed an error. Fails before the fix.
+	 */
+	public function test_editor_previews_a_file_link(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$link = 'https://cdn.example.org/lesson.mp4';
+		$id   = self::factory()->post->create( array( 'post_type' => 'mediashield_video', 'post_status' => 'draft' ) );
+		update_post_meta( $id, '_ms_platform', 'self' );
+		update_post_meta( $id, '_ms_source_url', $link );
+
+		$res = $this->refresh( $id );
+
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertSame( $link, $res->get_data()['url'] );
+	}
+
+	/**
 	 * Fails before the fix: a draft video got a fresh address. Refused as not
 	 * found since BC#10499264493, the same answer as an unknown id.
 	 */

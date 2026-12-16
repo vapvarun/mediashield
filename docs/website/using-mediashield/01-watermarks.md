@@ -21,7 +21,7 @@ Details worth knowing:
 - **On narrow players the IP is dropped.** When the player is under 640 px wide - phones, and small columns on desktop - an IP you turned on is left out so the text stays readable.
 - **Guests are labelled "Guest".** If you have turned Require Login off, an anonymous viewer's watermark reads "Guest", plus their IP when you show IPs. Only a logged-in viewer can be named.
 
-MediaShield Pro extends the watermark to 7 configurable fields: display name, email, IP address, user ID, timestamp, site name, and custom text. A new Pro install starts with the display name only; Email and IP Address are boxes you tick, with the same privacy note. A site that saved its fields keeps them.
+MediaShield Pro extends the watermark to 7 configurable fields: display name, email, IP address, user ID, timestamp, site name, and custom text. A new Pro install starts with the display name only; Email and IP Address are boxes you tick, with the same privacy note. A site that saved its fields keeps them. With Pro, these fields sit inside the one Watermark card under "Show on the video", with no separate "Watermark fields" card. Custom text is a multi-line box; its help reads "Shown after the viewer's details."
 
 ## How to configure the watermark
 
@@ -31,7 +31,7 @@ Go to **MediaShield > Settings > Watermark**:
 
 **Color** - The watermark text color, default white. Choose a color that is readable against your typical video content. If your videos tend to be dark, white works well. If they tend to be light, a dark color is better.
 
-**Position Swap Interval** - How many seconds the watermark stays in one position, in whole seconds from 1 up. Default is 30. A decimal such as 1.5 is not saved, and the screen says so. Shorter intervals (10-15 seconds) make the watermark harder to crop out of a recording because it covers more of the frame over time.
+**Move the watermark every (seconds)** - How many seconds the watermark stays in one position, in whole seconds from 1 up. Default is 30. A decimal such as 1.5 is not saved, and the screen says so. Shorter intervals (10-15 seconds) make the watermark harder to crop out of a recording because it covers more of the frame over time.
 
 **Keep the watermark at the edges** - Off by default. When on, the watermark moves between the corners only, off the centre of the video, which suits lessons where the centre of the frame matters. On a short player, such as a phone, a long watermark can still reach towards the middle.
 
@@ -51,12 +51,12 @@ The watermark is entirely client-side. No video re-encoding is required. It does
 The watermark renders on videos at **Standard** or **Strict** protection level only. It does not appear at None or Basic, because those levels never start a watch session, and the watermark is drawn once the session hands the player the viewer's details.
 
 To see the watermark:
-- Settings > General > Default Protection Level set to Standard or higher, OR
-- The individual video's Protection Level set to Standard or higher
+- Settings > General > Default Protection level set to Standard or higher, OR
+- The individual video's Protection level set to Standard or higher
 
 ## What viewers see
 
-Viewers see their display name as text over the video (and their email and IP address if you turned them on), moving to a new position at the swap interval you set. Guests see "Guest".
+Viewers see their display name as text over the video (and their email and IP address if you turned them on), moving to a new position at the interval you set under **Move the watermark every (seconds)**. Guests see "Guest".
 
 ## Honest limits
 

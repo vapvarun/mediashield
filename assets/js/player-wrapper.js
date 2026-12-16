@@ -203,7 +203,7 @@
 						target.appendChild( iframe );
 					}
 					if ( typeof console !== 'undefined' && console.warn ) {
-						console.warn( 'MediaShield: Vimeo Player SDK failed to load — falling back to raw iframe, watch tracking is disabled.', err );
+						console.warn( 'MediaShield: Vimeo Player SDK failed to load. Falling back to raw iframe, watch tracking is disabled.', err );
 					}
 					if ( adapter._readyCb ) adapter._readyCb();
 				} );
@@ -2352,7 +2352,7 @@
 		// Who it is for, so the viewer knows logging in is the way in.
 		var sub = document.createElement( 'p' );
 		sub.className = 'ms-login-sub';
-		sub.textContent = t( 'loginSub', 'It is for members of this site.' );
+		sub.textContent = t( 'loginSub', 'Already a member? Log in to continue.' );
 
 		message.appendChild( text );
 		message.appendChild( sub );
@@ -2462,9 +2462,11 @@
 		var bar = el.querySelector( '.ms-controls' );
 		if ( bar && bar.offsetHeight ) {
 			chip.style.bottom = ( bar.offsetHeight + 8 ) + 'px';
-		} else if ( cover ) {
-			// The poster hides the platform's bar until play: sit low, clear
-			// of the poster's play mark (a phone player is only 186px tall).
+		} else if ( cover && ! cover.classList.contains( 'ms-iframe-poster--clear' ) ) {
+			// A Featured Image poster hides the platform's bar until play: sit
+			// low, clear of the poster's play mark (a phone player is only
+			// 186px tall). A clear cover shows the platform's bar through it,
+			// so the default height above that bar stays (Basecamp 10611676521).
 			chip.classList.add( 'ms-resume-chip--low' );
 		}
 		el.appendChild( chip );

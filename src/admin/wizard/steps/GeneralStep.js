@@ -42,7 +42,7 @@ export default function GeneralStep( { onSave, initialData } ) {
 			<div className="ms-wizard__step-header">
 				<Icon name="admin-generic" className="ms-wizard__step-icon" />
 				<div>
-					<h2>{ __( 'General Settings', 'mediashield' ) }</h2>
+					<h2>{ __( 'General settings', 'mediashield' ) }</h2>
 					<p>{ __( 'How your videos are protected and who can watch them.', 'mediashield' ) }</p>
 				</div>
 			</div>

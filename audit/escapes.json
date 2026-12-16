@@ -245,6 +245,181 @@
       "guard": "audit/journeys/admin/admin-menu-groups.md step 5 (card:10573079081)",
       "added": "2026-12-04",
       "proven_failing_on": "d1ebc2d (QA first-hour break-it walk: no Try again, range change sent no request)"
+    },
+    {
+      "card": "10603039393",
+      "title": "On a phone held sideways the page player was sized by width only, so its control bar and fullscreen button sat below the screen",
+      "guard": "audit/journeys/customer/player-owner-audit.md step 9 (card:10603039393)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (844x390: player 814x458, fullscreen bottom at ~775)"
+    },
+    {
+      "card": "10574688688",
+      "title": "The mini-player's close button covered Vimeo's and Wistia's own fullscreen control in the top corner",
+      "guard": "audit/journeys/customer/player-owner-audit.md step 10 (card:10574688688)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (close button inside the player's top corner at 200px)"
+    },
+    {
+      "card": "10603368617",
+      "title": "A host running wpautop after shortcodes (LearnDash lessons) wrapped the player's canvas and button in <p>/<br>, leaving a black strip under the video",
+      "guard": "tests/unit/PlayerSurvivesAutopTest.php",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 renderers (test: 1 and 5 layout tags added)"
+    },
+    {
+      "card": "10611676521",
+      "title": "On an embed with no poster image the resume chip dropped onto the platform's own play button and timeline (Wistia, Vimeo)",
+      "guard": "tests/js/player-states.test.js (Wistia with no poster: the resume chip stays above the platform bar)",
+      "added": "2026-12-16",
+      "proven_failing_on": "b1dfb66 (chip got ms-resume-chip--low under a clear cover)"
+    },
+    {
+      "card": "10598117190",
+      "title": "On a phone the login overlay ran past the player: a theme's prose line-height (Reign) sized its lines and the Log in button fell below the player at 375 and 320",
+      "guard": "audit/journeys/customer/player-owner-audit.md step 11 (card:10598117190)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 and b1dfb66 at 320 (QA: Log in at 395-435 in a player ending at 401)"
+    },
+    {
+      "card": "10607321160",
+      "title": "A long unbroken word in the login or access-denied text ran past the player's edges",
+      "guard": "audit/journeys/customer/player-owner-audit.md step 12 (card:10607321160)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (120-character text overflowed the 315px box at 375)"
+    },
+    {
+      "card": "10607263590",
+      "title": "A guest saw a membership line that did not say how to get in; it now reads Already a member? Log in to continue.",
+      "guard": "tests/js/player-states.test.js (logged out: message, who it is for, Log in, focus left alone)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (old guest line)"
+    },
+    {
+      "card": "10578823713",
+      "title": "The watermark was blurry on high-density phone screens: the canvas was drawn at CSS size",
+      "guard": "tests/js/watermark.test.js (the canvas is drawn at the screen's pixel density)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (canvas 330x186 at DPR 3)"
+    },
+    {
+      "card": "10607286901",
+      "title": "A long custom watermark text ran out of the player instead of wrapping",
+      "guard": "tests/js/watermark.test.js (a long text wraps inside the player's padding)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (single line wider than the player)"
+    },
+    {
+      "card": "10598114948",
+      "title": "A trashed video showed the Ready status in the Videos list",
+      "guard": "tests/unit/TrashStatusTest.php",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (status read ignored the trash post status)"
+    },
+    {
+      "card": "10598119587",
+      "title": "The Trash view had no Delete permanently, so trashed videos could not be removed from MediaShield's screen",
+      "guard": "audit/journeys/admin/admin-lists.md step 6 (card:10598119587); tests/unit/TrashStatusTest.php",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (Trash rows offered Edit and Restore only)"
+    },
+    {
+      "card": "10585699331",
+      "title": "Preview showed a blank player for self-hosted videos: it used the raw stored file address the stream gate refuses",
+      "guard": "tests/unit/StreamRefreshAccessTest.php (test_editor_previews_a_draft, test_editor_previews_a_file_link)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (raw source URL), 55028f3 (file link got 404)"
+    },
+    {
+      "card": "10598118790",
+      "title": "The video Preview modal title sat flush against the left edge",
+      "guard": "audit/journeys/admin/admin-lists.md step 7 (card:10598118790)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (no inline padding on the modal header)"
+    },
+    {
+      "card": "10598142631",
+      "title": "Draft playlists did not appear in the Playlists list",
+      "guard": "audit/journeys/admin/admin-lists.md step 8 (card:10598142631)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (list asked for published playlists only)"
+    },
+    {
+      "card": "10598152220",
+      "title": "A short success toast was a 520px-wide black bar",
+      "guard": "audit/journeys/admin/admin-lists.md step 9 (card:10598152220)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (snackbar stretched to the lane width)"
+    },
+    {
+      "card": "10585811809",
+      "title": "Milestones analytics REST threw a division-by-zero fatal on per_page=0 or a non-numeric value",
+      "guard": "tests/unit/RestPagingArgsTest.php",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (500 on per_page=0)"
+    },
+    {
+      "card": "10585812089",
+      "title": "Milestones analytics REST page=0 counted rows but returned none",
+      "guard": "tests/unit/RestPagingArgsTest.php (test_page_zero_returns_the_rows_it_counts)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (X-WP-Total > 0, empty body)"
+    },
+    {
+      "card": "10585812528",
+      "title": "Dashboard milestone badge had no colour for a custom percentage, so white text sat on white",
+      "guard": "audit/journeys/admin/settings-milestones-wizard.md step 1 (card:10585812528)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (90% row unreadable on the Dashboard)"
+    },
+    {
+      "card": "10585812849",
+      "title": "The Milestones upsell listed tagging as Pro-only although Free tags viewers",
+      "guard": "audit/journeys/admin/settings-milestones-wizard.md step 2 (card:10585812849)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (old upsell string)"
+    },
+    {
+      "card": "10610279555",
+      "title": "Owner screens used Title Case labels, em dashes and a fixed plural for the mid-roll count",
+      "guard": "audit/journeys/admin/settings-milestones-wizard.md step 3 (card:10610279555); bin/coding-rules-check.sh Rule 4",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (em dashes in labels and plugin description)"
+    },
+    {
+      "card": "10584935525",
+      "title": "Protection options stayed editable with Protect videos off, implying they still applied",
+      "guard": "audit/journeys/admin/settings-milestones-wizard.md step 4 (card:10584935525)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (level picker and toggles shown while off)"
+    },
+    {
+      "card": "10584892092",
+      "title": "Upload a file instead left the Setup Wizard and the First video step never completed",
+      "guard": "audit/journeys/admin/settings-milestones-wizard.md step 5 (card:10584892092)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (same-tab navigation away from the wizard)"
+    },
+    {
+      "card": "10594957007",
+      "title": "Video ads filled pre-roll and mid-roll breaks in rotation; an ad could not be kept to one kind of break",
+      "guard": "tests/unit/AdSlotKindsTest.php",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (round-robin over every break)"
+    },
+    {
+      "card": "10611743323",
+      "title": "Deleting a video left the poster MediaShield generated for it in the Media Library, because the upload screen's poster never carried the made-by-MediaShield mark",
+      "guard": "tests/unit/VideoDeleteRemovesPosterTest.php (test_poster_made_on_the_upload_screen_is_deleted and 4 more)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 and 8f56d71 (upload poster unmarked, survived Delete permanently)"
+    },
+    {
+      "card": "10611723293",
+      "title": "A deleted member showed as Guest on the Dashboard and User #id on Milestones",
+      "guard": "tests/unit/PlainTextNamesTest.php (test_deleted_member_has_one_label_everywhere)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (Guest on Dashboard, empty name on Milestones)"
     }
   ]
 }

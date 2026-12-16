@@ -17,7 +17,7 @@ The right people watch and nobody else, without creating a separate page or site
 
 1. Go to **MediaShield > Settings > General**.
 2. Turn **Require Login** on (the default).
-3. Optional: change **Login Overlay Text** and **Login Button Text** under Login and Access Messages.
+3. Optional: change **Login overlay text** and **Login button text** under Login and Access Messages.
 
 Visitors who are not logged in see your message and a login button instead of the player. The button returns them to the same page after login.
 
@@ -33,7 +33,7 @@ To let guests watch only some videos, such as free-preview lessons in a course, 
 2. In **Video Settings**, choose a role under **Restrict to Role**.
 3. Click **Update**.
 
-The match is exact. A video for `subscriber` is not watchable by an editor. Logged-in people without the role see **Access Denied Text**. Logged-out visitors see the login message.
+The match is exact. A video for `subscriber` is not watchable by an editor. Logged-in people without the role see **Access denied text**. Logged-out visitors see the login message.
 
 ## Allow only your own websites to embed
 
@@ -50,11 +50,11 @@ Free has no built-in membership connector. Use the `mediashield_can_watch` filte
 
 ## What viewers see
 
-A viewer who fails a check sees your **Access Denied Text** or the login prompt instead of the video. On another website that is not on your list, the video does not play.
+A viewer who fails a check sees your **Access denied text** or the login prompt instead of the video. On another website that is not on your list, the video does not play.
 
 ## Check it worked
 
-Log in as a user without the role and open the page. You should see the Access Denied Text and no video.
+Log in as a user without the role and open the page. You should see the Access denied text and no video.
 
 ## Next steps
 

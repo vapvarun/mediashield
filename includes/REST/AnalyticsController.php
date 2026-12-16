@@ -536,8 +536,8 @@ class AnalyticsController extends WP_REST_Controller {
 	public function get_milestones( WP_REST_Request $request ): WP_REST_Response {
 		global $wpdb;
 
-		$per_page = $request->get_param( 'per_page' );
-		$page     = $request->get_param( 'page' );
+		$per_page = min( 100, max( 1, (int) $request->get_param( 'per_page' ) ) );
+		$page     = max( 1, (int) $request->get_param( 'page' ) );
 		$video_id = $request->get_param( 'video_id' );
 		$offset   = ( $page - 1 ) * $per_page;
 
@@ -572,7 +572,7 @@ class AnalyticsController extends WP_REST_Controller {
 					'video_id'      => (int) $row->video_id,
 					'video_title'   => sanitize_text_field( \MediaShield\Support\Text::plain( (string) $row->video_title ) ),
 					'user_id'       => (int) $row->user_id,
-					'user_name'     => sanitize_text_field( \MediaShield\Support\Text::plain( (string) $row->user_name ) ),
+					'user_name'     => \MediaShield\Support\Text::viewer_name( (int) $row->user_id, $row->user_name ),
 					'milestone_pct' => (int) $row->milestone_pct,
 					'reached_at'    => self::utc_marked( $row->reached_at ),
 				);
@@ -596,8 +596,8 @@ class AnalyticsController extends WP_REST_Controller {
 	public function get_users( WP_REST_Request $request ): WP_REST_Response {
 		global $wpdb;
 
-		$per_page = $request->get_param( 'per_page' );
-		$page     = $request->get_param( 'page' );
+		$per_page = min( 100, max( 1, (int) $request->get_param( 'per_page' ) ) );
+		$page     = max( 1, (int) $request->get_param( 'page' ) );
 		$search   = $request->get_param( 'search' );
 		$offset   = ( $page - 1 ) * $per_page;
 
@@ -653,7 +653,7 @@ class AnalyticsController extends WP_REST_Controller {
 			function ( $row ) {
 				return array(
 					'user_id'        => (int) $row->user_id,
-					'display_name'   => sanitize_text_field( \MediaShield\Support\Text::plain( (string) $row->display_name ) ),
+					'display_name'   => \MediaShield\Support\Text::viewer_name( (int) $row->user_id, $row->display_name ),
 					'email'          => sanitize_email( $row->user_email ),
 					'videos_watched' => (int) $row->videos_watched,
 					'avg_completion' => round( (float) $row->avg_completion, 1 ),
@@ -723,7 +723,7 @@ class AnalyticsController extends WP_REST_Controller {
 				'videos_watched' => $counts ? (int) $counts->videos : 0,
 				'user'     => array(
 					'id'           => $user_id,
-					'display_name' => $user ? sanitize_text_field( \MediaShield\Support\Text::plain( $user->display_name ) ) : '',
+					'display_name' => \MediaShield\Support\Text::viewer_name( $user_id, $user ? $user->display_name : null ),
 					'email'        => $user ? sanitize_email( $user->user_email ) : '',
 				),
 				// Tags this member got at milestones (MilestoneTracker), once
@@ -884,6 +884,13 @@ class AnalyticsController extends WP_REST_Controller {
 		return $utc_datetime . ' UTC';
 	}
 
+	/**
+	 * A UTC datetime shown in the site's timezone.
+	 *
+	 * @param string $utc_datetime MySQL datetime in UTC.
+	 * @param string $format       Optional date format.
+	 * @return string
+	 */
 	private static function local_datetime( string $utc_datetime, string $format = '' ): string {
 		if ( '' === $utc_datetime ) {
 			return '';
@@ -942,7 +949,7 @@ class AnalyticsController extends WP_REST_Controller {
 					'video_id'       => (int) $row->video_id,
 					'video_title'    => sanitize_text_field( \MediaShield\Support\Text::plain( (string) $row->video_title ) ),
 					'user_id'        => (int) $row->user_id,
-					'user_name'      => sanitize_text_field( \MediaShield\Support\Text::plain( (string) ( $row->user_name ?? __( 'Guest', 'mediashield' ) ) ) ),
+					'user_name'      => \MediaShield\Support\Text::viewer_name( (int) $row->user_id, $row->user_name ),
 					'milestone_pct'  => (int) $row->milestone_pct,
 					'reached_at'     => (string) $row->reached_at, // raw UTC for clients that prefer ISO
 					'reached_at_fmt' => self::local_datetime( (string) $row->reached_at ),

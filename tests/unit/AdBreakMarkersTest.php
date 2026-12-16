@@ -32,4 +32,51 @@ class AdBreakMarkersTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '"showMarkers":false', $printed );
 		$this->assertStringContainsString( '"requireFullView":true', $printed );
 	}
+
+	/**
+	 * Build a break from a creative row, as the bridge would.
+	 *
+	 * @param array $ad Creative row.
+	 * @return array|null
+	 */
+	private function to_break( array $ad ) {
+		$bridge = new AdManagerBridge();
+		$method = new \ReflectionMethod( $bridge, 'to_break' );
+
+		return $method->invoke( $bridge, 'pre', 0, $ad );
+	}
+
+	/**
+	 * WB Ad Manager 3.2.0 refuses the impression claim without the ad's view
+	 * key, so the break must carry the row's `k` through to the engine.
+	 */
+	public function test_break_carries_the_view_key(): void {
+		$break = $this->to_break(
+			array(
+				'id'        => 7,
+				'video_url' => 'https://example.test/ad.mp4',
+				'click_url' => '',
+				'k'         => 'abc123',
+			)
+		);
+
+		$this->assertSame( 'abc123', $break['k'] );
+		$this->assertSame( 7, $break['adId'] );
+	}
+
+	/**
+	 * Rows from WB Ad Manager before 3.2.0 have no key: the break gets an
+	 * empty one, which the engine does not send.
+	 */
+	public function test_break_without_a_view_key_is_empty_not_an_error(): void {
+		$break = $this->to_break(
+			array(
+				'id'        => 7,
+				'video_url' => 'https://example.test/ad.mp4',
+				'click_url' => '',
+			)
+		);
+
+		$this->assertSame( '', $break['k'] );
+	}
 }

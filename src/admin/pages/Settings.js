@@ -628,6 +628,20 @@ const Settings = () => {
 			);
 		} );
 
+	// Sections that set `inside` render inside that topic's own card, after its
+	// fields, with this page's settings (1.4.6: Pro's ad picker and watermark fields).
+	const renderInside = ( group ) => extras
+		.filter( ( x ) => x.inside === group )
+		.map( ( x ) => {
+			const Extra = x.component;
+			// The id keeps #/settings/<key> links landing on it.
+			return (
+				<div key={ x.key } id={ `mediashield-settings-${ x.key }` } className="mediashield-settings__inside">
+					<Extra settings={ settings } updateSetting={ updateSetting } />
+				</div>
+			);
+		} );
+
 	const levels = protectionLevels();
 	const legacy = Array.isArray( settings?.ms_legacy_switches ) ? settings.ms_legacy_switches : [];
 	const legacyNames = {
@@ -668,45 +682,55 @@ const Settings = () => {
 					onChange={ ( val ) => updateSetting( 'ms_enabled', val ) }
 					__nextHasNoMarginBottom
 				/>
-				{ legacy.length > 0 && (
-					<div className="mediashield-settings__rule-note" role="note">
-						<strong>{ __( 'Your site keeps its earlier protection switches.', 'mediashield' ) }</strong>{ ' ' }
-						{ sprintf(
-							/* translators: %s: the switches still on, e.g. "Hide the file address, Detect developer tools". */
-							__( 'Before this version these were site-wide switches. On your site these are on, and keep working for every protected video, so nothing changed for your members: %s. Pick a level below to use the levels instead: then hiding the file address and detecting developer tools belong to Strict.', 'mediashield' ),
-							legacy.map( ( k ) => legacyNames[ k ] || k ).join( ', ' )
-						) }
-						<div>
-							<Button variant="secondary" onClick={ () => pickLevel( settings?.ms_default_protection || 'standard' ) } __next40pxDefaultSize>
+				{ /* Off, nothing below applies: collapsed so it cannot read as
+				     still in force; the choices are kept (Basecamp 10584935525). */ }
+				{ settings && ! settings.ms_enabled ? (
+					<p className="mediashield-settings__rule-note" role="note">
+						{ __( 'Protection is off, so the protection level and the right-click and save-shortcut blocking do not apply. Turn Protect videos on to change them; your choices are kept.', 'mediashield' ) }
+					</p>
+				) : (
+					<>
+						{ legacy.length > 0 && (
+							<div className="mediashield-settings__rule-note" role="note">
+								<strong>{ __( 'Your site keeps its earlier protection switches.', 'mediashield' ) }</strong>{ ' ' }
 								{ sprintf(
-									/* translators: %s: the current protection level, e.g. Standard. */
-									__( 'Use the levels (keep %s)', 'mediashield' ),
-									levels[ settings?.ms_default_protection || 'standard' ]?.label || ''
+									/* translators: %s: the switches still on, e.g. "Hide the file address, Detect developer tools". */
+									__( 'Before this version these were site-wide switches. On your site these are on, and keep working for every protected video, so nothing changed for your members: %s. Pick a level below to use the levels instead: then hiding the file address and detecting developer tools belong to Strict.', 'mediashield' ),
+									legacy.map( ( k ) => legacyNames[ k ] || k ).join( ', ' )
 								) }
-							</Button>
-						</div>
-					</div>
+								<div>
+									<Button variant="secondary" onClick={ () => pickLevel( settings?.ms_default_protection || 'standard' ) } __next40pxDefaultSize>
+										{ sprintf(
+											/* translators: %s: the current protection level, e.g. Standard. */
+											__( 'Use the levels (keep %s)', 'mediashield' ),
+											levels[ settings?.ms_default_protection || 'standard' ]?.label || ''
+										) }
+									</Button>
+								</div>
+							</div>
+						) }
+						<LevelPicker
+							legend={ __( 'Protection level', 'mediashield' ) }
+							value={ settings?.ms_default_protection || 'standard' }
+							onChange={ pickLevel }
+							note={ __( 'Login is set once, under Who can watch, and applies at every level.', 'mediashield' ) }
+						/>
+						<ToggleControl
+							label={ __( 'Block right-click on every video', 'mediashield' ) }
+							help={ __( 'Videos at Basic, Standard or Strict always block right-click. Turn this on to block it on videos set to None as well.', 'mediashield' ) }
+							checked={ settings?.ms_block_right_click !== false }
+							onChange={ ( val ) => updateSetting( 'ms_block_right_click', val ) }
+							__nextHasNoMarginBottom
+						/>
+						<ToggleControl
+							label={ __( 'Block the save shortcut (Ctrl+S / Cmd+S)', 'mediashield' ) }
+							help={ __( 'Stops Ctrl+S (Cmd+S on a Mac) from saving the page after the viewer clicks the player. Other shortcuts, such as View Source, still work.', 'mediashield' ) }
+							checked={ !! settings?.ms_block_keyboard }
+							onChange={ ( val ) => updateSetting( 'ms_block_keyboard', val ) }
+							__nextHasNoMarginBottom
+						/>
+					</>
 				) }
-				<LevelPicker
-					legend={ __( 'Protection level', 'mediashield' ) }
-					value={ settings?.ms_default_protection || 'standard' }
-					onChange={ pickLevel }
-					note={ __( 'Login is set once, under Who can watch, and applies at every level.', 'mediashield' ) }
-				/>
-				<ToggleControl
-					label={ __( 'Block right-click on every video', 'mediashield' ) }
-					help={ __( 'Basic, Standard and Strict always block it. On: videos set to None block it too.', 'mediashield' ) }
-					checked={ settings?.ms_block_right_click !== false }
-					onChange={ ( val ) => updateSetting( 'ms_block_right_click', val ) }
-					__nextHasNoMarginBottom
-				/>
-				<ToggleControl
-					label={ __( 'Block the save shortcut (Ctrl+S / Cmd+S)', 'mediashield' ) }
-					help={ __( 'While the player has focus. Only the save shortcut: View Source and developer tools shortcuts are not blocked.', 'mediashield' ) }
-					checked={ !! settings?.ms_block_keyboard }
-					onChange={ ( val ) => updateSetting( 'ms_block_keyboard', val ) }
-					__nextHasNoMarginBottom
-				/>
 			</SectionCard>
 
 			<SectionCard
@@ -794,6 +818,8 @@ const Settings = () => {
 						</p>
 					</fieldset>
 				) }
+				{ /* Pro's fields take the place of the fieldset above, in this card (1.4.6: it was a second card). */ }
+				{ renderInside( 'watermark' ) }
 				<RangeControl
 					label={ __( 'Opacity', 'mediashield' ) }
 					value={ settings?.ms_watermark_opacity ?? 0.5 }
@@ -811,7 +837,7 @@ const Settings = () => {
 					onChange={ ( val ) => updateSetting( 'ms_watermark_color', val ) }
 				/>
 				<NumberField
-					label={ __( 'Position Swap Interval', 'mediashield' ) }
+					label={ __( 'Move the watermark every (seconds)', 'mediashield' ) }
 					help={ __( 'Seconds between watermark position changes. Moving the watermark stops a viewer cropping it out, so lower is safer and higher is less distracting.', 'mediashield' ) }
 					value={ settings?.ms_watermark_swap_interval ?? 30 }
 					onCommit={ ( val ) => updateSetting( 'ms_watermark_swap_interval', val ) }
@@ -819,14 +845,14 @@ const Settings = () => {
 				/>
 				<ToggleControl
 					label={ __( 'Keep the watermark at the edges', 'mediashield' ) }
-					help={ __( 'Keeps the watermark in the corners, off the centre of the video.', 'mediashield' ) }
+					help={ __( 'Keeps the watermark in the corners, off the center of the video.', 'mediashield' ) }
 					checked={ !! settings?.ms_watermark_edges_only }
 					onChange={ ( val ) => updateSetting( 'ms_watermark_edges_only', val ) }
 					__nextHasNoMarginBottom
 				/>
 				<ToggleControl
-					label={ __( 'Show MediaShield Badge', 'mediashield' ) }
-					help={ __( 'Off by default. Shows a small "Protected by MediaShield" label on the player, in your Brand Color, so viewers know the video is protected.', 'mediashield' ) }
+					label={ __( 'Show MediaShield badge', 'mediashield' ) }
+					help={ __( 'Off by default. Shows a small "Protected by MediaShield" label on the player, in your brand color, so viewers know the video is protected.', 'mediashield' ) }
 					checked={ !! settings?.ms_show_badge }
 					onChange={ ( val ) => updateSetting( 'ms_show_badge', val ) }
 					__nextHasNoMarginBottom
@@ -842,28 +868,28 @@ const Settings = () => {
 				description={ __( 'How the player behaves for every video.', 'mediashield' ) }
 			>
 				<ToggleControl
-					label={ __( 'Speed Control', 'mediashield' ) }
+					label={ __( 'Speed control', 'mediashield' ) }
 					help={ __( 'Show playback speed selector (0.5x to 2x) on self-hosted and Bunny videos. Platform players (YouTube, Vimeo, Wistia) use their own speed controls.', 'mediashield' ) }
 					checked={ !! settings?.ms_player_speed_control }
 					onChange={ ( val ) => updateSetting( 'ms_player_speed_control', val ) }
 					__nextHasNoMarginBottom
 				/>
 				<ToggleControl
-					label={ __( 'Keyboard Shortcuts', 'mediashield' ) }
-					help={ __( 'Space = play/pause, \u2190 \u2192 = seek 5s, \u2191 \u2193 = volume, M = mute, F = fullscreen. Only active when player is focused.', 'mediashield' ) }
+					label={ __( 'Keyboard shortcuts', 'mediashield' ) }
+					help={ __( 'Space = play/pause, \u2190 \u2192 = seek 5s, \u2191 \u2193 = volume, M = mute, F = fullscreen. They work after the viewer clicks the player.', 'mediashield' ) }
 					checked={ !! settings?.ms_player_keyboard }
 					onChange={ ( val ) => updateSetting( 'ms_player_keyboard', val ) }
 					__nextHasNoMarginBottom
 				/>
 				<ToggleControl
-					label={ __( 'Resume Playback', 'mediashield' ) }
+					label={ __( 'Resume playback', 'mediashield' ) }
 					help={ __( 'Remember where the viewer left off and offer to resume on return.', 'mediashield' ) }
 					checked={ !! settings?.ms_player_resume }
 					onChange={ ( val ) => updateSetting( 'ms_player_resume', val ) }
 					__nextHasNoMarginBottom
 				/>
 				<ToggleControl
-					label={ __( 'Prevent Skipping Ahead', 'mediashield' ) }
+					label={ __( 'Prevent skipping ahead', 'mediashield' ) }
 					help={ __( 'Stop viewers seeking past the furthest point they have watched. Rewinding stays allowed. Useful for course and compliance videos.', 'mediashield' ) }
 					checked={ !! settings?.ms_player_prevent_forward_seek }
 					onChange={ ( val ) =>
@@ -872,14 +898,14 @@ const Settings = () => {
 					__nextHasNoMarginBottom
 				/>
 				<ToggleControl
-					label={ __( 'Sticky Player', 'mediashield' ) }
+					label={ __( 'Sticky player', 'mediashield' ) }
 					help={ __( 'Float the player in a corner when the viewer scrolls past it.', 'mediashield' ) }
 					checked={ !! settings?.ms_player_sticky }
 					onChange={ ( val ) => updateSetting( 'ms_player_sticky', val ) }
 					__nextHasNoMarginBottom
 				/>
 				<ToggleControl
-					label={ __( 'End Screen', 'mediashield' ) }
+					label={ __( 'End screen', 'mediashield' ) }
 					help={ __( 'Show a call-to-action overlay when the video finishes.', 'mediashield' ) }
 					checked={ !! settings?.ms_player_endscreen }
 					onChange={ ( val ) => updateSetting( 'ms_player_endscreen', val ) }
@@ -888,14 +914,14 @@ const Settings = () => {
 				{ settings?.ms_player_endscreen && (
 					<>
 						<TextControl
-							label={ __( 'End Screen Message', 'mediashield' ) }
+							label={ __( 'End screen message', 'mediashield' ) }
 							value={ settings?.ms_player_endscreen_text || '' }
 							onChange={ ( val ) => updateSetting( 'ms_player_endscreen_text', val ) }
 							placeholder={ __( 'Enjoyed this video? Explore more content.', 'mediashield' ) }
 							__nextHasNoMarginBottom
 						/>
 						<TextControl
-							label={ __( 'End Screen Button URL', 'mediashield' ) }
+							label={ __( 'End screen button URL', 'mediashield' ) }
 							type="url"
 							value={ settings?.ms_player_endscreen_url || '' }
 							onChange={ ( val ) => updateSetting( 'ms_player_endscreen_url', val ) }
@@ -931,7 +957,7 @@ const Settings = () => {
 				description={ __( 'What viewers read on the player when they cannot watch yet.', 'mediashield' ) }
 			>
 				<TextControl
-					label={ __( 'Login Overlay Text', 'mediashield' ) }
+					label={ __( 'Login overlay text', 'mediashield' ) }
 					help={ __( 'Message shown on the video overlay when login is required.', 'mediashield' ) }
 					value={ settings?.ms_login_overlay_text || '' }
 					onChange={ ( val ) => updateSetting( 'ms_login_overlay_text', val ) }
@@ -939,7 +965,7 @@ const Settings = () => {
 					__nextHasNoMarginBottom
 				/>
 				<TextControl
-					label={ __( 'Login Button Text', 'mediashield' ) }
+					label={ __( 'Login button text', 'mediashield' ) }
 					help={ __( 'Label for the login button on the video overlay.', 'mediashield' ) }
 					value={ settings?.ms_login_button_text || '' }
 					onChange={ ( val ) => updateSetting( 'ms_login_button_text', val ) }
@@ -947,15 +973,15 @@ const Settings = () => {
 					__nextHasNoMarginBottom
 				/>
 				<TextControl
-					label={ __( 'Access Denied Text', 'mediashield' ) }
-					help={ __( 'Message shown when a logged-in user does not have permission to view a video.', 'mediashield' ) }
+					label={ __( 'Access denied text', 'mediashield' ) }
+					help={ __( 'Message shown when a logged-in member does not have permission to view a video.', 'mediashield' ) }
 					value={ settings?.ms_access_denied_text || '' }
 					onChange={ ( val ) => updateSetting( 'ms_access_denied_text', val ) }
 					placeholder={ __( 'You do not have access to this video', 'mediashield' ) }
 					__nextHasNoMarginBottom
 				/>
 				<TextControl
-					label={ __( 'Membership Page', 'mediashield' ) }
+					label={ __( 'Membership page', 'mediashield' ) }
 					help={ __( 'Where a logged-in member who may not watch a video can get access, such as your membership or pricing page. Leave empty to show no button. A course link from your LMS is used instead when there is one.', 'mediashield' ) }
 					type="url"
 					value={ settings?.ms_access_denied_url || '' }
@@ -965,7 +991,7 @@ const Settings = () => {
 				/>
 				{ !! settings?.ms_access_denied_url && (
 					<TextControl
-						label={ __( 'Membership Button Text', 'mediashield' ) }
+						label={ __( 'Membership button text', 'mediashield' ) }
 						value={ settings?.ms_access_denied_button_text || '' }
 						onChange={ ( val ) => updateSetting( 'ms_access_denied_button_text', val ) }
 						placeholder={ __( 'See membership options', 'mediashield' ) }
@@ -976,7 +1002,7 @@ const Settings = () => {
 				{ ( config.isLearnomyActive || lmsConfig.isLMSActive ) && (
 				<>
 				<TextControl
-					label={ __( 'Course Access Text', 'mediashield' ) }
+					label={ __( 'Course access text', 'mediashield' ) }
 					help={ /* translators: %s is typed as written; the site replaces it with the course name. */ __( 'Shown to a member who is not enrolled in the course a video belongs to, above a button to the course. %s is replaced by the course name.', 'mediashield' ) }
 					value={ settings?.ms_course_denied_text || '' }
 					onChange={ ( val ) => updateSetting( 'ms_course_denied_text', val ) }
@@ -984,7 +1010,7 @@ const Settings = () => {
 					__nextHasNoMarginBottom
 				/>
 				<TextControl
-					label={ __( 'Course Button Text', 'mediashield' ) }
+					label={ __( 'Course button text', 'mediashield' ) }
 					value={ settings?.ms_view_course_text || '' }
 					onChange={ ( val ) => updateSetting( 'ms_view_course_text', val ) }
 					placeholder={ __( 'View course', 'mediashield' ) }
@@ -993,7 +1019,7 @@ const Settings = () => {
 				</>
 				) }
 				<TextControl
-					label={ __( 'Unavailable Video Text', 'mediashield' ) }
+					label={ __( 'Unavailable video text', 'mediashield' ) }
 					help={ __( 'Shown when the video host says the video was removed or made private.', 'mediashield' ) }
 					value={ settings?.ms_unavailable_text || '' }
 					onChange={ ( val ) => updateSetting( 'ms_unavailable_text', val ) }
@@ -1001,15 +1027,15 @@ const Settings = () => {
 					__nextHasNoMarginBottom
 				/>
 				<TextControl
-					label={ __( 'Developer Tools Title (Strict)', 'mediashield' ) }
+					label={ __( 'Developer tools title (Strict)', 'mediashield' ) }
 					help={ __( 'Shown on a Strict video that pauses because developer tools are open.', 'mediashield' ) }
 					value={ settings?.ms_devtools_title || '' }
-					placeholder={ __( 'Developer Tools Detected', 'mediashield' ) }
+					placeholder={ __( 'Developer tools detected', 'mediashield' ) }
 					onChange={ ( val ) => updateSetting( 'ms_devtools_title', val ) }
 					__nextHasNoMarginBottom
 				/>
 				<TextControl
-					label={ __( 'Developer Tools Message (Strict)', 'mediashield' ) }
+					label={ __( 'Developer tools message (Strict)', 'mediashield' ) }
 					value={ settings?.ms_devtools_message || '' }
 					placeholder={ __( 'Please close developer tools to continue watching this video.', 'mediashield' ) }
 					onChange={ ( val ) => updateSetting( 'ms_devtools_message', val ) }
@@ -1023,11 +1049,11 @@ const Settings = () => {
 				icon="megaphone"
 				group="ads"
 				title={ groupLabel( 'ads' ) }
-				description={ __( 'Site-wide placement for in-video ad breaks sourced from WB Ad Manager. Individual videos can override this under the video’s "Video Ads" box.', 'mediashield' ) }
+				description={ __( 'Ad breaks inside the player. The ads come from Ad Manager > Ads, the ones with the Video ad type. A video can change this in its "Video ads" box.', 'mediashield' ) }
 			>
 				<ToggleControl
-					label={ __( 'Enable In-Video Ads', 'mediashield' ) }
-					help={ __( 'Master switch for ad breaks inside the player. Off means no ads play anywhere, no matter what is set below. Default: on.', 'mediashield' ) }
+					label={ __( 'Enable in-video ads', 'mediashield' ) }
+					help={ __( 'Master switch for ad breaks inside the player. Off means no ads play anywhere, no matter what is set below.', 'mediashield' ) }
 					checked={ settings?.ms_ads_enabled !== false }
 					onChange={ ( val ) => updateSetting( 'ms_ads_enabled', val ) }
 					__nextHasNoMarginBottom
@@ -1036,22 +1062,22 @@ const Settings = () => {
 					<>
 						<ToggleControl
 							label={ __( 'Pre-roll', 'mediashield' ) }
-							help={ __( 'Play one ad before the video starts. Default: on.', 'mediashield' ) }
+							help={ __( 'Play one ad before the video starts.', 'mediashield' ) }
 							checked={ settings?.ms_ads_preroll !== false }
 							onChange={ ( val ) => updateSetting( 'ms_ads_preroll', val ) }
 							__nextHasNoMarginBottom
 						/>
 						<NumberField
-							label={ __( 'Mid-roll Count', 'mediashield' ) }
+							label={ __( 'Mid-roll count', 'mediashield' ) }
 							help={
 								( settings?.ms_ads_midroll_count ?? 3 ) > 0
 									? sprintf(
 										/* translators: 1: number of mid-roll breaks, 2: example timecodes on a 46-minute video */
-										__( 'Ad breaks spaced evenly across the middle 10%%–90%% of the video (0–10, default: 3). On a 46-minute video, %1$d mid-roll(s) would land at roughly %2$s.', 'mediashield' ),
+										_n( 'Up to 10 ad breaks, spaced evenly across the middle 10-90%% of the video. On a 46-minute video, %1$d mid-roll break would land at roughly %2$s.', 'Up to 10 ad breaks, spaced evenly across the middle 10-90%% of the video. On a 46-minute video, %1$d mid-roll breaks would land at roughly %2$s.', settings?.ms_ads_midroll_count ?? 3, 'mediashield' ),
 										settings?.ms_ads_midroll_count ?? 3,
 										midrollExampleTimes( settings?.ms_ads_midroll_count ?? 3 )
 									)
-									: __( 'No mid-roll breaks will play. When enabled, breaks are spaced evenly across the middle of the video, between the 10th and 90th percent mark (0-10, default: 3).', 'mediashield' )
+									: __( 'No mid-roll breaks will play. When enabled, breaks are spaced evenly across the middle of the video, between the 10th and 90th percent mark. Set 1 to 10 to add them.', 'mediashield' )
 							}
 							min={ 0 }
 							max={ 10 }
@@ -1059,16 +1085,23 @@ const Settings = () => {
 							onCommit={ ( val ) => updateSetting( 'ms_ads_midroll_count', val ) }
 						/>
 						<ToggleControl
-							label={ __( 'Require Full View', 'mediashield' ) }
-							help={ __( 'Viewer must watch each ad in full — the Skip button never appears. Overrides the skip delay below. Default: off.', 'mediashield' ) }
+							label={ __( 'Post-roll', 'mediashield' ) }
+							help={ __( 'Play one ad after the video ends.', 'mediashield' ) }
+							checked={ !! settings?.ms_ads_postroll }
+							onChange={ ( val ) => updateSetting( 'ms_ads_postroll', val ) }
+							__nextHasNoMarginBottom
+						/>
+						<ToggleControl
+							label={ __( 'Require full view', 'mediashield' ) }
+							help={ __( 'Viewers must watch each ad in full. The Skip button never appears. Overrides the skip delay below.', 'mediashield' ) }
 							checked={ !! settings?.ms_ads_require_full_view }
 							onChange={ ( val ) => updateSetting( 'ms_ads_require_full_view', val ) }
 							__nextHasNoMarginBottom
 						/>
 						{ ! settings?.ms_ads_require_full_view && (
 							<NumberField
-								label={ __( 'Skip Delay (seconds)', 'mediashield' ) }
-								help={ __( 'Seconds before the Skip button unlocks on each ad. 0 = skippable immediately. An ad that sets its own skip delay in WB Ad Manager keeps it; an ad whose own delay is blank or 0 uses this value. Clamped 0–60. Default: 5.', 'mediashield' ) }
+								label={ __( 'Skip delay (seconds)', 'mediashield' ) }
+								help={ __( 'Seconds before the Skip button unlocks on each ad, from 0 to 60. 0 means viewers can skip at once. An ad with its own skip delay in Ad Manager keeps it; an ad whose own delay is blank or 0 uses this value.', 'mediashield' ) }
 								min={ 0 }
 								max={ 60 }
 								value={ settings?.ms_ads_skip_after ?? 5 }
@@ -1076,12 +1109,13 @@ const Settings = () => {
 							/>
 						) }
 						<ToggleControl
-							label={ __( 'Show Break Markers', 'mediashield' ) }
-							help={ __( 'Display a marker on the seek bar for each upcoming ad break. Default: on.', 'mediashield' ) }
+							label={ __( 'Show break markers', 'mediashield' ) }
+							help={ __( 'Shows a marker on the seek bar for each upcoming ad break.', 'mediashield' ) }
 							checked={ settings?.ms_ads_show_markers !== false }
 							onChange={ ( val ) => updateSetting( 'ms_ads_show_markers', val ) }
 							__nextHasNoMarginBottom
 						/>
+						{ renderInside( 'ads' ) }
 					</>
 				) }
 			</SectionCard>
@@ -1095,7 +1129,7 @@ const Settings = () => {
 					description={ __( 'Where a file uploaded on Add video goes.', 'mediashield' ) }
 				>
 					<SelectControl
-						label={ __( 'Default Upload Target', 'mediashield' ) }
+						label={ __( 'Default upload target', 'mediashield' ) }
 						help={ __( 'Where new uploads go when you do not pick a platform yourself. "Auto" uses the first connected cloud platform.', 'mediashield' ) }
 						value={ settings?.ms_default_upload_target ?? 'auto' }
 						options={ [
@@ -1122,7 +1156,7 @@ const Settings = () => {
 				{ /* 0 months means forever: a choice, not a number to know (MSUX-28). */ }
 				<ToggleControl
 					label={ __( 'Keep watch history forever', 'mediashield' ) }
-					help={ __( 'Recommended. Turn off only if a data-retention policy requires older watch history to leave your reports.', 'mediashield' ) }
+					help={ __( 'Recommended. When off, watch history older than the months set below (12 to start) leaves your reports. Turn it off only if a data-retention policy requires it.', 'mediashield' ) }
 					checked={ Number( settings?.ms_session_retention_months ?? 0 ) === 0 }
 					onChange={ ( forever ) => updateSetting( 'ms_session_retention_months', forever ? 0 : 12 ) }
 					__nextHasNoMarginBottom

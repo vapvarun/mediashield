@@ -1,8 +1,8 @@
 # The Video Edit Screen
 
-**Included in Free.** Two extra boxes (LMS Integration and Video Ads) appear on this screen when MediaShield Pro is active. They are covered in the Pro documentation.
+**Included in Free.** Two extra boxes (LMS Integration and 5. Video ads) appear on this screen when MediaShield Pro is active. They are covered in the Pro documentation.
 
-Every video in your library is a WordPress post of type "video". Open one from **MediaShield > Videos > Edit**, or choose **Add New Video**. This page explains every box on that screen. The main column is in the order you work: 1. The video, 2. Who can watch, and how it is protected, 3. Milestones.
+Every video in your library is a WordPress post of type "video". Open one from **MediaShield > Videos > Edit**, or choose **Add New Video**. This page explains every box on that screen. The main column is in the order you work: 1. The video, 2. Who can watch, and how it is protected, 3. Milestones, 4. Player, then (Pro) 5. Video ads. "Embed this video" is a side box.
 
 ![The video edit screen for Course Creation Walkthrough: the file, who can watch, milestones and the embed shortcode](../images/video-edit.webp)
 
@@ -28,8 +28,8 @@ A file you uploaded is shown by its name, length and size (the length is read fr
 |-------|--------------|
 | Video link | Paste a YouTube, Vimeo, Wistia or Bunny Stream URL, or the address of a direct video file. The platform is detected from the URL. When the address is a file in your Media Library, saving moves that file into MediaShield's protected folder and the field then shows the video's protected stream address. A file also used elsewhere on the site, or a file that is not in your Media Library (such as one another plugin stored), stays where it is, and a notice says so. The file moves only when the person saving may edit its Media Library entry. |
 | Or upload a file | Choose a video file and click Upload to store it on this site. Shown only to users with the upload permission. Save the video afterwards to keep the file. |
-| Detected Platform | Read-only. Shows what MediaShield recognised (YouTube, Vimeo, Wistia, Bunny Stream or Self-hosted) and a note when a URL looks wrong. |
-| Duration | Length in seconds. Leave 0 if you do not know it. When it is 0, MediaShield uses the length the player reports. Mid-roll ad breaks need a known length. |
+| Detected platform | Read-only. Shows what MediaShield recognised (YouTube, Vimeo, Wistia, Bunny Stream or Self-hosted) and a note when a URL looks wrong. |
+| Duration | Length in seconds. Leave 0 if you do not know it. When it is 0 and viewers' players have measured a length, a note shows the measured seconds, and that length is used while the field is 0. Mid-roll ad breaks need a known length. |
 
 See [Video Hosts](../using-mediashield/10-video-hosts.md) for what each host supports.
 
@@ -37,11 +37,11 @@ See [Video Hosts](../using-mediashield/10-video-hosts.md) for what each host sup
 
 | Field | Default | What it does |
 |-------|---------|--------------|
-| Protection Level | Site default (for example "Site default (Standard)") | None, Basic, Standard or Strict for this video, in the same words as Settings; the line under it says what the chosen level does. Site default follows Settings > Protection. |
+| Protection level | Site default (for example "Site default (Standard)") | None, Basic, Standard or Strict for this video, in the same words as Settings; the line under it says what the chosen level does. Site default follows Settings > Protection. |
 | Who can watch | Everyone the site allows | Or "Only <role>": only people holding this exact role can watch. Administrators always pass. Require login is not set here: it is one site setting under Settings > Who can watch, and the first choice names its state. |
 | Tags | None | Tags on this video. Type names separated by commas to add (a new name becomes a tag), untick one to remove it. Saved with the video. |
 
-## Embed This Video
+## Embed this video
 
 Shown in the sidebar once the video is saved. It tells you to add the MediaShield Video block and pick the video, and gives the shortcode `[mediashield id=NN]` with a copy button for the Classic editor, widgets and page builders. In a theme template, use `<?php echo do_shortcode( '[mediashield id=NN]' ); ?>`.
 
@@ -49,9 +49,9 @@ Shown in the sidebar once the video is saved. It tells you to add the MediaShiel
 
 When a member reaches 25%, 50%, 75% or 100% of the video, MediaShield records it. To add a tag to the member at a milestone, type the tag and tick **On**. The tag goes on the member's profile, for your CRM, LMS or automation rules, and is listed under MediaShield > Tags. A 10% tag saved before 1.4.4 is still shown and kept.
 
-## Player Options
+## 4. Player
 
-These apply to self-hosted videos and to Bunny videos played through Pro direct playback. YouTube, Vimeo, Wistia and Bunny's own embedded player use their own controls.
+This box is in the main column, under Milestones. Autoplay, Loop, Start muted and Show player controls apply to self-hosted videos and to Bunny videos played through Pro direct playback. YouTube, Vimeo, Wistia and Bunny's own embedded player use their own controls.
 
 | Option | Default | What it does |
 |--------|---------|--------------|
@@ -60,18 +60,18 @@ These apply to self-hosted videos and to Bunny videos played through Pro direct 
 | Start muted | Off | Starts with sound off. |
 | Show player controls | On | Hides the control bar when off. |
 
-### Feature Overrides
+### Feature overrides
 
-Each has Default (global), On and Off. A value here beats the Settings screen for this video only.
+Change a player feature for this video only. "Site setting" follows Settings > Player. Each dropdown's first option shows the current site value, either "Site setting (On)" or "Site setting (Off)". Choose On or Off to override it for this video.
 
-- Speed Control
-- Keyboard Shortcuts
-- Resume Playback
-- Sticky Player
-- End Screen
-- Prevent Skipping Ahead
+- Speed control
+- Keyboard shortcuts
+- Resume playback
+- Sticky player
+- End screen
+- Prevent skipping ahead
 
-**End Screen Text** and **End Screen URL** are per-video wording for the end screen. Leave them blank to use the global ones.
+**End screen text** and **End screen URL** are per-video wording for the end screen. Their placeholder reads "Leave blank to use the site setting".
 
 ## Pro upsell boxes
 

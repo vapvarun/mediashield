@@ -62,7 +62,7 @@
 }
 
 .mediashield-videos table.ms-videos__table thead th.ms-videos__col-platform {
-	width: 108px;
+	width: 120px; /* "Uploaded file" keeps its dot on the same line. */
 }
 
 .mediashield-videos table.ms-videos__table thead th.ms-videos__col-duration {
@@ -74,7 +74,7 @@
 }
 
 .mediashield-videos table.ms-videos__table thead th.ms-videos__col-protection {
-	width: 112px;
+	width: 176px; /* "Site default (Standard)" on one line; longer translations wrap. */
 }
 
 .mediashield-videos table.ms-videos__table thead th.ms-videos__col-used {
@@ -96,28 +96,10 @@
 	text-overflow: clip;
 }
 
-/* Actions wrap into two short rows (34px, the dense-list floor), so a row
-   stays under about 80px instead of three stacked buttons. */
+/* Actions wrap into two short rows (34px, the dense-list floor): Edit and
+   Preview, then Shortcode, labelled as on a phone (1.4.6). The cell stays a
+   table cell so its row line matches the rest of the row. */
 @media ( min-width: 783px ) {
-	.ms-videos__table td.ms-videos__col-actions {
-		display: flex;
-		flex-direction: row;
-		flex-wrap: nowrap;
-		align-items: center;
-		gap: var( --ms-space-1 );
-	}
-
-	/* Copy shortcode is its icon on wide screens (named by aria-label and
-	   its tooltip), so Edit, Preview and Copy fit one 34px row. */
-	.ms-videos__table td.ms-videos__col-actions .ms-videos__copy-label {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip: rect( 0, 0, 0, 0 );
-		white-space: nowrap;
-	}
-
 	.ms-videos__table td.ms-videos__col-actions .mediashield-action-btn {
 		justify-content: center;
 		width: auto;

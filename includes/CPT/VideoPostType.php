@@ -170,7 +170,7 @@ class VideoPostType {
 
 		add_meta_box(
 			'mediashield-video-embed',
-			__( 'Embed This Video', 'mediashield' ),
+			__( 'Embed this video', 'mediashield' ),
 			array( __CLASS__, 'render_embed_meta_box' ),
 			'mediashield_video',
 			'side',
@@ -186,12 +186,13 @@ class VideoPostType {
 			'default'
 		);
 
+		// Main column, after Milestones (1.4.6): in the sidebar its labels wrapped to 3 lines.
 		add_meta_box(
 			'mediashield-video-player',
-			__( 'Player Options', 'mediashield' ),
+			__( '4. Player', 'mediashield' ),
 			array( __CLASS__, 'render_player_meta_box' ),
 			'mediashield_video',
-			'side',
+			'normal',
 			'default'
 		);
 
@@ -469,7 +470,7 @@ class VideoPostType {
 				</tr>
 				<?php endif; ?>
 				<tr id="ms-detected-platform-row" <?php echo ( $platform && '' === $held ) ? '' : 'style="display:none;"'; ?>>
-					<th><?php esc_html_e( 'Detected Platform', 'mediashield' ); ?></th>
+					<th><?php esc_html_e( 'Detected platform', 'mediashield' ); ?></th>
 					<td>
 						<strong id="ms-detected-platform-label"><?php echo esc_html( \MediaShield\Support\Platforms::label( $platform, false ) ); ?></strong>
 						<input type="hidden" id="ms-platform" name="_ms_platform" value="<?php echo esc_attr( $platform ); ?>" />
@@ -494,6 +495,18 @@ class VideoPostType {
 							<?php echo \MediaShield\CPT\VideoStatus::needs_length( (int) $post->ID ) ? 'aria-describedby="ms-duration-needed"' : ''; ?>
 							autocomplete="off" data-form-type="other" />
 						<span class="description"><?php esc_html_e( 'Length in seconds. Used to validate watch progress; leave 0 if unknown.', 'mediashield' ); ?></span>
+						<?php
+						// The Videos list already shows this measured length when Duration is 0; say it here too (1.4.6).
+						$measured = $duration > 0 ? 0 : (int) round( \MediaShield\Access\WatchedSpans::measured( (int) $post->ID ) );
+						if ( $measured > 0 ) :
+							?>
+							<p class="description ms-duration-measured">
+								<?php
+								/* translators: %s: length in seconds measured by viewers' players. */
+								echo esc_html( sprintf( _n( "Viewers' players measured %s second, which is used while this is 0. Type it in to fix the length.", "Viewers' players measured %s seconds, which is used while this is 0. Type it in to fix the length.", $measured, 'mediashield' ), number_format_i18n( $measured ) ) );
+								?>
+							</p>
+						<?php endif; ?>
 						<?php if ( \MediaShield\CPT\VideoStatus::needs_length( (int) $post->ID ) ) : ?>
 							<p class="description ms-duration-needed" id="ms-duration-needed"><?php esc_html_e( "Add this video's length so the watch rule can't be skipped.", 'mediashield' ); ?></p>
 						<?php endif; ?>
@@ -564,7 +577,7 @@ class VideoPostType {
 		?>
 		<table class="form-table" role="presentation">
 			<tr>
-				<th><label for="ms-protection-level"><?php esc_html_e( 'Protection Level', 'mediashield' ); ?></label></th>
+				<th><label for="ms-protection-level"><?php esc_html_e( 'Protection level', 'mediashield' ); ?></label></th>
 				<td>
 					<select id="ms-protection-level" name="_ms_protection_level" aria-describedby="ms-protection-summary">
 						<?php foreach ( $levels as $value => $label ) : ?>
@@ -819,13 +832,13 @@ class VideoPostType {
 			</tbody>
 		</table>
 		<p class="description">
-			<?php esc_html_e( 'The tag goes on the member, for your CRM, LMS or automation rules, and shows on their page under MediaShield > Viewers. It is not a video tag: the Tags box above and MediaShield > Tags are for organising your videos.', 'mediashield' ); ?>
+			<?php esc_html_e( 'The tag goes on the member, for your CRM, LMS or automation rules, and shows on their page under MediaShield > Viewers. It is not a video tag: the Tags box above and MediaShield > Tags are for organizing your videos.', 'mediashield' ); ?>
 		</p>
 		<?php
 	}
 
 	/**
-	 * Render the Player Options meta box (sidebar).
+	 * Render the "4. Player" meta box (main column, after Milestones).
 	 *
 	 * @param \WP_Post $post Current post object.
 	 */
@@ -869,9 +882,9 @@ class VideoPostType {
 			</p>
 
 			<hr style="margin: 16px 0;" />
-			<p style="margin-bottom: 8px;"><strong><?php esc_html_e( 'Feature Overrides', 'mediashield' ); ?></strong></p>
+			<p style="margin-bottom: 8px;"><strong><?php esc_html_e( 'Feature overrides', 'mediashield' ); ?></strong></p>
 			<p class="description" style="margin-bottom: 10px;">
-				<?php esc_html_e( 'Override global settings for this video. "Default" uses the value from Settings → Player Controls.', 'mediashield' ); ?>
+				<?php esc_html_e( 'Change a player feature for this video only. "Site setting" follows Settings > Player.', 'mediashield' ); ?>
 			</p>
 			<?php
 			// Labels come from the same class the player reads its overrides
@@ -888,7 +901,15 @@ class VideoPostType {
 				<label class="ms-feature-overrides__row" for="<?php echo esc_attr( 'ms-override-' . $key ); ?>">
 					<span class="ms-feature-overrides__label"><?php echo esc_html( $label ); ?></span>
 					<select id="<?php echo esc_attr( 'ms-override-' . $key ); ?>" name="<?php echo esc_attr( $key ); ?>" class="ms-feature-overrides__select">
-						<option value="" <?php selected( $val, '' ); ?>><?php esc_html_e( 'Default (global)', 'mediashield' ); ?></option>
+						<option value="" <?php selected( $val, '' ); ?>>
+							<?php
+							echo esc_html(
+								\MediaShield\Player\FeatureOverrides::site_value( $key )
+									? __( 'Site setting (On)', 'mediashield' )
+									: __( 'Site setting (Off)', 'mediashield' )
+							);
+							?>
+						</option>
 						<option value="on" <?php selected( $val, 'on' ); ?>><?php esc_html_e( 'On', 'mediashield' ); ?></option>
 						<option value="off" <?php selected( $val, 'off' ); ?>><?php esc_html_e( 'Off', 'mediashield' ); ?></option>
 					</select>
@@ -902,13 +923,13 @@ class VideoPostType {
 			?>
 			<div id="ms-endscreen-fields" style="margin-top: 8px; <?php echo 'on' !== get_post_meta( $post->ID, '_ms_player_endscreen', true ) ? 'display:none;' : ''; ?>">
 				<p style="margin: 4px 0;">
-					<label><?php esc_html_e( 'End Screen Text:', 'mediashield' ); ?>
-						<input type="text" name="_ms_player_endscreen_text" value="<?php echo esc_attr( $endscreen_text ); ?>" class="widefat" placeholder="<?php esc_attr_e( 'Leave blank to use global default', 'mediashield' ); ?>" />
+					<label><?php esc_html_e( 'End screen text:', 'mediashield' ); ?>
+						<input type="text" name="_ms_player_endscreen_text" value="<?php echo esc_attr( $endscreen_text ); ?>" class="widefat" placeholder="<?php esc_attr_e( 'Leave blank to use the site setting', 'mediashield' ); ?>" />
 					</label>
 				</p>
 				<p style="margin: 4px 0;">
-					<label><?php esc_html_e( 'End Screen URL:', 'mediashield' ); ?>
-						<input type="url" name="_ms_player_endscreen_url" value="<?php echo esc_url( $endscreen_url ); ?>" class="widefat" placeholder="<?php esc_attr_e( 'Leave blank to use global default', 'mediashield' ); ?>" />
+					<label><?php esc_html_e( 'End screen URL:', 'mediashield' ); ?>
+						<input type="url" name="_ms_player_endscreen_url" value="<?php echo esc_url( $endscreen_url ); ?>" class="widefat" placeholder="<?php esc_attr_e( 'Leave blank to use the site setting', 'mediashield' ); ?>" />
 					</label>
 				</p>
 			</div>
@@ -948,8 +969,8 @@ class VideoPostType {
 		?>
 		<div class="ms-teaser-box">
 			<ul>
-				<li><strong><?php esc_html_e( 'Advanced Watermark', 'mediashield' ); ?></strong> — <?php esc_html_e( '7 fields (email, IP, timestamp...)', 'mediashield' ); ?></li>
-				<li><strong><?php esc_html_e( 'Heatmaps', 'mediashield' ); ?></strong> — <?php esc_html_e( 'See where viewers watch', 'mediashield' ); ?></li>
+				<li><strong><?php esc_html_e( 'Advanced Watermark', 'mediashield' ); ?></strong>: <?php esc_html_e( '7 fields (email, IP, timestamp...)', 'mediashield' ); ?></li>
+				<li><strong><?php esc_html_e( 'Heatmaps', 'mediashield' ); ?></strong>: <?php esc_html_e( 'See where viewers watch', 'mediashield' ); ?></li>
 			</ul>
 			<a href="https://wbcomdesigns.com/downloads/mediashield-pro/" target="_blank" rel="noopener noreferrer" class="button"><?php esc_html_e( 'Upgrade', 'mediashield' ); ?> &rarr;</a>
 		</div>
@@ -1334,6 +1355,24 @@ class VideoPostType {
 				)
 			);
 		}
+
+		// The upload screen draws a poster in the browser and saves it through
+		// wp/v2/media (assets/js/admin-video.js capturePoster). Sending this
+		// mark with it is what lets the delete cascade remove that poster with
+		// its video (Basecamp 10611743323). Only someone who can edit the
+		// attachment can set it, and they can already delete it.
+		register_post_meta(
+			'attachment',
+			\MediaShield\CPT\Thumbnail::PLATFORM_POSTER,
+			array(
+				'show_in_rest'  => true,
+				'single'        => true,
+				'type'          => 'boolean',
+				'auth_callback' => static function ( $allowed, $meta_key, $object_id ) {
+					return current_user_can( 'edit_post', (int) $object_id );
+				},
+			)
+		);
 
 		// Milestone tags are a nested object ({ pct: { enabled, tag } }), so they
 		// need a custom REST schema + sanitizer instead of the scalar loop above.

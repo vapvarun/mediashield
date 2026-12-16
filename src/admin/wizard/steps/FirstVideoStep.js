@@ -111,6 +111,45 @@ export default function FirstVideoStep( { hosts = [], created = null, setCreated
 		} );
 	}, [ url, created ] ); // eslint-disable-line react-hooks/exhaustive-deps
 
+	// Upload a file opens in a new tab so the wizard keeps its place. Back on
+	// this tab, a video newer than the one there was at the click is the one
+	// just uploaded, and the step is done (Basecamp 10584892092).
+	const newestId = () => apiFetch( {
+		path: '/wp/v2/mediashield-videos?per_page=1&orderby=id&order=desc&status=publish,draft,pending,private,future&context=edit',
+	} ).then( ( rows ) => rows[ 0 ] || null );
+	const uploadBaseline = useRef( null );
+	const openUpload = () => {
+		newestId().then( ( row ) => {
+			uploadBaseline.current = row ? row.id : 0;
+		// ms-silent-ok: no baseline means no auto-pick on return; the field still works.
+		} ).catch( () => {} );
+	};
+	useEffect( () => {
+		const onReturn = () => {
+			if ( 'visible' !== document.visibilityState || null === uploadBaseline.current || created ) {
+				return;
+			}
+			newestId().then( ( row ) => {
+				if ( row && row.id > uploadBaseline.current ) {
+					uploadBaseline.current = null;
+					setCreated( {
+						id: row.id,
+						title: decodeEntities( row.title?.raw ?? row.title?.rendered ?? '' ),
+						platform: row.meta?._ms_platform || 'self',
+						duration: row.meta?._ms_duration || 0,
+					} );
+				}
+			// ms-silent-ok: a failed read leaves the step as it was; nothing is saved.
+			} ).catch( () => {} );
+		};
+		document.addEventListener( 'visibilitychange', onReturn );
+		window.addEventListener( 'focus', onReturn );
+		return () => {
+			document.removeEventListener( 'visibilitychange', onReturn );
+			window.removeEventListener( 'focus', onReturn );
+		};
+	}, [ created ] ); // eslint-disable-line react-hooks/exhaustive-deps
+
 	const level = protectionLevels()[ defaultLevel() ];
 	const named = hosts.filter( ( h ) => PLATFORM_NAMES[ h ] && 'self' !== h ).map( ( h ) => PLATFORM_NAMES[ h ] );
 	const shortcode = created ? `[mediashield id="${ created.id }"]` : '';
@@ -164,7 +203,16 @@ export default function FirstVideoStep( { hosts = [], created = null, setCreated
 						) }
 						{ hosts.includes( 'self' ) && (
 							<p className="ms-wizard__hint">
-								<a href={ `${ config.adminUrl }post-new.php?post_type=mediashield_video` }>{ __( 'Upload a file instead', 'mediashield' ) }</a>
+								<a
+									href={ `${ config.adminUrl }post-new.php?post_type=mediashield_video` }
+									target="_blank"
+									rel="noopener noreferrer"
+									onClick={ openUpload }
+								>
+									{ __( 'Upload a file instead', 'mediashield' ) }
+								</a>
+								{ ' ' }
+								{ __( 'It opens in a new tab. Come back here when the upload is saved.', 'mediashield' ) }
 							</p>
 						) }
 					</div>

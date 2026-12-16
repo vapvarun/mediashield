@@ -18,6 +18,14 @@ import LoadError from '../components/LoadError';
 const config = window.mediashieldAdmin || {};
 const PER_PAGE = 20;
 
+// Not-live statuses get a badge; a published playlist needs none.
+const STATUS_LABELS = {
+	draft: __( 'Draft', 'mediashield' ),
+	pending: __( 'Pending', 'mediashield' ),
+	private: __( 'Private', 'mediashield' ),
+	future: __( 'Scheduled', 'mediashield' ),
+};
+
 const Playlists = () => {
 	const [ playlists, setPlaylists ] = useState( [] );
 	const [ loading, setLoading ] = useState( true );
@@ -35,7 +43,7 @@ const Playlists = () => {
 		setError( '' );
 
 		apiFetch( {
-			path: `/wp/v2/mediashield-playlists?per_page=${ PER_PAGE }&page=${ page }&_locale=user`,
+			path: `/wp/v2/mediashield-playlists?per_page=${ PER_PAGE }&page=${ page }&status=publish,draft,pending,private,future&context=edit&_locale=user`,
 			parse: false,
 		} )
 			.then( async ( res ) => {
@@ -73,7 +81,7 @@ const Playlists = () => {
 					href={ `${ config.adminUrl }post-new.php?post_type=mediashield_playlist` }
 					className="components-button is-primary"
 				>
-					{ __( 'Add New Playlist', 'mediashield' ) }
+					{ __( 'Add new playlist', 'mediashield' ) }
 				</a>
 			</header>
 
@@ -122,8 +130,13 @@ const Playlists = () => {
 									<tr key={ playlist.id }>
 										<td data-label={ __( 'Title', 'mediashield' ) }>
 											<strong>
-												{ decodeEntities( playlist.title?.rendered || '' ) }
+												{ decodeEntities( playlist.title?.raw ?? playlist.title?.rendered ?? '' ) }
 											</strong>
+											{ STATUS_LABELS[ playlist.status ] && (
+												<span className="mediashield-badge mediashield-badge--muted ms-playlists__status">
+													{ STATUS_LABELS[ playlist.status ] }
+												</span>
+											) }
 										</td>
 										<td data-label={ __( 'Videos', 'mediashield' ) }>
 											{ 0 === playlist.ms_item_count ? (

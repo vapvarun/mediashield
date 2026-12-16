@@ -74,7 +74,18 @@ const PreviewModal = ( { video, onClose } ) => {
 	const platform = video.meta?._ms_platform || 'self';
 	const videoId = video.meta?._ms_platform_video_id || '';
 	const sourceUrl = video.meta?._ms_source_url || '';
-	const previewUrl = getPreviewUrl( platform, videoId, sourceUrl );
+	// An uploaded file is served only through the signed stream address the
+	// player gets; the stored source URL is refused (Basecamp 10585699331).
+	const [ signed, setSigned ] = useState( { url: null, error: '' } );
+	useEffect( () => {
+		if ( 'self' !== platform ) {
+			return;
+		}
+		apiFetch( { path: `/mediashield/v1/stream/${ video.id }/url` } )
+			.then( ( res ) => setSigned( { url: res.url, error: '' } ) )
+			.catch( ( err ) => setSigned( { url: null, error: window.mediashieldRequest.message( err, __( 'This video could not be loaded for preview.', 'mediashield' ) ) } ) );
+	}, [ platform, video.id ] );
+	const previewUrl = 'self' === platform ? signed.url : getPreviewUrl( platform, videoId, sourceUrl );
 	const isIframeable = [ 'youtube', 'vimeo', 'wistia' ].includes( platform ) ||
 		( platform === 'bunny' && previewUrl?.includes( 'iframe.mediadelivery.net' ) );
 
@@ -82,12 +93,13 @@ const PreviewModal = ( { video, onClose } ) => {
 		<Modal
 			title={ decodeEntities( video.title?.rendered || __( 'Preview', 'mediashield' ) ) }
 			onRequestClose={ onClose }
-			className="ms-preview-modal"
+			className="ms-preview-modal mediashield-modal"
 			isFullScreen={ false }
 		>
 			<div className="ms-preview-modal__body">
-				{ ! previewUrl && (
-					<p>{ __( 'No preview available for this video.', 'mediashield' ) }</p>
+				{ 'self' === platform && ! signed.url && ! signed.error && <Spinner /> }
+				{ ! previewUrl && ( 'self' !== platform || signed.error ) && (
+					<p className="ms-preview-modal__empty">{ signed.error || __( 'No preview available for this video.', 'mediashield' ) }</p>
 				) }
 				{ previewUrl && isIframeable && (
 					<div className="ms-preview-modal__player">
@@ -180,6 +192,7 @@ const STATUS_LABELS = {
 	unavailable: __( 'Unavailable at platform', 'mediashield' ),
 	no_source: __( 'No source', 'mediashield' ),
 	draft: __( 'Draft', 'mediashield' ),
+	trash: __( 'In Trash', 'mediashield' ),
 };
 
 
@@ -187,14 +200,14 @@ const STATUS_LABELS = {
  * The status badge, and for a video that cannot play, the next step.
  *
  * @param {Object} props
- * @param {string} props.status   ready, encoding, failed, unavailable, no_source or draft.
+ * @param {string} props.status   ready, encoding, failed, unavailable, no_source, draft or trash.
  * @param {string} props.platform Platform slug.
  * @param {string} props.editUrl  The video's edit screen.
  * @return {JSX.Element} Badge.
  */
 const StatusBadge = ( { status, platform, editUrl } ) => {
 	const s = STATUS_LABELS[ status ] ? status : 'ready';
-	const tone = { ready: 'success', encoding: 'warn', failed: 'danger', unavailable: 'danger', no_source: 'danger', draft: 'muted' }[ s ];
+	const tone = { ready: 'success', encoding: 'warn', failed: 'danger', unavailable: 'danger', no_source: 'danger', draft: 'muted', trash: 'muted' }[ s ];
 	let label = STATUS_LABELS[ s ];
 	if ( 'unavailable' === s && PLATFORM_LABELS[ platform ] && 'self' !== platform ) {
 		/* translators: %s: platform name, e.g. YouTube. */
@@ -331,6 +344,8 @@ const Videos = () => {
 	const [ selected, setSelected ] = useState( [] );
 	const [ bulkAction, setBulkAction ] = useState( '' );
 	const [ applying, setApplying ] = useState( false );
+	// Ids waiting for the Delete permanently confirmation.
+	const [ confirmDelete, setConfirmDelete ] = useState( null );
 
 	const { createSuccessNotice, createErrorNotice } = useDispatch( noticesStore );
 
@@ -364,7 +379,7 @@ const Videos = () => {
 				{ type: 'snackbar' }
 			);
 		} catch ( err ) {
-			createErrorNotice( __( 'Could not copy shortcode — please copy manually.', 'mediashield' ), { type: 'snackbar' } );
+			createErrorNotice( __( 'Could not copy the shortcode. Please copy it manually.', 'mediashield' ), { type: 'snackbar' } );
 		}
 	};
 
@@ -463,7 +478,11 @@ const Videos = () => {
 	const allSelected = videos.length > 0 && videos.every( ( v ) => selected.includes( v.id ) );
 
 	const bulkOptions = 'trash' === view
-		? [ { value: '', label: __( 'Bulk actions', 'mediashield' ) }, { value: 'restore', label: __( 'Restore', 'mediashield' ) } ]
+		? [
+			{ value: '', label: __( 'Bulk actions', 'mediashield' ) },
+			{ value: 'restore', label: __( 'Restore', 'mediashield' ) },
+			{ value: 'delete', label: __( 'Delete permanently', 'mediashield' ) },
+		]
 		: [
 			{ value: '', label: __( 'Bulk actions', 'mediashield' ) },
 			...PROTECTION_OPTIONS.map( ( o ) => ( {
@@ -473,16 +492,12 @@ const Videos = () => {
 			{ value: 'trash', label: __( 'Move to Trash', 'mediashield' ) },
 		];
 
-	const applyBulk = () => {
-		if ( ! bulkAction || ! selected.length ) {
-			return;
-		}
-		const [ action, level ] = bulkAction.split( ':' );
+	const runBulk = ( ids, action, level ) => {
 		setApplying( true );
 		apiFetch( {
 			path: '/mediashield/v1/videos/bulk',
 			method: 'POST',
-			data: { ids: selected, action, ...( level ? { level } : {} ) },
+			data: { ids, action, ...( level ? { level } : {} ) },
 		} )
 			.then( ( res ) => {
 				const done = ( res.done || [] ).length;
@@ -495,7 +510,14 @@ const Videos = () => {
 							done,
 							skipped
 						)
-						: sprintf( /* translators: %d: number of videos changed. */ __( '%d updated.', 'mediashield' ), done ),
+						: sprintf(
+							'delete' === action
+								/* translators: %d: number of videos deleted. */
+								? _n( '%d video deleted permanently.', '%d videos deleted permanently.', done, 'mediashield' )
+								/* translators: %d: number of videos changed. */
+								: __( '%d updated.', 'mediashield' ),
+							done
+						),
 					{ type: 'snackbar' }
 				);
 				setBulkAction( '' );
@@ -503,6 +525,18 @@ const Videos = () => {
 			} )
 			.catch( ( err ) => createErrorNotice( window.mediashieldRequest.message( err, __( 'The bulk action could not be applied.', 'mediashield' ) ), { type: 'snackbar' } ) )
 			.finally( () => setApplying( false ) );
+	};
+
+	const applyBulk = () => {
+		if ( ! bulkAction || ! selected.length ) {
+			return;
+		}
+		const [ action, level ] = bulkAction.split( ':' );
+		if ( 'delete' === action ) {
+			setConfirmDelete( selected );
+			return;
+		}
+		runBulk( selected, action, level );
 	};
 
 	const filtered = !! ( debouncedSearch || platform || protection || tag || state );
@@ -526,7 +560,7 @@ const Videos = () => {
 						href={ `${ config.adminUrl }post-new.php?post_type=mediashield_video` }
 						className="components-button is-primary"
 					>
-						{ __( 'Add New Video', 'mediashield' ) }
+						{ __( 'Add new video', 'mediashield' ) }
 					</a>
 				</div>
 			</header>
@@ -614,7 +648,7 @@ const Videos = () => {
 					</Button>
 				) ) }
 				<Button
-					variant={ 'trash' === view ? 'primary' : 'tertiary' }
+					variant={ 'trash' === view ? 'primary' : 'secondary' }
 					aria-pressed={ 'trash' === view }
 					onClick={ () => {
 						setView( 'trash' );
@@ -721,7 +755,9 @@ const Videos = () => {
 											<div className="ms-videos__title">
 												<Thumb src={ list.thumbnail } />
 												<span className="ms-videos__title-text">
-													<a className="ms-videos__title-link" href={ editUrl } title={ title }><strong>{ title }</strong></a>
+													{ 'trash' === view
+														? <strong className="ms-videos__title-link">{ title }</strong>
+														: <a className="ms-videos__title-link" href={ editUrl } title={ title }><strong>{ title }</strong></a> }
 													<span className="ms-videos__phone-meta">
 														{ 'unavailable' === list.status && <a href={ editUrl } title={ __( 'Removed or made private there.', 'mediashield' ) }>{ __( 'Replace link', 'mediashield' ) }</a> }
 														{ 'no_source' === list.status && <a href={ editUrl }>{ __( 'Add a link or upload', 'mediashield' ) }</a> }
@@ -758,7 +794,28 @@ const Videos = () => {
 										<td data-label={ __( 'Status', 'mediashield' ) } className="ms-videos__col-status">
 											<StatusBadge status={ list.status } platform={ video.meta?._ms_platform } editUrl={ editUrl } />
 										</td>
-										<td data-label={ __( 'Actions', 'mediashield' ) } className="mediashield-table__actions ms-videos__col-actions">
+										<td data-label={ __( 'Actions', 'mediashield' ) } className={ `mediashield-table__actions ms-videos__col-actions${ 'trash' === view ? ' is-trash' : '' }` }>
+											{ 'trash' === view ? (
+												<>
+													<button
+														type="button"
+														className="mediashield-action-btn mediashield-action-btn--view"
+														disabled={ applying }
+														onClick={ () => runBulk( [ video.id ], 'restore' ) }
+													>
+														{ __( 'Restore', 'mediashield' ) }
+													</button>
+													<button
+														type="button"
+														className="mediashield-action-btn mediashield-action-btn--delete"
+														disabled={ applying }
+														onClick={ () => setConfirmDelete( [ video.id ] ) }
+													>
+														{ __( 'Delete permanently', 'mediashield' ) }
+													</button>
+												</>
+											) : (
+												<>
 											<a
 												href={ editUrl }
 												className="mediashield-action-btn mediashield-action-btn--edit"
@@ -782,6 +839,8 @@ const Videos = () => {
 												<Icon name="clipboard" className="mediashield-action-btn__icon" />
 												<span className="ms-videos__copy-label">{ __( 'Shortcode', 'mediashield' ) }</span>
 											</button>
+												</>
+											) }
 										</td>
 									</tr>
 								);
@@ -831,6 +890,39 @@ const Videos = () => {
 			) }
 
 			{ /* Preview Lightbox */ }
+			{ confirmDelete && (
+				<Modal
+					title={ __( 'Delete permanently?', 'mediashield' ) }
+					className="mediashield-modal"
+					onRequestClose={ () => setConfirmDelete( null ) }
+					size="small"
+				>
+					<p>
+						{ sprintf(
+							/* translators: %d: number of videos. */
+							_n( '%d video and its watch history will be deleted. This cannot be undone.', '%d videos and their watch history will be deleted. This cannot be undone.', confirmDelete.length, 'mediashield' ),
+							confirmDelete.length
+						) }
+					</p>
+					<div className="mediashield-modal__actions">
+						<Button variant="tertiary" onClick={ () => setConfirmDelete( null ) }>
+							{ __( 'Cancel', 'mediashield' ) }
+						</Button>
+						<Button
+							variant="primary"
+							isDestructive
+							isBusy={ applying }
+							disabled={ applying }
+							onClick={ () => {
+								runBulk( confirmDelete, 'delete' );
+								setConfirmDelete( null );
+							} }
+						>
+							{ __( 'Delete permanently', 'mediashield' ) }
+						</Button>
+					</div>
+				</Modal>
+			) }
 			{ previewVideo && (
 				<PreviewModal
 					video={ previewVideo }

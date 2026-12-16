@@ -461,7 +461,7 @@ class Renderer {
 			</button>
 		</div>
 		<?php
-		$html = ob_get_clean();
+		$html = self::autop_safe( (string) ob_get_clean() );
 
 		/**
 		 * Filter the complete player HTML output.
@@ -493,6 +493,26 @@ class Renderer {
 		do_action( 'mediashield_after_player', $video_id );
 
 		return $html;
+	}
+
+	/**
+	 * Markup a later wpautop() leaves alone.
+	 *
+	 * WordPress's wpautop() acts on newlines between tags: a host that runs it after
+	 * shortcodes (a LearnDash lesson, page builders) wrapped the canvas and
+	 * the fullscreen button in <p> and put a <br /> in the button, a black
+	 * strip under the video (Basecamp 10603368617). A newline run becomes one
+	 * space, which the browser renders the same. Runs on our own markup
+	 * only, before the mediashield_player_html filter, so a filter's
+	 * <script> or <pre> is left as written.
+	 *
+	 * @since 1.4.6
+	 *
+	 * @param string $html Player or playlist markup.
+	 * @return string
+	 */
+	public static function autop_safe( string $html ): string {
+		return (string) preg_replace( '/\s*\n\s*/', ' ', $html );
 	}
 
 	/**

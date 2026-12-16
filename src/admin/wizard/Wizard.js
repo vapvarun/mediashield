@@ -5,7 +5,7 @@
  *
  * @package MediaShield
  */
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { Button, Spinner } from '@wordpress/components';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import { useDispatch } from '@wordpress/data';
@@ -22,7 +22,7 @@ const config = window.mediashieldAdmin || {};
 const STEPS = [
 	{ key: 'general', label: __( 'General', 'mediashield' ), Component: GeneralStep },
 	{ key: 'platform', label: __( 'Platform', 'mediashield' ), Component: PlatformStep },
-	{ key: 'first-video', label: __( 'First Video', 'mediashield' ), Component: FirstVideoStep },
+	{ key: 'first-video', label: __( 'First video', 'mediashield' ), Component: FirstVideoStep },
 	{ key: 'watermark', label: __( 'Watermark', 'mediashield' ), Component: WatermarkStep },
 ];
 
@@ -249,7 +249,7 @@ export default function Wizard() {
 						disabled={ saving || busy }
 						__experimentalIsFocusable
 					>
-						{ isLast ? __( 'Finish Setup', 'mediashield' ) : __( 'Save & Continue', 'mediashield' ) }
+						{ isLast ? __( 'Finish setup', 'mediashield' ) : __( 'Save & Continue', 'mediashield' ) }
 						{ ! isLast && <Icon name="arrow-right-alt2" /> }
 					</Button>
 				</div>
@@ -257,9 +257,12 @@ export default function Wizard() {
 
 			<div className="ms-wizard__footer">
 				<p>
-					{ __( 'Step', 'mediashield' ) } { currentStep + 1 } { __( 'of', 'mediashield' ) } { STEPS.length }
-					{ ' — ' }
-					{ __( 'You can always change these settings later.', 'mediashield' ) }
+					{ sprintf(
+						/* translators: 1: current step, 2: number of steps. */
+						__( 'Step %1$d of %2$d. You can always change these settings later.', 'mediashield' ),
+						currentStep + 1,
+						STEPS.length
+					) }
 				</p>
 			</div>
 		</div>

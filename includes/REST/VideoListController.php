@@ -75,7 +75,7 @@ class VideoListController extends WP_REST_Controller {
 					'action' => array(
 						'type'     => 'string',
 						'required' => true,
-						'enum'     => array( 'trash', 'restore', 'protection' ),
+						'enum'     => array( 'trash', 'restore', 'delete', 'protection' ),
 					),
 					'level'  => array(
 						'type' => 'string',
@@ -127,7 +127,7 @@ class VideoListController extends WP_REST_Controller {
 			array(
 				'get_callback' => array( $this, 'list_field' ),
 				'schema'       => array(
-					'description' => 'Videos list columns: thumbnail, duration, status (ready, encoding, failed, unavailable, no_source, draft), source (uploaded file name), used_in (first places) and used_in_more. Null for users who cannot edit the video.',
+					'description' => 'Videos list columns: thumbnail, duration, status (ready, encoding, failed, unavailable, no_source, draft, trash), source (uploaded file name), used_in (first places) and used_in_more. Null for users who cannot edit the video.',
 					'type'        => array( 'object', 'null' ),
 					'context'     => array( 'view', 'edit' ),
 					'readonly'    => true,
@@ -307,35 +307,13 @@ class VideoListController extends WP_REST_Controller {
 		$platform = (string) get_post_meta( $id, '_ms_platform', true );
 		$platform = '' !== $platform ? $platform : 'self';
 
-		/**
-		 * Filter a video's state for the Videos list.
-		 *
-		 * Pro reports a Bunny video that is still encoding or that Bunny
-		 * failed to encode.
-		 *
-		 * @since 1.4.3
-		 *
-		 * @param string $status   'ready', 'encoding', 'failed' or 'unavailable' (the platform refuses it, CPT\SourceStatus).
-		 * @param int    $video_id Video ID.
-		 * @param string $platform Platform slug.
-		 */
-		$status = (string) apply_filters( 'mediashield_video_status', 'ready', $id, $platform );
-
-		// Nothing to play outranks what a platform says; a draft that is
-		// otherwise fine is a Draft (CPT\VideoStatus, Basecamp 10545260458).
-		if ( '' !== (string) get_post_meta( $id, \MediaShield\CPT\VideoStatus::NO_SOURCE, true ) ) {
-			$status = 'no_source';
-		} elseif ( 'ready' === $status && in_array( get_post_status( $id ), \MediaShield\CPT\VideoStatus::DRAFT_STATUSES, true ) ) {
-			$status = 'draft';
-		}
-
 		return array(
 			'thumbnail'    => Thumbnail::poster_url( $id, 'thumbnail', true ),
 			// The stored length, else the length members' players reported
 			// (WatchedSpans::measured(), the watch rule's own number), so a
 			// watched YouTube video is not "-" (MSUX-12).
 			'duration'     => (int) get_post_meta( $id, '_ms_duration', true ) ?: (int) round( \MediaShield\Access\WatchedSpans::measured( $id ) ),
-			'status'       => in_array( $status, array( 'ready', 'encoding', 'failed', 'unavailable', 'no_source', 'draft' ), true ) ? $status : 'ready',
+			'status'       => \MediaShield\CPT\VideoStatus::of( $id ),
 			'source'       => self::source_label( $id, $platform ),
 			'used_in'      => VideoUsage::for_video( $id ),
 			// More places than the row shows: the list offers Show all (/videos/<id>/used-in).
@@ -412,6 +390,16 @@ class VideoListController extends WP_REST_Controller {
 				$ok = 'trash' === $post->post_status || (bool) wp_trash_post( $id );
 			} elseif ( 'restore' === $action ) {
 				$ok = 'trash' !== $post->post_status || (bool) wp_untrash_post( $id );
+			} elseif ( 'delete' === $action ) {
+				// Delete permanently is offered from the Trash only: a live video is never one click from gone.
+				if ( 'trash' !== $post->post_status ) {
+					$skipped[] = array(
+						'id'     => $id,
+						'reason' => 'not_in_trash',
+					);
+					continue;
+				}
+				$ok = (bool) wp_delete_post( $id, true );
 			} elseif ( 'default' === $level ) {
 				delete_post_meta( $id, '_ms_protection_level' );
 				$ok = true;

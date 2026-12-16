@@ -54,10 +54,10 @@ Four levels, set per video, with a site default (`ms_default_protection`, defaul
 
 | Level | Effect |
 |---|---|
-| None | Plays as the platform shows it. Right-click stays blocked while the site-wide switch is on. |
+| None | The video plays as the platform shows it. When Block right-click is on for every video, the screen adds that right-click is still blocked. |
 | Basic | Right-click and download blocked. No watermark. |
 | Standard | Basic plus a watermark and tracked playback. |
-| Strict | Standard plus the file address hidden and developer tools detection. |
+| Strict | Plus the file address kept out of the page, and the video paused when developer tools open. |
 
 - Level labels and promises: `Protection::levels()`, `includes/Player/Protection.php:48-87`.
 - Resolution (per video, then site default, then `standard`): `Protection::resolve_level()` `:177`, `default_level()` `:199`.
@@ -178,7 +178,7 @@ A view is one viewer per video in the period (`SessionManager::viewer_sql()`, `S
 
 ## 12. In-video ads
 
-Bridge to WB Ad Manager: when that plugin has video ads, MediaShield builds the break plan and the player plays them (`includes/Integrations/AdManagerBridge.php:34-104`, filters `mediashield_video_ad_breaks`, `mediashield_video_ads`; script `assets/js/ad-breaks.js`). Settings `ms_ads_*` (`Settings.php:289-328`). No-op without WB Ad Manager.
+Bridge to WB Ad Manager: when that plugin has video ads, MediaShield builds the break plan and the player plays them (`includes/Integrations/AdManagerBridge.php:34-104`, filters `mediashield_video_ad_breaks`, `mediashield_video_ads`; script `assets/js/ad-breaks.js`). Settings `ms_ads_*` (`Settings.php:289-328`), including `ms_ads_postroll` (default off). No-op without WB Ad Manager.
 
 **Pro**: per-video ad choice and site defaults (`mediashield-pro/includes/Ads/AdResolver.php`, `Admin/VideoAdDefaults.php`).
 

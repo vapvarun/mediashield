@@ -46,9 +46,9 @@ MediaShield Pro extends the free plugin through WordPress hooks -- it never repl
 - **Heatmap Analytics** -- Per-video playback heatmaps with position buckets
 - **Realtime Dashboard** -- Live viewer count with auto-refresh
 - **Suspicious Activity** -- Multi-device, developer-tools, rapid seek detection with alerts
-- **Milestone Actions** -- Tag user, send email, fire webhook at milestones
+- **Milestone actions** -- Tag user, send email, fire webhook at milestones
 - **Data Export** -- CSV and PDF reports
-- **Weekly Digest** -- Automated analytics summary email
+- **Weekly digest** -- Automated analytics summary email
 - **Role-Based Access** -- Per-video role restriction
 - **Frontend Upload** -- Upload shortcode for authorized users
 

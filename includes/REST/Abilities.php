@@ -44,7 +44,7 @@ final class Abilities {
 		}
 		$categories = array(
 			'mediashield-viewing'   => array( __( 'Watch history', 'mediashield' ), __( 'What a member watched and where to resume.', 'mediashield' ) ),
-			'mediashield-library'   => array( __( 'Video library', 'mediashield' ), __( 'Add, protect, tag and organise protected videos and playlists.', 'mediashield' ) ),
+			'mediashield-library'   => array( __( 'Video library', 'mediashield' ), __( 'Add, protect, tag and organize protected videos and playlists.', 'mediashield' ) ),
 			'mediashield-analytics' => array( __( 'Video analytics', 'mediashield' ), __( 'Who watches what, how far, and any suspicious activity.', 'mediashield' ) ),
 		);
 		foreach ( $categories as $slug => $text ) {
@@ -91,8 +91,8 @@ final class Abilities {
 				),
 			),
 			'mediashield/restore-videos'        => array( 'POST', $ns . '/videos/bulk', 'mediashield-library', __( 'Restore videos from the trash', 'mediashield' ), __( 'Bring up to 100 trashed videos back.', 'mediashield' ), array( 'fixed' => array( 'action' => 'restore' ) ) ),
-			'mediashield/list-tags'             => array( 'GET', $ns . '/tags', 'mediashield-library', __( 'List video tags', 'mediashield' ), __( 'Tags used to organise the library.', 'mediashield' ) ),
-			'mediashield/create-tag'            => array( 'POST', $ns . '/tags', 'mediashield-library', __( 'Create a video tag', 'mediashield' ), __( 'Add a tag for organising videos.', 'mediashield' ) ),
+			'mediashield/list-tags'             => array( 'GET', $ns . '/tags', 'mediashield-library', __( 'List video tags', 'mediashield' ), __( 'Tags used to organize the library.', 'mediashield' ) ),
+			'mediashield/create-tag'            => array( 'POST', $ns . '/tags', 'mediashield-library', __( 'Create a video tag', 'mediashield' ), __( 'Add a tag for organizing videos.', 'mediashield' ) ),
 			'mediashield/delete-tag'            => array( 'DELETE', $ns . '/tags/(?P<id>\d+)', 'mediashield-library', __( 'Delete a video tag', 'mediashield' ), __( 'Delete a tag and take it off every video.', 'mediashield' ) ),
 			'mediashield/tag-video'             => array( 'POST', $ns . '/videos/(?P<video_id>\d+)/tags', 'mediashield-library', __( 'Tag a video', 'mediashield' ), __( 'Put tags on a video.', 'mediashield' ) ),
 			'mediashield/untag-video'           => array( 'DELETE', $ns . '/videos/(?P<video_id>\d+)/tags/(?P<tag_id>\d+)', 'mediashield-library', __( 'Remove a tag from a video', 'mediashield' ), __( 'Take one tag off a video.', 'mediashield' ) ),

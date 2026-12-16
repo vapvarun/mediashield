@@ -163,7 +163,7 @@ describe( 'Player states (Basecamp 10545260568)', () => {
 		boot( { markup: nativePlayer(), session: { body: {} }, loggedIn: false } );
 
 		const overlay = document.querySelector( '.ms-login-overlay' );
-		expect( overlay.textContent ).toContain( 'It is for members of this site.' );
+		expect( overlay.textContent ).toContain( 'Already a member? Log in to continue.' );
 		expect( overlay.querySelector( 'a.ms-login-button' ).getAttribute( 'href' ) ).toBe( '/wp-login.php' );
 		expect( document.activeElement ).toBe( document.body );
 	} );
@@ -696,6 +696,26 @@ describe( 'Independent UX test (MSUX-03, 04, 07, 15)', () => {
 		expect( document.querySelector( '.ms-bigplay' ) ).toBeNull();
 		expect( document.querySelectorAll( '.ms-iframe-poster' ) ).toHaveLength( 1 );
 		expect( document.querySelector( '.ms-shield--top' ) ).not.toBeNull();
+		delete window.Wistia;
+	} );
+
+	// Basecamp 10611676521: with no poster image the cover is clear and the
+	// platform's own bar shows through, so the chip keeps its place above
+	// that bar instead of dropping onto its play button and timeline.
+	test( 'Wistia with no poster: the resume chip stays above the platform bar', () => {
+		window.Wistia = {};
+		boot( {
+			markup: `<div class="ms-protected-player" data-video-id="9" data-platform="wistia" data-protection-level="standard">
+				<div class="ms-player-target" data-platform-video-id="e4a27b971d" ${ RESUME_AT_252 }></div></div>`,
+			session: { body: { session_token: 't', resume_position: 252 } },
+		} );
+		window._wq[ window._wq.length - 1 ].onReady( { duration: () => 600, bind() {}, play() {}, pause() {}, time() { return 0; } } );
+		jest.advanceTimersByTime( 50 );
+
+		expect( document.querySelector( '.ms-iframe-poster--clear' ) ).not.toBeNull();
+		const chip = document.querySelector( '.ms-resume-chip' );
+		expect( chip ).not.toBeNull();
+		expect( chip.classList.contains( 'ms-resume-chip--low' ) ).toBe( false );
 		delete window.Wistia;
 	} );
 

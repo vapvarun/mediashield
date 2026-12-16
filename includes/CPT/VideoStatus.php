@@ -269,19 +269,45 @@ class VideoStatus {
 	}
 
 	/**
-	 * One video's status for the list: ready, no_source, unavailable or draft.
+	 * What state is this video in for the Videos list? The one answer for the
+	 * list's Status column: trash, no_source, encoding, failed, unavailable,
+	 * draft or ready. Library counts per state are counts(), not this.
+	 *
+	 * Order: the Trash outranks everything (Basecamp 10598114948), then
+	 * nothing to play, then what the platform says, then Draft.
 	 *
 	 * @param int $video_id Video ID.
 	 * @return string
 	 */
 	public static function of( int $video_id ): string {
+		$post_status = get_post_status( $video_id );
+		if ( 'trash' === $post_status ) {
+			return 'trash';
+		}
 		if ( '' !== (string) get_post_meta( $video_id, self::NO_SOURCE, true ) ) {
 			return 'no_source';
 		}
-		if ( null !== SourceStatus::get( $video_id ) ) {
-			return 'unavailable';
+
+		$platform = (string) get_post_meta( $video_id, '_ms_platform', true );
+
+		/**
+		 * Filter a video's state for the Videos list.
+		 *
+		 * Pro reports a Bunny video that is still encoding or that Bunny
+		 * failed to encode.
+		 *
+		 * @since 1.4.3
+		 *
+		 * @param string $status   'ready', 'encoding', 'failed' or 'unavailable' (the platform refuses it, CPT\SourceStatus).
+		 * @param int    $video_id Video ID.
+		 * @param string $platform Platform slug.
+		 */
+		$status = (string) apply_filters( 'mediashield_video_status', 'ready', $video_id, '' !== $platform ? $platform : 'self' );
+
+		if ( 'ready' === $status && in_array( $post_status, self::DRAFT_STATUSES, true ) ) {
+			return 'draft';
 		}
-		return in_array( get_post_status( $video_id ), self::DRAFT_STATUSES, true ) ? 'draft' : 'ready';
+		return in_array( $status, array( 'ready', 'encoding', 'failed', 'unavailable' ), true ) ? $status : 'ready';
 	}
 
 	/**

@@ -67,8 +67,8 @@ The watermark is a text overlay that sits on top of the video while it plays. It
 |---------|---------|-------------|
 | Opacity | 0.5 | How visible the watermark is, on a 0 to 1 slider. 0 is invisible, 1 is fully solid. Around 0.3 to 0.5 is visible without being distracting. |
 | Watermark Color | White | The watermark text color. Use a color that's visible against your video content. |
-| Position Swap Interval | 30 seconds | How often the watermark moves to a new position. Shorter intervals make it harder to crop out. |
-| Show MediaShield Badge | On | Displays a "Protected by MediaShield" badge on the player. Many site owners turn this off for a cleaner look. |
+| Move the watermark every (seconds) | 30 seconds | How often the watermark moves to a new position. Shorter intervals make it harder to crop out. |
+| Show MediaShield badge | On | Displays a "Protected by MediaShield" badge on the player. Many site owners turn this off for a cleaner look. |
 
 The free watermark shows the viewer's display name and IP address. Pro adds 7 configurable fields.
 
@@ -123,9 +123,9 @@ little time.
 
 | Setting | Default | What it does |
 |---------|---------|-------------|
-| Login Overlay Text | "Please log in to watch this video" | The message shown when a visitor tries to watch but isn't logged in. Edit to match your brand voice. |
-| Login Button Text | "Log In" | The label on the login button in the overlay. |
-| Access Denied Text | "You do not have access to this video" | Shown when a logged-in user doesn't have the right role for a specific video, and when a request is turned away by the allowed-domain list. |
+| Login overlay text | "Please log in to watch this video" | The message shown when a visitor tries to watch but isn't logged in. Edit to match your brand voice. |
+| Login button text | "Log In" | The label on the login button in the overlay. |
+| Access denied text | "You do not have access to this video" | Shown when a logged-in user doesn't have the right role for a specific video, and when a request is turned away by the allowed-domain list. |
 
 ---
 
@@ -135,46 +135,47 @@ The **Player Controls** section tunes how the video player behaves for the peopl
 
 ### What each control does (and when to enable it)
 
-**Speed Control.** Adds a 0.5x-2x speed selector to the player so viewers can speed lectures up or slow tutorials down. Turn this on for course / training / lecture content -- students will reach for it on day one. Self-hosted and Bunny videos only; YouTube / Vimeo / Wistia embeds use the host player's built-in speed menu, so this toggle has no effect there.
+**Speed control.** Adds a 0.5x-2x speed selector to the player so viewers can speed lectures up or slow tutorials down. Turn this on for course / training / lecture content -- students will reach for it on day one. Self-hosted and Bunny videos only; YouTube / Vimeo / Wistia embeds use the host player's built-in speed menu, so this toggle has no effect there.
 
-**Keyboard Shortcuts.** Lets viewers use the keyboard while the player is focused -- **Space** to play / pause, **left / right arrows** to seek five seconds, **up / down** for volume, **M** to mute, **F** for fullscreen. Turn it on if you have a power-user audience (developers, designers, course completers); leave it off if your audience is non-technical and you're worried about accidental key presses.
+**Keyboard shortcuts.** Lets viewers use the keyboard while the player is focused -- **Space** to play / pause, **left / right arrows** to seek five seconds, **up / down** for volume, **M** to mute, **F** for fullscreen. Turn it on if you have a power-user audience (developers, designers, course completers); leave it off if your audience is non-technical and you're worried about accidental key presses.
 
-**Resume Playback.** Remembers where each viewer left off and shows a resume prompt the next time they open the same video. This is the single highest-impact control for course content -- students rarely finish a 40-minute lesson in one sitting, and forcing them to scrub back is a guaranteed drop-off point. Logged-out viewers are never offered a resume point.
+**Resume playback.** Remembers where each viewer left off and shows a resume prompt the next time they open the same video. This is the single highest-impact control for course content -- students rarely finish a 40-minute lesson in one sitting, and forcing them to scrub back is a guaranteed drop-off point. Logged-out viewers are never offered a resume point.
 
-**Sticky Player.** When the viewer scrolls past the video, the player shrinks into a corner overlay so they can keep watching while reading transcripts, notes, or comments below. Great for long-form tutorial pages and webinar replays. Skip it on short videos or galleries with multiple players on one page -- the floating overlay can feel intrusive when the video is only 30 seconds long.
+**Sticky player.** When the viewer scrolls past the video, the player shrinks into a corner overlay so they can keep watching while reading transcripts, notes, or comments below. Great for long-form tutorial pages and webinar replays. Skip it on short videos or galleries with multiple players on one page -- the floating overlay can feel intrusive when the video is only 30 seconds long.
 
-**End Screen (message + button URL).** When the video finishes, MediaShield can show a short call-to-action overlay with a message and a clickable button. Use it to push viewers to the next lesson ("Continue to Module 2"), an upsell ("Get the full course"), or a related video. Leave both fields blank on a video to fall back to the global default, or fill them in per video to customise per topic.
+**End screen (message + button URL).** When the video finishes, MediaShield can show a short call-to-action overlay with a message and a clickable button. Use it to push viewers to the next lesson ("Continue to Module 2"), an upsell ("Get the full course"), or a related video. Leave both fields blank on a video to fall back to the global default, or fill them in per video to customise per topic.
 
 ### Player controls settings
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| Speed Control | On | Show the playback-rate menu (self-hosted / Bunny only) |
-| Keyboard Shortcuts | On | Allow Space/Arrow/M/F shortcuts on the player |
-| Resume Playback | On | Resume from the last reached position when re-opening a video |
-| Sticky Player | Off | Pin the player to a corner when scrolled off-screen during playback |
-| End Screen | Off | Render the end-screen call-to-action when the video ends |
-| End Screen Message | Empty | Call-to-action text (global fallback when a video doesn't set its own) |
-| End Screen Button URL | Empty | Call-to-action URL |
+| Speed control | On | Show the playback-rate menu (self-hosted / Bunny only) |
+| Keyboard shortcuts | On | Allow Space/Arrow/M/F shortcuts on the player |
+| Resume playback | On | Resume from the last reached position when re-opening a video |
+| Sticky player | Off | Pin the player to a corner when scrolled off-screen during playback |
+| End screen | Off | Render the end-screen call-to-action when the video ends |
+| End screen message | Empty | Call-to-action text (global fallback when a video doesn't set its own) |
+| End screen button URL | Empty | Call-to-action URL |
 
 > **Per-video overrides:** all five of these controls, plus the end-screen text and URL, can be set individually on each video via the video edit screen. The per-video setting wins over the global default. Note that the override only takes effect when you place the video with the MediaShield block or shortcode - a video that MediaShield picks up automatically from an existing embed uses the global settings.
 
 ---
 
-## Video Ads
+## Video ads
 
-MediaShield can play sponsor ads inside your videos - one before the video starts, and a number spaced through the middle. The ad creatives themselves come from **WB Ad Manager**; if that plugin isn't active, or has no video ads set up, nothing here has any effect and no ads play. Individual videos can override these placements from the video's own "Video Ads" box.
+MediaShield can play sponsor ads inside your videos - one before the video starts, a number spaced through the middle, and optionally one after it ends. Ads come from **Ad Manager > Ads**, the ones with the Video ad type; if that plugin isn't active, or has no video ads set up, nothing here has any effect and no ads play. With Pro, individual videos can override these placements from the video's own "5. Video ads" box.
 
 | Setting | Default | What it does |
 |---------|---------|-------------|
-| Enable In-Video Ads | On | Master switch. Off means no ads play anywhere, whatever else is set here. |
+| Enable in-video ads | On | Master switch. Off means no ads play anywhere, whatever else is set here. |
 | Pre-roll | On | Play one ad before the video starts. |
-| Mid-roll Count | 3 | How many breaks to space evenly across the middle of the video, between the 10% and 90% marks. 0 to 10; 0 means no mid-rolls. The screen shows you roughly where they would land. |
-| Require Full View | Off | The viewer must watch each ad in full - the Skip button never appears. Use this where the law requires it (CLE and similar). Overrides the skip delay. |
-| Skip Delay (seconds) | 5 | How long before the Skip button unlocks on each ad. 0 to 60. |
-| Show Break Markers | On | Draw a marker on the seek bar for each upcoming ad break. |
+| Mid-roll count | 3 | How many breaks to space evenly across the middle of the video, between the 10% and 90% marks. 0 to 10; 0 means no mid-rolls. |
+| Post-roll | Off | Play one ad after the video ends. |
+| Require full view | Off | The viewer must watch each ad in full - the Skip button never appears. Use this where the law requires it (CLE and similar). Overrides the skip delay. |
+| Skip delay (seconds) | 5 | How long before the Skip button unlocks on each ad, from 0 to 60. |
+| Show break markers | On | Draw a marker on the seek bar for each upcoming ad break. |
 
-**Skip Delay is a fallback, not a hard rule.** If an individual ad creative in WB Ad Manager has its own "allow skip after" value, that value wins for that ad and the setting here is used only for ads that don't specify one. (Before 1.3.0 the per-ad value was thrown away and every ad counted down from the site-wide default.) Require Full View still beats both.
+**Skip delay is a fallback, not a hard rule.** If an individual ad creative in WB Ad Manager has its own "allow skip after" value, that value wins for that ad and the setting here is used only for ads that don't specify one. (Before 1.3.0 the per-ad value was thrown away and every ad counted down from the site-wide default.) Require full view still beats both.
 
 ---
 

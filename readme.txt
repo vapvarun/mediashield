@@ -2,9 +2,9 @@
 Contributors: wbcomdesigns
 Tags: video protection, watermark, video analytics, video player, video security
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.4.5
+Stable tag: 1.4.6
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -150,6 +150,34 @@ Yes. MediaShield is multisite-aware with per-site tables using `$wpdb->prefix`. 
 6. Session tracking with concurrent stream management
 
 == Changelog ==
+
+= 1.4.6 - December 2026 =
+
+A player that fits phones and themes, a sharper watermark, cleaner admin screens and video ads that respect their break. Released with MediaShield Pro 1.4.6.
+
+* New      - The Videos Trash view can delete videos permanently, one at a time or in bulk, and a trashed video shows "In Trash".
+* New      - Settings has a Post-roll switch for the whole site.
+* Improve  - With WB Ad Manager, a video ad plays only in the break its "Plays in" setting allows.
+* Improve  - The player fits a phone held sideways, and fullscreen uses the visible screen area.
+* Improve  - The watermark is sharp on high-density screens, and long watermark text wraps inside the player.
+* Improve  - The login and no-access messages fit a phone player down to 320px, and a guest is asked to log in with an account that has access.
+* Improve  - The sticky mini player keeps its close button above the player and a slim control bar on phones.
+* Improve  - Protection settings fold away while Protect videos is off.
+* Improve  - Playlists lists drafts, pending and private playlists with a status badge, like Videos.
+* Improve  - Dashboard and Milestones show the same milestone badge, and the upgrade note says what Pro adds.
+* Improve  - A deleted member shows as "Deleted member" on every analytics screen.
+* Improve  - The video edit screen shows the Player box in the main column, and each override shows the site value it replaces.
+* Improve  - The setup wizard keeps its place while a video uploads.
+* Improve  - Plain wording and sentence case on every label, with no em dashes.
+* Fix      - Fullscreen fills the screen for YouTube videos on themes that size YouTube frames, such as Reign.
+* Fix      - No black strip under the player on themes that add paragraphs after shortcodes.
+* Fix      - Preview plays a self-hosted file link again.
+* Fix      - The Resume chip no longer covers an embed's own controls.
+* Fix      - Deleting a video removes the poster MediaShield made for it, unless something else still uses it.
+* Fix      - Notices size to their message instead of a fixed width.
+* Fix      - Paged analytics and tag lists accept only a valid page and page size.
+* Compat   - Ad break placement needs WB Ad Manager Pro 3.2.1 or later; older versions fill breaks in turn as before.
+* Compat   - Aligned with MediaShield Pro 1.4.6. Install both updates together.
 
 = 1.4.5 - December 2026 =
 
@@ -509,6 +537,9 @@ Bug fixes, accessibility and UX polish, a complete documentation set, and new de
 * 8 actions and 8 filters for developer integrations.
 
 == Upgrade Notice ==
+
+= 1.4.6 =
+The player fits phones and themes better, the watermark is sharper, and video ads respect their break. Update Pro to 1.4.6 at the same time.
 
 = 1.4.5 =
 Protected videos stay protected wherever they are embedded, restoring from the Trash keeps a video live, and Learnomy lessons keep their own watch progress. Update Pro to 1.4.5 at the same time.

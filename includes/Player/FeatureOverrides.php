@@ -66,12 +66,12 @@ class FeatureOverrides {
 	 */
 	public static function labels(): array {
 		return array(
-			'_ms_player_speed'                => __( 'Speed Control', 'mediashield' ),
-			'_ms_player_keyboard'             => __( 'Keyboard Shortcuts', 'mediashield' ),
-			'_ms_player_resume'               => __( 'Resume Playback', 'mediashield' ),
-			'_ms_player_sticky'               => __( 'Sticky Player', 'mediashield' ),
-			'_ms_player_endscreen'            => __( 'End Screen', 'mediashield' ),
-			'_ms_player_prevent_forward_seek' => __( 'Prevent Skipping Ahead', 'mediashield' ),
+			'_ms_player_speed'                => __( 'Speed control', 'mediashield' ),
+			'_ms_player_keyboard'             => __( 'Keyboard shortcuts', 'mediashield' ),
+			'_ms_player_resume'               => __( 'Resume playback', 'mediashield' ),
+			'_ms_player_sticky'               => __( 'Sticky player', 'mediashield' ),
+			'_ms_player_endscreen'            => __( 'End screen', 'mediashield' ),
+			'_ms_player_prevent_forward_seek' => __( 'Prevent skipping ahead', 'mediashield' ),
 		);
 	}
 
@@ -82,6 +82,19 @@ class FeatureOverrides {
 	 */
 	public static function keys(): array {
 		return array_keys( self::map() );
+	}
+
+	/**
+	 * Is this feature on site-wide, which a video set to "Site setting" follows?
+	 *
+	 * The setting key is the meta key without its underscore, except speed.
+	 *
+	 * @param string $meta_key Override meta key, e.g. '_ms_player_resume'.
+	 * @return bool The site setting's value.
+	 */
+	public static function site_value( string $meta_key ): bool {
+		$setting = '_ms_player_speed' === $meta_key ? 'ms_player_speed_control' : ltrim( $meta_key, '_' );
+		return (bool) \MediaShield\Core\Settings::get( $setting );
 	}
 
 	/**

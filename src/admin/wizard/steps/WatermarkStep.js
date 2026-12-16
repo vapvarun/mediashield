@@ -22,7 +22,7 @@ export default function WatermarkStep( { onSave, initialData } ) {
 			<div className="ms-wizard__step-header">
 				<Icon name="art" className="ms-wizard__step-icon" />
 				<div>
-					<h2>{ __( 'Watermark Settings', 'mediashield' ) }</h2>
+					<h2>{ __( 'Watermark settings', 'mediashield' ) }</h2>
 					<p>
 						{ showsEmail
 							? __( 'Configure how the watermark appears on your videos. It shows the viewer\'s name and email. You can change what it shows under Settings > Watermark.', 'mediashield' )
@@ -53,7 +53,7 @@ export default function WatermarkStep( { onSave, initialData } ) {
 				/>
 
 				<TextControl
-					label={ __( 'Position swap interval (seconds)', 'mediashield' ) }
+					label={ __( 'Move the watermark every (seconds)', 'mediashield' ) }
 					help={ __( 'How often the watermark moves to a new position.', 'mediashield' ) }
 					type="number"
 					value={ swapInterval }

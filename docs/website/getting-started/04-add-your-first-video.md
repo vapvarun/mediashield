@@ -18,7 +18,7 @@ Fill in the fields:
 
 **Duration** - Length in seconds. Used to sanity-check watch progress. Leave 0 if you don't know it: a Vimeo or Wistia video fills it from the platform when saved (a Bunny Stream video too, with Pro), and other videos use the length viewers' players report. A Duration you type is always used. When a lesson completes by watching the video (a watch %) and no length is stored, the edit screen and the Videos list say "Add this video's length so the watch rule can't be skipped.": type the length in seconds here.
 
-**Protection Level** - Pick the level for this video, or leave it on **Site default**. The line under the menu says what the chosen level does, in the same words as Settings.
+**Protection level** - Pick the level for this video, or leave it on **Site default**. The line under the menu says what the chosen level does, in the same words as Settings.
 
 - **None** - No extra protection: no watermark, no session tracking. The site-wide Require Login setting still applies, so guests are asked to log in while it is on.
 - **Basic** - Login gate and right-click blocking. No watermark, and no session tracking or milestones for this video.
@@ -27,9 +27,9 @@ Fill in the fields:
 
 **Who can watch** (optional) - Leave it on "Everyone the site allows", or pick "Only <role>" to restrict playback to one WordPress role. The match is exact: a video restricted to `subscriber` is not watchable by an `author`. Administrators always pass. Whether guests must log in is one site setting, **Require login** under Settings > Who can watch.
 
-**Player Options** (sidebar) - Autoplay, Loop, Start muted, and Show player controls. These apply to self-hosted videos and to Bunny videos played through Pro direct playback; YouTube, Vimeo, Wistia and Bunny's own embedded player use their own controls.
+**4. Player** (main column) - Autoplay, Loop, Start muted, and Show player controls. These apply to self-hosted videos and to Bunny videos played through Pro direct playback; YouTube, Vimeo, Wistia and Bunny's own embedded player use their own controls.
 
-**Feature Overrides** (sidebar) - Set Speed Control, Keyboard Shortcuts, Resume Playback, Sticky Player, and End Screen to On or Off for this video, or leave them on "Default (global)". End screen text and URL can also be set per video.
+**Feature overrides** (in the same box) - Set Speed control, Keyboard shortcuts, Resume playback, Sticky player, and End screen to On or Off for this video, or leave them on "Site setting (On)" or "Site setting (Off)", which follows Settings > Player. End screen text and URL can also be set per video.
 
 **Milestone tags** - Assign a tag to this video at 10%, 25%, 50%, 75%, or 100%. When a viewer crosses an enabled threshold, the tag is written to that viewer's user profile.
 

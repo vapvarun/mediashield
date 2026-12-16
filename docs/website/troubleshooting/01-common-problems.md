@@ -38,7 +38,7 @@ That message is new in 1.3.0. Before then, a video whose source URL served somet
 
 The usual cause is a source URL that is not the video. The classic case is a **Bunny Stream dashboard URL** - the address in your browser's URL bar while looking at a video in Bunny. Older versions did not recognise those, silently saved them as "self-hosted", and pointed a `<video>` element at a page of HTML.
 
-1. Open the video and check the Detected Platform line under the URL field. MediaShield now tells you when it could not read a platform out of a URL, and refuses to pretend a dashboard link is a video file.
+1. Open the video and check the Detected platform line under the URL field. MediaShield now tells you when it could not read a platform out of a URL, and refuses to pretend a dashboard link is a video file.
 
 2. Fix an affected video by pasting its embed URL, or the URL of the video itself from Bunny Stream.
 
@@ -153,7 +153,7 @@ The video behind the lesson is not published, or was deleted. Open it under **Me
 ## No ads play
 
 1. WB Ad Manager must be active with at least one enabled ad of type Video Ad.
-2. **Enable In-Video Ads** must be on under **MediaShield > Settings > Video Ads**.
+2. **Enable in-video ads** must be on under **MediaShield > Settings > Video ads**.
 3. The video must play in the MediaShield player. A video in YouTube's embedded player, or in Bunny's own embed, cannot carry in-video ads.
 4. For mid-rolls, the video needs a **Duration**. Set it on the video if the player does not report one.
 5. Test as a member. See [Video Ads](../using-mediashield/13-video-ads.md) and [Integrations](../using-mediashield/18-integrations.md).

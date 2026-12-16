@@ -97,7 +97,7 @@ export default function VideoPickerModal( { onSelect, onClose } ) {
 		<Modal
 			title={ __( 'Choose a Video', 'mediashield' ) }
 			onRequestClose={ onClose }
-			className="ms-video-picker"
+			className="ms-video-picker mediashield-modal"
 		>
 			<TextControl
 				label={ __( 'Search videos', 'mediashield' ) }

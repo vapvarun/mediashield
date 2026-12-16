@@ -39,7 +39,7 @@ That lets editors use the upload box on the video edit screen. It does not open 
 |--------|--------------|
 | Administrator | Always allowed. Tests as an administrator pass every check. |
 | Logged-in user | Allowed unless the video has a role restriction or your domain list blocks the request. |
-| Logged-in user without the video's role | Sees Access Denied Text. |
+| Logged-in user without the video's role | Sees Access denied text. |
 | Guest | Sees the login message while Require Login is on. Can watch when it is off and the video has no role. |
 
 ## Members see only their own progress

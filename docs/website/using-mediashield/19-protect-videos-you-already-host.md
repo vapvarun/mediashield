@@ -20,7 +20,7 @@ You keep the host you pay for. MediaShield adds the login gate, role rules, wate
 2. Type a **Title**. It appears in your library, playlists and the My Videos block.
 3. Paste the address into **Video URL**.
 4. Read the line under the field. It names the platform it detected and the video ID. If it says Self-hosted for a YouTube or Vimeo address, the address is wrong. Copy it again from the video's page.
-5. Choose the **Protection Level**. Leave **Restrict to Role** on Any logged-in user unless only one role may watch.
+5. Choose the **Protection level**. Leave **Restrict to Role** on Any logged-in user unless only one role may watch.
 6. Click **Publish**.
 7. Add the video to a page with the **MediaShield Video** block, or with `[mediashield id=42]`. Replace 42 with the video's ID.
 

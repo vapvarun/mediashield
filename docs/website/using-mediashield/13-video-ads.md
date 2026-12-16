@@ -1,4 +1,4 @@
-# Video Ads
+# Video ads
 
 **Free + Pro.** Everything on this page is in Free. Pro only adds a choice of which ads play on which video, described in [Video Ads (Pro)](https://wpmediashield.com/docs/pro/features/11-video-ads/).
 
@@ -16,29 +16,35 @@ If you sell sponsorship or show house promotions, ads can play inside the same p
 
 ## Steps
 
-1. Go to **MediaShield > Settings > Video Ads**.
-2. Leave **Enable In-Video Ads** on. Turning it off stops all ads everywhere.
+1. Go to **MediaShield > Settings > Video ads**. Ads come from **Ad Manager > Ads**, the ones with the Video ad type.
+2. Leave **Enable in-video ads** on. Turning it off stops all ads everywhere.
 3. Choose **Pre-roll** to play one ad before the video.
-4. Set **Mid-roll Count**, 0 to 10. Breaks are spaced evenly across the middle of the video, between the 10 and 90 percent points. The help text shows example times for a 46-minute video.
+4. Set **Mid-roll count**, 0 to 10. The help reads "Up to 10 ad breaks, spaced evenly across the middle 10-90% of the video".
 5. Choose how viewers may leave an ad:
-   - **Require Full View** on: no Skip button, the ad must finish. Use it for compliance viewing.
-   - **Require Full View** off: set **Skip Delay (seconds)**, 0 to 60. 0 lets viewers skip at once. An ad that has its own skip delay in WB Ad Manager keeps it; an ad whose own delay is blank or 0 uses this setting, because WB Ad Manager saves a blank field as 0. To let viewers skip every ad at once, set this setting to 0.
-6. Leave **Show Break Markers** on to show ad positions on the seek bar.
+   - **Require full view** on: no Skip button, the ad must finish. Use it for compliance viewing.
+   - **Require full view** off: set **Skip delay (seconds)**, from 0 to 60. 0 lets viewers skip at once. An ad that has its own skip delay in WB Ad Manager keeps it; an ad whose own delay is blank or 0 uses this setting, because WB Ad Manager saves a blank field as 0. To let viewers skip every ad at once, set this setting to 0.
+6. Turn on **Post-roll** to play one ad after the video ends. It is off by default.
+7. Leave **Show break markers** on to show ad positions on the seek bar.
 
 ## Settings and defaults
 
 | Setting | Default | What it does |
 |---------|---------|--------------|
-| Enable In-Video Ads | On | Master switch. Off means no ads anywhere |
+| Enable in-video ads | On | Master switch. Off means no ads anywhere |
 | Pre-roll | On | One ad before the video |
-| Mid-roll Count | 3 | Breaks spread across the middle of the video (0 to 10) |
-| Require Full View | Off | Viewer must watch each ad to the end. No Skip button |
-| Skip Delay (seconds) | 5 | Seconds before Skip appears (0 to 60). Used for every ad whose own skip delay is blank or 0. Ignored when Require Full View is on |
-| Show Break Markers | On | Marks on the seek bar for upcoming ad breaks |
+| Mid-roll count | 3 | Breaks spread across the middle of the video (0 to 10) |
+| Post-roll | Off | Play one ad after the video ends |
+| Require full view | Off | Viewer must watch each ad to the end. No Skip button |
+| Skip delay (seconds) | 5 | Seconds before Skip appears (0 to 60). Used for every ad whose own skip delay is blank or 0. Ignored when Require full view is on |
+| Show break markers | On | Marks on the seek bar for upcoming ad breaks |
 
 ## How many breaks you get
 
-MediaShield plans one slot for the pre-roll and one for each mid-roll. If you have fewer creatives than slots, the remaining slots stay empty. There is no post-roll control in the screen.
+MediaShield plans one slot for the pre-roll, one for each mid-roll and one for the post-roll when it is on. If you have fewer creatives than slots, the remaining slots stay empty.
+
+## Keep an ad to one kind of break
+
+With WB Ad Manager Pro 3.2.1 or later, each video ad has **Plays in** (under **Allow skip after** on the ad's edit screen): **Any ad break**, **Pre-roll only** or **Mid-roll only**. A pre-roll slot takes an ad set to Pre-roll only first, then one set to Any ad break; mid-roll slots work the same way. A break no ad may fill is skipped, and the other breaks stay where they are. With an older WB Ad Manager Pro, every ad can play in any break.
 
 ## What viewers see
 
@@ -48,15 +54,15 @@ MediaShield plans one slot for the pre-roll and one for each mid-roll. If you ha
 
 The end screen is separate from ads. It shows a message and a button when the video finishes, for example to point to the next lesson. It plays after the last ad break and the video, not instead of them.
 
-1. Go to **MediaShield > Settings > Player Controls** and turn on **End Screen**.
-2. Fill **End Screen Message** and **End Screen Button URL**. Leave the URL empty to hide the button.
-3. To use different wording on one video, open the video and fill **End Screen Text** and **End Screen URL** in its Player Options box. Blank fields use the site-wide ones.
+1. Go to **MediaShield > Settings > Player Controls** and turn on **End screen**.
+2. Fill **End screen message** and **End screen button URL**. Leave the URL empty to hide the button.
+3. To use different wording on one video, open the video and fill **End screen Text** and **End screen URL** in its "4. Player" box. Blank fields use the site-wide ones.
 
 It works in the MediaShield player, so like ads it needs a self-hosted video or Bunny with Pro direct playback. More controls are in [Customise the Player](12-customise-the-player.md).
 
 ## Per-video overrides
 
-Pro adds a "Video Ads" box on the video edit screen, so one video can use its own ads, no ads, or its own break pattern. See [Video Ads (Pro)](https://wpmediashield.com/docs/pro/features/11-video-ads/).
+Pro adds a "5. Video ads" box on the video edit screen, so one video can use its own ads, no ads, or its own break pattern. A video's "Use site default ads" follows the site settings above, and the box summary shows the site-wide pre-roll, mid-roll count and post-roll. See [Video Ads (Pro)](https://wpmediashield.com/docs/pro/features/11-video-ads/).
 
 ## Check it worked
 

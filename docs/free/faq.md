@@ -121,13 +121,13 @@ See `docs/free/migration-guide.md` for step-by-step migration from the common al
 
 ### Can I white-label the watermark?
 
-**Free:** the watermark shows username plus IP. You can't change which fields are shown in free. Only opacity, color, and swap interval are configurable.
+**Free:** the watermark shows username plus IP. You can't change which fields are shown in free. Only opacity, color, and how often it moves ("Move the watermark every (seconds)") are configurable.
 
 **Pro:** full white-label. Choose any combination of 7 fields (username, email, IP, user ID, timestamp, site name, custom text). Add your own branding via the custom text field. The "Protected by MediaShield" badge can be hidden globally in Settings, Watermark.
 
 ### How do I remove the "Protected by MediaShield" badge?
 
-Settings, Watermark, **Show MediaShield Badge**, toggle off. This works in both free and Pro. The badge is on by default in free to give a visual cue that the video is protected. Many Pro users turn it off for a cleaner look.
+Settings, Watermark, **Show MediaShield badge**, toggle off. This works in both free and Pro. The badge is on by default in free to give a visual cue that the video is protected. Many Pro users turn it off for a cleaner look.
 
 ### Refund policy
 

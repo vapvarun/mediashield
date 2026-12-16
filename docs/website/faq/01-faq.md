@@ -68,7 +68,7 @@ When a viewer opens browser developer tools while watching, MediaShield detects 
 
 **Can I disable protection for a specific video?**
 
-Yes. Set that video's Protection Level to "None". It then plays with no gate, no watermark, and no session tracking, while every other video keeps its settings. Bear in mind that "Basic" also skips the watermark and records nothing - if you want analytics, use Standard or Strict.
+Yes. Set that video's Protection level to "None". It then plays with no gate, no watermark, and no session tracking, while every other video keeps its settings. Bear in mind that "Basic" also skips the watermark and records nothing - if you want analytics, use Standard or Strict.
 
 **If I delete a video in MediaShield, is it deleted from Bunny, Vimeo, YouTube or Wistia?**
 
@@ -113,11 +113,11 @@ Your Pro features keep working. License status in MediaShield Pro controls updat
 
 **Can I white-label the watermark?**
 
-In the free plugin you can adjust opacity, color, and swap interval, and choose whether the viewer's IP address is shown next to their display name and email (off by default). Pro lets you choose from 7 fields (display name, email, IP, user ID, timestamp, site name, custom text) and set the font size.
+In the free plugin you can adjust opacity, color, and how often it moves ("Move the watermark every (seconds)"), and choose whether the viewer's IP address is shown next to their display name and email (off by default). Pro lets you choose from 7 fields (display name, email, IP, user ID, timestamp, site name, custom text) and set the font size.
 
 **How do I remove the "Protected by MediaShield" badge?**
 
-It is off on new installs. If your site shows it, go to Settings > Watermark > Show MediaShield Badge and toggle it off. Works in both free and Pro.
+It is off on new installs. If your site shows it, go to Settings > Watermark > Show MediaShield badge and toggle it off. Works in both free and Pro.
 
 **Does MediaShield encrypt my videos?**
 

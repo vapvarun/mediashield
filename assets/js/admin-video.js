@@ -255,6 +255,8 @@
 					var body = new FormData();
 					body.append( 'file', blob, String( name || 'video' ).replace( /\.[^.]+$/, '' ) + '-poster.jpg' );
 					body.append( 'post', String( data.postId ) );
+					// MediaShield made this poster, so it goes when the video is deleted.
+					body.append( 'meta[_ms_platform_poster]', '1' );
 					fetch( root + 'wp/v2/media', { method: 'POST', credentials: 'same-origin', headers: { 'X-WP-Nonce': data.nonce || '' }, body: body } )
 						.then( function ( r ) {
 							return window.mediashieldRequest.readJSON( r );

@@ -140,7 +140,7 @@ final class ScaleCommand {
 				)
 			);
 			if ( ! $video_id || is_wp_error( $video_id ) ) {
-				\WP_CLI::error( 'Could not create a synthetic mediashield_video CPT — check post type registration.' );
+				\WP_CLI::error( 'Could not create a synthetic mediashield_video CPT. Check post type registration.' );
 				return;
 			}
 			\WP_CLI::line( "Created synthetic video #{$video_id}." );
@@ -314,7 +314,7 @@ final class ScaleCommand {
 		);
 		// phpcs:enable
 		if ( $uid <= 0 ) {
-			\WP_CLI::warning( 'No seeded data — run `wp mediashield scale seed` first.' );
+			\WP_CLI::warning( 'No seeded data. Run `wp mediashield scale seed` first.' );
 			return;
 		}
 
@@ -436,9 +436,9 @@ final class ScaleCommand {
 		}
 		\WP_CLI::line( str_repeat( '─', 70 ) );
 		if ( 0 === $failures ) {
-			\WP_CLI::success( 'All queries within budget — production-ready against this dataset.' );
+			\WP_CLI::success( 'All queries within budget: production-ready against this dataset.' );
 		} else {
-			\WP_CLI::error( "{$failures} query(s) over budget — investigate before shipping to a large site." );
+			\WP_CLI::error( "{$failures} query(s) over budget. Investigate before shipping to a large site." );
 		}
 	}
 

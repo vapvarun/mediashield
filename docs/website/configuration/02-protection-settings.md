@@ -10,10 +10,10 @@ Settings, the video edit screen, the setup wizard, the Videos list and the block
 
 | Level | What the viewer gets |
 |-------|-------------|
-| None | The video plays as the platform shows it. Right-click stays blocked while **Block right-click on every video** is on (the default). Player features (speed, resume, sticky, end screen) still work. |
+| None | The video plays as the platform shows it. When **Block right-click on every video** is on (the default), the screen adds "Right-click is still blocked, because Block right-click is on for every video in Settings." Player features (speed, resume, sticky, end screen) still work. |
 | Basic | Right-click and download blocked. No watermark, and no tracked playback or milestones, because no watch session is started (except to measure a lesson's "Watch X% to complete", below). |
 | Standard | Basic, plus a watermark with the viewer's name and tracked playback (milestones, resume, analytics, the stream limit). |
-| Strict | Standard, plus the file address hidden from the page and developer tools detected (the video pauses while they are open). |
+| Strict | Standard, plus the file address kept out of the page, and the video paused when developer tools open. The summary reads "Everything in Standard, plus the video file's address is kept out of the page, and the video pauses when a viewer opens the browser's developer tools." |
 
 Login is not part of a level. **Require login** is one site setting, under **Settings > Who can watch**, and applies at every level, None included.
 
@@ -45,7 +45,7 @@ It does nothing for YouTube, Vimeo, Wistia, or Bunny embeds. Those play in the p
 
 **Developer tools (Strict)** - Detects when a viewer opens browser developer tools while watching a Strict video, using a debugger-timing check, which browser zoom does not affect, and pauses the video with an overlay until they close.
 
-**Developer Tools Title (Strict)** and **Developer Tools Message (Strict)**, under **Settings > Messages** - The heading and body of that overlay. Defaults: "Developer Tools Detected" and "Please close developer tools to continue watching this video."
+**Developer tools title (Strict)** and **Developer tools message (Strict)**, under **Settings > Messages** - The heading and body of that overlay. Defaults: "Developer Tools Detected" and "Please close developer tools to continue watching this video."
 
 ## What detection does and does not do
 

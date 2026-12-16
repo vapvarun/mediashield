@@ -13,11 +13,11 @@ The app's left-hand menu has six items. Click one to open its first screen; the 
 | Menu item | Screens in it |
 |-----------|---------------|
 | Dashboard | Dashboard |
-| Videos | Videos, Playlists, Tags, Upload Queue (Pro) |
+| Videos | Videos, Playlists, Tags, Upload queue (Pro) |
 | Analytics | Viewers, Heatmap (Pro), Realtime (Pro), Milestones, Export (Pro) |
 | Security | Alerts (Pro) |
 | Platforms | Platforms and the library browsers (Pro) |
-| Settings | Settings, License (Pro), Milestone Actions (Pro) |
+| Settings | Settings, License (Pro), Milestone actions (Pro) |
 
 Without Pro, the Pro screens show as locked entries with a PRO label. Every screen keeps its own address, so bookmarks and links from before 1.4.3 still open the same screen. On a phone the six items are a row of icons and the open group's screens are a second row.
 
@@ -48,8 +48,8 @@ Without Pro, the Pro screens show as locked entries with a PRO label. Every scre
 | Heatmap | `#/heatmap` | See where in a video viewers watch and drop off. |
 | Realtime | `#/realtime` | See who is watching now. |
 | Export | `#/export` | Download CSV or PDF reports. |
-| Upload Queue | `#/upload-queue` | Follow uploads to connected platforms. |
-| Milestone Actions | `#/milestone-config` | Run an action when a viewer reaches a milestone. |
+| Upload queue | `#/upload-queue` | Follow uploads to connected platforms. |
+| Milestone actions | `#/milestone-config` | Run an action when a viewer reaches a milestone. |
 | License | `#/license` | Enter and check your Pro licence key. |
 
 ## Other places MediaShield appears

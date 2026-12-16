@@ -60,6 +60,45 @@
 	}
 
 	/**
+	 * Record a click on a break's creative.
+	 *
+	 * WB Ad Manager 3.2.0+ (the break has a view key) counts clicks through
+	 * its counting endpoint, with the key and a page-view token; a click
+	 * counts once per token, so each break gets its own. Older versions (no
+	 * key) still take wbam_track_event.
+	 *
+	 * @param {Object} b Break descriptor.
+	 */
+	function trackClick( b ) {
+		var cfg = window.mediashieldAds;
+		if ( ! b.k ) {
+			trackAd( b.adId, 'click' );
+			return;
+		}
+		if ( ! cfg || ! cfg.ajaxUrl || ! b.adId ) {
+			return;
+		}
+		if ( ! b.pv ) {
+			b.pv = window.crypto && window.crypto.randomUUID
+				? window.crypto.randomUUID()
+				: 'ms-' + Date.now().toString( 36 ) + Math.random().toString( 36 ).slice( 2 );
+		}
+		var body = new URLSearchParams();
+		body.set( 'action', cfg.countAction || 'wbam_viewed' );
+		body.set( 'pv', b.pv );
+		body.set( 'events', JSON.stringify( [ {
+			ad: b.adId,
+			placement: cfg.placement || 'mediashield_video',
+			k: b.k,
+			type: 'click',
+		} ] ) );
+		try {
+			// keepalive: the click usually opens the sponsor's page.
+			fetch( cfg.ajaxUrl, { method: 'POST', body: body, credentials: 'same-origin', keepalive: true } );
+		} catch ( e ) { /* tracking is best-effort */ }
+	}
+
+	/**
 	 * Ask the ad plugin whether this break may play its creative, right now.
 	 *
 	 * The break plan is built when the page renders; a mid-roll twenty minutes
@@ -71,18 +110,28 @@
 	 * concurrent viewers can't both win the last impression.
 	 *
 	 * Degrades open: an older Pro without the claim endpoint, or a failed
-	 * request, falls back to the previous behaviour of playing and reporting
-	 * the impression, rather than blanking every ad on the site.
+	 * request, falls back to playing the break rather than blanking every ad
+	 * on the site. Only a keyless break (WB Ad Manager before 3.2.0, which
+	 * still handles wbam_track_event) also reports the impression that way;
+	 * 3.2.0 removed that action, and its refused claim must not count.
 	 *
 	 * @param {number}   adId WB Ad Manager ad post ID.
+	 * @param {string}   k    The ad's view key (WB Ad Manager 3.2.0+, which
+	 *                        refuses a claim without it); empty on older versions.
 	 * @param {Function} cb   Receives true to play, false to skip this break.
 	 */
-	function claimAd( adId, cb ) {
+	function claimAd( adId, k, cb ) {
 		var cfg = window.mediashieldAds;
 
-		if ( ! cfg || ! cfg.ajaxUrl || ! cfg.claimAction || ! adId ) {
-			trackAd( adId, 'impression' );
+		var fallback = function () {
+			if ( ! k ) {
+				trackAd( adId, 'impression' );
+			}
 			cb( true );
+		};
+
+		if ( ! cfg || ! cfg.ajaxUrl || ! cfg.claimAction || ! adId ) {
+			fallback();
 			return;
 		}
 
@@ -91,11 +140,9 @@
 		body.set( 'nonce', cfg.nonce || '' );
 		body.set( 'ad_id', adId );
 		body.set( 'placement', cfg.placement || 'mediashield_video' );
-
-		var fallback = function () {
-			trackAd( adId, 'impression' );
-			cb( true );
-		};
+		if ( k ) {
+			body.set( 'k', k );
+		}
 
 		try {
 			fetch( cfg.ajaxUrl, { method: 'POST', body: body, credentials: 'same-origin' } )
@@ -193,6 +240,9 @@
 					// and click events track against the right ad. Must not be
 					// dropped here or trackAd() receives undefined and no-ops.
 					adId:      b.adId || 0,
+					// The ad's view key, sent with the impression claim. Same
+					// rule as adId: dropped here, the claim is refused.
+					k:         b.k ? String( b.k ) : '',
 					// Sponsor / ad name — labels the timeline marker so the
 					// operator can see which ad runs at which position.
 					label:     b.label ? String( b.label ) : '',
@@ -429,7 +479,7 @@
 		// Every break clears with the ad plugin before it is shown. A refused
 		// break is spent from the plan without playing, so the viewer sees the
 		// lesson continue rather than an ad the advertiser no longer paid for.
-		claimAd( b.adId, function ( granted ) {
+		claimAd( b.adId, b.k, function ( granted ) {
 			if ( ! granted ) {
 				b.played = true;
 				self.playQueue( queue, done );
@@ -466,7 +516,7 @@
 		// the `mediashield_ad_break_creative` filter; we inject it as-is.
 		body.innerHTML = b.html;
 		// Record a click when the viewer interacts with the creative.
-		body.addEventListener( 'click', function () { trackAd( b.adId, 'click' ); } );
+		body.addEventListener( 'click', function () { trackClick( b ); } );
 		overlay.appendChild( body );
 
 		var bar = document.createElement( 'div' );
