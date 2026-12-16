@@ -50,6 +50,12 @@ class VideoDeleteRemovesPosterTest extends WP_UnitTestCase {
 	 * capturePoster() makes it: POST wp/v2/media with the mark, then the
 	 * video takes it as featured_media. QA bounce on 10611743323: that path
 	 * never set the mark, so the poster outlived the video.
+	 *
+	 * Own process: once an earlier test defines REST_REQUEST, core's media
+	 * route sends a header() that fails under the test runner.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
 	 */
 	public function test_poster_made_on_the_upload_screen_is_deleted(): void {
 		// The test case resets post types between tests, which drops meta
