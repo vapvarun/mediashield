@@ -406,6 +406,20 @@
       "guard": "tests/unit/AdSlotKindsTest.php",
       "added": "2026-12-16",
       "proven_failing_on": "1.4.5 (round-robin over every break)"
+    },
+    {
+      "card": "10611743323",
+      "title": "Deleting a video left the poster MediaShield generated for it in the Media Library, because the upload screen's poster never carried the made-by-MediaShield mark",
+      "guard": "tests/unit/VideoDeleteRemovesPosterTest.php (test_poster_made_on_the_upload_screen_is_deleted and 4 more)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 and 8f56d71 (upload poster unmarked, survived Delete permanently)"
+    },
+    {
+      "card": "10611723293",
+      "title": "A deleted member showed as Guest on the Dashboard and User #id on Milestones",
+      "guard": "tests/unit/PlainTextNamesTest.php (test_deleted_member_has_one_label_everywhere)",
+      "added": "2026-12-16",
+      "proven_failing_on": "1.4.5 (Guest on Dashboard, empty name on Milestones)"
     }
   ]
 }
