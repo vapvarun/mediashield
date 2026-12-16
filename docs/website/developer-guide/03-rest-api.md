@@ -116,6 +116,14 @@ The `upload_mediashield` capability is separate from `manage_options` so instruc
 
 ---
 
+### Videos list
+
+| Method | Route | Auth | Description |
+|--------|-------|------|-------------|
+| POST | `/videos/bulk` | edit_posts, then per video | Body: `ids` (up to 100 video ids), `action` (`trash`, `restore`, `delete` or `protection`) and, for `protection`, `level` (`default`, `none`, `basic`, `standard` or `strict`; `default` follows the site setting). Each video is checked on its own: `edit_post` for `protection`, `delete_post` for the rest. `delete` removes a video permanently and only acts on a video already in the Trash. Responds `{ done: [ids], skipped: [{ id, reason }] }`, where `reason` is `not_found`, `not_allowed`, `not_in_trash` or `failed`. |
+| GET | `/videos/counts` | edit_posts | Library counts for the filter chips: `{ all, ready, attention, draft, no_source, unavailable }`. |
+| GET | `/videos/{id}/used-in` | edit_posts, then edit_post on the video | Every place the video is used: `{ places: [{ id, title, url, type }] }`, at most 500. Answers 404 when the id is not a video. |
+
 ### Protection
 
 | Method | Route | Auth | Description |
