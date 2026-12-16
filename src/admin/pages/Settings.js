@@ -668,45 +668,55 @@ const Settings = () => {
 					onChange={ ( val ) => updateSetting( 'ms_enabled', val ) }
 					__nextHasNoMarginBottom
 				/>
-				{ legacy.length > 0 && (
-					<div className="mediashield-settings__rule-note" role="note">
-						<strong>{ __( 'Your site keeps its earlier protection switches.', 'mediashield' ) }</strong>{ ' ' }
-						{ sprintf(
-							/* translators: %s: the switches still on, e.g. "Hide the file address, Detect developer tools". */
-							__( 'Before this version these were site-wide switches. On your site these are on, and keep working for every protected video, so nothing changed for your members: %s. Pick a level below to use the levels instead: then hiding the file address and detecting developer tools belong to Strict.', 'mediashield' ),
-							legacy.map( ( k ) => legacyNames[ k ] || k ).join( ', ' )
-						) }
-						<div>
-							<Button variant="secondary" onClick={ () => pickLevel( settings?.ms_default_protection || 'standard' ) } __next40pxDefaultSize>
+				{ /* Off, nothing below applies: collapsed so it cannot read as
+				     still in force; the choices are kept (Basecamp 10584935525). */ }
+				{ settings && ! settings.ms_enabled ? (
+					<p className="mediashield-settings__rule-note" role="note">
+						{ __( 'Protection is off, so the protection level and the right-click and save-shortcut blocking do not apply. Turn Protect videos on to change them; your choices are kept.', 'mediashield' ) }
+					</p>
+				) : (
+					<>
+						{ legacy.length > 0 && (
+							<div className="mediashield-settings__rule-note" role="note">
+								<strong>{ __( 'Your site keeps its earlier protection switches.', 'mediashield' ) }</strong>{ ' ' }
 								{ sprintf(
-									/* translators: %s: the current protection level, e.g. Standard. */
-									__( 'Use the levels (keep %s)', 'mediashield' ),
-									levels[ settings?.ms_default_protection || 'standard' ]?.label || ''
+									/* translators: %s: the switches still on, e.g. "Hide the file address, Detect developer tools". */
+									__( 'Before this version these were site-wide switches. On your site these are on, and keep working for every protected video, so nothing changed for your members: %s. Pick a level below to use the levels instead: then hiding the file address and detecting developer tools belong to Strict.', 'mediashield' ),
+									legacy.map( ( k ) => legacyNames[ k ] || k ).join( ', ' )
 								) }
-							</Button>
-						</div>
-					</div>
+								<div>
+									<Button variant="secondary" onClick={ () => pickLevel( settings?.ms_default_protection || 'standard' ) } __next40pxDefaultSize>
+										{ sprintf(
+											/* translators: %s: the current protection level, e.g. Standard. */
+											__( 'Use the levels (keep %s)', 'mediashield' ),
+											levels[ settings?.ms_default_protection || 'standard' ]?.label || ''
+										) }
+									</Button>
+								</div>
+							</div>
+						) }
+						<LevelPicker
+							legend={ __( 'Protection level', 'mediashield' ) }
+							value={ settings?.ms_default_protection || 'standard' }
+							onChange={ pickLevel }
+							note={ __( 'Login is set once, under Who can watch, and applies at every level.', 'mediashield' ) }
+						/>
+						<ToggleControl
+							label={ __( 'Block right-click on every video', 'mediashield' ) }
+							help={ __( 'Basic, Standard and Strict always block it. On: videos set to None block it too.', 'mediashield' ) }
+							checked={ settings?.ms_block_right_click !== false }
+							onChange={ ( val ) => updateSetting( 'ms_block_right_click', val ) }
+							__nextHasNoMarginBottom
+						/>
+						<ToggleControl
+							label={ __( 'Block the save shortcut (Ctrl+S / Cmd+S)', 'mediashield' ) }
+							help={ __( 'While the player has focus. Only the save shortcut: View Source and developer tools shortcuts are not blocked.', 'mediashield' ) }
+							checked={ !! settings?.ms_block_keyboard }
+							onChange={ ( val ) => updateSetting( 'ms_block_keyboard', val ) }
+							__nextHasNoMarginBottom
+						/>
+					</>
 				) }
-				<LevelPicker
-					legend={ __( 'Protection level', 'mediashield' ) }
-					value={ settings?.ms_default_protection || 'standard' }
-					onChange={ pickLevel }
-					note={ __( 'Login is set once, under Who can watch, and applies at every level.', 'mediashield' ) }
-				/>
-				<ToggleControl
-					label={ __( 'Block right-click on every video', 'mediashield' ) }
-					help={ __( 'Basic, Standard and Strict always block it. On: videos set to None block it too.', 'mediashield' ) }
-					checked={ settings?.ms_block_right_click !== false }
-					onChange={ ( val ) => updateSetting( 'ms_block_right_click', val ) }
-					__nextHasNoMarginBottom
-				/>
-				<ToggleControl
-					label={ __( 'Block the save shortcut (Ctrl+S / Cmd+S)', 'mediashield' ) }
-					help={ __( 'While the player has focus. Only the save shortcut: View Source and developer tools shortcuts are not blocked.', 'mediashield' ) }
-					checked={ !! settings?.ms_block_keyboard }
-					onChange={ ( val ) => updateSetting( 'ms_block_keyboard', val ) }
-					__nextHasNoMarginBottom
-				/>
 			</SectionCard>
 
 			<SectionCard

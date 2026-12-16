@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T07:20:13+00:00\n"
+"POT-Creation-Date: 2026-12-16T07:43:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mediashield\n"
@@ -44,19 +44,19 @@ msgstr ""
 
 #. translators: %s: course title.
 #: includes/Access/AccessControl.php:287
-#: src/admin/pages/Settings.js:983
+#: src/admin/pages/Settings.js:993
 #, php-format,js-format
 msgid "This video is part of %s. Enroll to watch it."
 msgstr ""
 
 #: includes/Access/AccessControl.php:291
 #: includes/Core/Settings.php:577
-#: src/admin/pages/Settings.js:990
+#: src/admin/pages/Settings.js:1000
 msgid "View course"
 msgstr ""
 
 #: includes/Access/AccessControl.php:300
-#: src/admin/pages/Settings.js:971
+#: src/admin/pages/Settings.js:981
 msgid "See membership options"
 msgstr ""
 
@@ -201,24 +201,24 @@ msgid "JavaScript is required for the setup wizard."
 msgstr ""
 
 #: includes/Core/Settings.php:573
-#: src/admin/pages/Settings.js:938
+#: src/admin/pages/Settings.js:948
 msgid "Please log in to watch this video"
 msgstr ""
 
 #: includes/Core/Settings.php:574
 #: src/blocks/my-videos/render.php:51
-#: src/admin/pages/Settings.js:946
+#: src/admin/pages/Settings.js:956
 msgid "Log in"
 msgstr ""
 
 #: includes/Core/Settings.php:575
-#: src/admin/pages/Settings.js:954
+#: src/admin/pages/Settings.js:964
 msgid "You do not have access to this video"
 msgstr ""
 
 #: includes/Core/Settings.php:576
 #: includes/Player/Renderer.php:59
-#: src/admin/pages/Settings.js:1000
+#: src/admin/pages/Settings.js:1010
 msgid "This video is unavailable."
 msgstr ""
 
@@ -290,7 +290,7 @@ msgid "This video could not be loaded. Please try again."
 msgstr ""
 
 #: includes/Core/Settings.php:602
-#: src/admin/pages/Settings.js:760
+#: src/admin/pages/Settings.js:770
 msgid "Protected by MediaShield"
 msgstr ""
 
@@ -377,7 +377,7 @@ msgid "Advertisement"
 msgstr ""
 
 #: includes/Core/Settings.php:625
-#: src/admin/pages/Settings.js:1038
+#: src/admin/pages/Settings.js:1048
 msgid "Pre-roll"
 msgstr ""
 
@@ -506,8 +506,8 @@ msgstr ""
 #: includes/REST/SessionController.php:297
 #: includes/REST/SourceReportController.php:77
 #: includes/REST/StreamController.php:147
-#: includes/REST/StreamController.php:241
-#: includes/REST/StreamController.php:268
+#: includes/REST/StreamController.php:247
+#: includes/REST/StreamController.php:274
 #: includes/REST/TagController.php:208
 #: includes/REST/VideoSummaryController.php:136
 msgid "Video not found."
@@ -1167,12 +1167,12 @@ msgid "Site default (%s)"
 msgstr ""
 
 #: includes/Player/Protection.php:235
-#: src/admin/pages/Settings.js:1007
+#: src/admin/pages/Settings.js:1017
 msgid "Developer Tools Detected"
 msgstr ""
 
 #: includes/Player/Protection.php:236
-#: src/admin/pages/Settings.js:1014
+#: src/admin/pages/Settings.js:1024
 msgid "Please close developer tools to continue watching this video."
 msgstr ""
 
@@ -1595,7 +1595,7 @@ msgid "Too many requests."
 msgstr ""
 
 #: includes/REST/SessionController.php:463
-#: includes/REST/StreamController.php:234
+#: includes/REST/StreamController.php:240
 msgid "This video was stopped by the site."
 msgstr ""
 
@@ -1630,15 +1630,15 @@ msgstr ""
 msgid "You do not have access to this video."
 msgstr ""
 
-#: includes/REST/StreamController.php:179
+#: includes/REST/StreamController.php:185
 msgid "This video has no stream address to refresh."
 msgstr ""
 
-#: includes/REST/StreamController.php:274
+#: includes/REST/StreamController.php:280
 msgid "This endpoint only serves self-hosted videos."
 msgstr ""
 
-#: includes/REST/StreamController.php:279
+#: includes/REST/StreamController.php:285
 msgid "Video file not found on disk."
 msgstr ""
 
@@ -2068,7 +2068,7 @@ msgid "(opens in a new tab)"
 msgstr ""
 
 #: src/admin/components/LevelPicker.js:26
-#: src/admin/pages/Settings.js:691
+#: src/admin/pages/Settings.js:699
 msgid "Protection level"
 msgstr ""
 
@@ -2697,461 +2697,465 @@ msgstr ""
 msgid "Off: every video plays with no MediaShield protection."
 msgstr ""
 
-#: src/admin/pages/Settings.js:673
+#: src/admin/pages/Settings.js:675
+msgid "Protection is off, so the protection level and the right-click and save-shortcut blocking do not apply. Turn Protect videos on to change them; your choices are kept."
+msgstr ""
+
+#: src/admin/pages/Settings.js:681
 msgid "Your site keeps its earlier protection switches."
 msgstr ""
 
 #. translators: %s: the switches still on, e.g. "Hide the file address, Detect developer tools".
-#: src/admin/pages/Settings.js:676
+#: src/admin/pages/Settings.js:684
 #, js-format
 msgid "Before this version these were site-wide switches. On your site these are on, and keep working for every protected video, so nothing changed for your members: %s. Pick a level below to use the levels instead: then hiding the file address and detecting developer tools belong to Strict."
 msgstr ""
 
 #. translators: %s: the current protection level, e.g. Standard.
-#: src/admin/pages/Settings.js:683
+#: src/admin/pages/Settings.js:691
 #, js-format
 msgid "Use the levels (keep %s)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:694
+#: src/admin/pages/Settings.js:702
 msgid "Login is set once, under Who can watch, and applies at every level."
 msgstr ""
 
-#: src/admin/pages/Settings.js:697
+#: src/admin/pages/Settings.js:705
 msgid "Block right-click on every video"
 msgstr ""
 
-#: src/admin/pages/Settings.js:698
+#: src/admin/pages/Settings.js:706
 msgid "Basic, Standard and Strict always block it. On: videos set to None block it too."
 msgstr ""
 
-#: src/admin/pages/Settings.js:704
+#: src/admin/pages/Settings.js:712
 msgid "Block the save shortcut (Ctrl+S / Cmd+S)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:705
+#: src/admin/pages/Settings.js:713
 msgid "While the player has focus. Only the save shortcut: View Source and developer tools shortcuts are not blocked."
 msgstr ""
 
-#: src/admin/pages/Settings.js:716
+#: src/admin/pages/Settings.js:726
 msgid "Who may play protected videos, wherever they are shown."
 msgstr ""
 
-#: src/admin/pages/Settings.js:719
+#: src/admin/pages/Settings.js:729
 msgid "Require login"
 msgstr ""
 
-#: src/admin/pages/Settings.js:720
+#: src/admin/pages/Settings.js:730
 msgid "Only logged-in members can watch. Applies at every protection level. A video can also allow only one role."
 msgstr ""
 
-#: src/admin/pages/Settings.js:726
+#: src/admin/pages/Settings.js:736
 msgid "Streams at once per member"
 msgstr ""
 
-#: src/admin/pages/Settings.js:727
+#: src/admin/pages/Settings.js:737
 msgid "How many videos one member can play at the same time, on any devices."
 msgstr ""
 
-#: src/admin/pages/Settings.js:737
+#: src/admin/pages/Settings.js:747
 msgid "Allowed domains"
 msgstr ""
 
-#: src/admin/pages/Settings.js:738
+#: src/admin/pages/Settings.js:748
 msgid "Sites allowed to show your videos. One domain per line, or separated by commas. A full URL is fine too; only the domain is used. Leave empty to allow all."
 msgstr ""
 
-#: src/admin/pages/Settings.js:750
+#: src/admin/pages/Settings.js:760
 msgid "Text over the video that names the viewer, so a recording points to the account it came from."
 msgstr ""
 
-#: src/admin/pages/Settings.js:770
+#: src/admin/pages/Settings.js:780
 msgid "Viewer Name"
 msgstr ""
 
-#: src/admin/pages/Settings.js:774
+#: src/admin/pages/Settings.js:784
 msgid "Preview. Each viewer sees their own name, and moves around the video."
 msgstr ""
 
-#: src/admin/pages/Settings.js:778
+#: src/admin/pages/Settings.js:788
 msgid "Show on the video"
 msgstr ""
 
-#: src/admin/pages/Settings.js:779
+#: src/admin/pages/Settings.js:789
 msgid "The member's name is always shown."
 msgstr ""
 
-#: src/admin/pages/Settings.js:781
+#: src/admin/pages/Settings.js:791
 msgid "Email address"
 msgstr ""
 
-#: src/admin/pages/Settings.js:787
+#: src/admin/pages/Settings.js:797
 msgid "IP address"
 msgstr ""
 
-#: src/admin/pages/Settings.js:793
+#: src/admin/pages/Settings.js:803
 msgid "Email and IP address are personal data, so both start off. Turn one on only if your privacy policy says you show it. A site that set them keeps its choice."
 msgstr ""
 
-#: src/admin/pages/Settings.js:798
+#: src/admin/pages/Settings.js:808
 #: src/admin/wizard/steps/WatermarkStep.js:36
 msgid "Opacity"
 msgstr ""
 
-#: src/admin/pages/Settings.js:808
+#: src/admin/pages/Settings.js:818
 #: src/admin/wizard/steps/WatermarkStep.js:48
 msgid "Watermark color"
 msgstr ""
 
-#: src/admin/pages/Settings.js:814
+#: src/admin/pages/Settings.js:824
 msgid "Position swap interval"
 msgstr ""
 
-#: src/admin/pages/Settings.js:815
+#: src/admin/pages/Settings.js:825
 msgid "Seconds between watermark position changes. Moving the watermark stops a viewer cropping it out, so lower is safer and higher is less distracting."
 msgstr ""
 
-#: src/admin/pages/Settings.js:821
+#: src/admin/pages/Settings.js:831
 msgid "Keep the watermark at the edges"
 msgstr ""
 
-#: src/admin/pages/Settings.js:822
+#: src/admin/pages/Settings.js:832
 msgid "Keeps the watermark in the corners, off the centre of the video."
 msgstr ""
 
-#: src/admin/pages/Settings.js:828
+#: src/admin/pages/Settings.js:838
 msgid "Show MediaShield badge"
 msgstr ""
 
-#: src/admin/pages/Settings.js:829
+#: src/admin/pages/Settings.js:839
 msgid "Off by default. Shows a small \"Protected by MediaShield\" label on the player, in your brand color, so viewers know the video is protected."
 msgstr ""
 
-#: src/admin/pages/Settings.js:842
+#: src/admin/pages/Settings.js:852
 msgid "How the player behaves for every video."
 msgstr ""
 
-#: src/admin/pages/Settings.js:845
+#: src/admin/pages/Settings.js:855
 msgid "Speed control"
 msgstr ""
 
-#: src/admin/pages/Settings.js:846
+#: src/admin/pages/Settings.js:856
 msgid "Show playback speed selector (0.5x to 2x) on self-hosted and Bunny videos. Platform players (YouTube, Vimeo, Wistia) use their own speed controls."
 msgstr ""
 
-#: src/admin/pages/Settings.js:852
+#: src/admin/pages/Settings.js:862
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: src/admin/pages/Settings.js:853
+#: src/admin/pages/Settings.js:863
 msgid "Space = play/pause, ← → = seek 5s, ↑ ↓ = volume, M = mute, F = fullscreen. Only active when player is focused."
 msgstr ""
 
-#: src/admin/pages/Settings.js:859
+#: src/admin/pages/Settings.js:869
 msgid "Resume playback"
 msgstr ""
 
-#: src/admin/pages/Settings.js:860
+#: src/admin/pages/Settings.js:870
 msgid "Remember where the viewer left off and offer to resume on return."
 msgstr ""
 
-#: src/admin/pages/Settings.js:866
+#: src/admin/pages/Settings.js:876
 msgid "Prevent skipping ahead"
 msgstr ""
 
-#: src/admin/pages/Settings.js:867
+#: src/admin/pages/Settings.js:877
 msgid "Stop viewers seeking past the furthest point they have watched. Rewinding stays allowed. Useful for course and compliance videos."
 msgstr ""
 
-#: src/admin/pages/Settings.js:875
+#: src/admin/pages/Settings.js:885
 msgid "Sticky player"
 msgstr ""
 
-#: src/admin/pages/Settings.js:876
+#: src/admin/pages/Settings.js:886
 msgid "Float the player in a corner when the viewer scrolls past it."
 msgstr ""
 
-#: src/admin/pages/Settings.js:882
+#: src/admin/pages/Settings.js:892
 msgid "End screen"
 msgstr ""
 
-#: src/admin/pages/Settings.js:883
+#: src/admin/pages/Settings.js:893
 msgid "Show a call-to-action overlay when the video finishes."
 msgstr ""
 
-#: src/admin/pages/Settings.js:891
+#: src/admin/pages/Settings.js:901
 msgid "End screen message"
 msgstr ""
 
-#: src/admin/pages/Settings.js:894
+#: src/admin/pages/Settings.js:904
 msgid "Enjoyed this video? Explore more content."
 msgstr ""
 
-#: src/admin/pages/Settings.js:898
+#: src/admin/pages/Settings.js:908
 msgid "End screen button URL"
 msgstr ""
 
-#: src/admin/pages/Settings.js:910
+#: src/admin/pages/Settings.js:920
 msgid "Brand color"
 msgstr ""
 
-#: src/admin/pages/Settings.js:913
+#: src/admin/pages/Settings.js:923
 msgid "Your theme's color"
 msgstr ""
 
-#: src/admin/pages/Settings.js:918
+#: src/admin/pages/Settings.js:928
 msgid "Use the theme color"
 msgstr ""
 
-#: src/admin/pages/Settings.js:923
+#: src/admin/pages/Settings.js:933
 msgid "Used for the player's buttons, focus outlines and the current playlist item. Pick a color to use your own instead of your theme's."
 msgstr ""
 
-#: src/admin/pages/Settings.js:931
+#: src/admin/pages/Settings.js:941
 msgid "What viewers read on the player when they cannot watch yet."
 msgstr ""
 
-#: src/admin/pages/Settings.js:934
+#: src/admin/pages/Settings.js:944
 msgid "Login overlay text"
 msgstr ""
 
-#: src/admin/pages/Settings.js:935
+#: src/admin/pages/Settings.js:945
 msgid "Message shown on the video overlay when login is required."
 msgstr ""
 
-#: src/admin/pages/Settings.js:942
+#: src/admin/pages/Settings.js:952
 msgid "Login button text"
 msgstr ""
 
-#: src/admin/pages/Settings.js:943
+#: src/admin/pages/Settings.js:953
 msgid "Label for the login button on the video overlay."
 msgstr ""
 
-#: src/admin/pages/Settings.js:950
+#: src/admin/pages/Settings.js:960
 msgid "Access denied text"
 msgstr ""
 
-#: src/admin/pages/Settings.js:951
+#: src/admin/pages/Settings.js:961
 msgid "Message shown when a logged-in user does not have permission to view a video."
 msgstr ""
 
-#: src/admin/pages/Settings.js:958
+#: src/admin/pages/Settings.js:968
 msgid "Membership page"
 msgstr ""
 
-#: src/admin/pages/Settings.js:959
+#: src/admin/pages/Settings.js:969
 msgid "Where a logged-in member who may not watch a video can get access, such as your membership or pricing page. Leave empty to show no button. A course link from your LMS is used instead when there is one."
 msgstr ""
 
-#: src/admin/pages/Settings.js:968
+#: src/admin/pages/Settings.js:978
 msgid "Membership button text"
 msgstr ""
 
-#: src/admin/pages/Settings.js:979
+#: src/admin/pages/Settings.js:989
 msgid "Course access text"
 msgstr ""
 
 #. translators: %s is typed as written; the site replaces it with the course name.
-#: src/admin/pages/Settings.js:980
+#: src/admin/pages/Settings.js:990
 #, js-format
 msgid "Shown to a member who is not enrolled in the course a video belongs to, above a button to the course. %s is replaced by the course name."
 msgstr ""
 
-#: src/admin/pages/Settings.js:987
+#: src/admin/pages/Settings.js:997
 msgid "Course button text"
 msgstr ""
 
-#: src/admin/pages/Settings.js:996
+#: src/admin/pages/Settings.js:1006
 msgid "Unavailable video text"
 msgstr ""
 
-#: src/admin/pages/Settings.js:997
+#: src/admin/pages/Settings.js:1007
 msgid "Shown when the video host says the video was removed or made private."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1004
+#: src/admin/pages/Settings.js:1014
 msgid "Developer tools title (Strict)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1005
+#: src/admin/pages/Settings.js:1015
 msgid "Shown on a Strict video that pauses because developer tools are open."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1012
+#: src/admin/pages/Settings.js:1022
 msgid "Developer tools message (Strict)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1026
+#: src/admin/pages/Settings.js:1036
 msgid "Site-wide placement for in-video ad breaks sourced from WB Ad Manager. Individual videos can override this under the video’s \"Video Ads\" box."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1029
+#: src/admin/pages/Settings.js:1039
 msgid "Enable in-video ads"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1030
+#: src/admin/pages/Settings.js:1040
 msgid "Master switch for ad breaks inside the player. Off means no ads play anywhere, no matter what is set below. Default: on."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1039
+#: src/admin/pages/Settings.js:1049
 msgid "Play one ad before the video starts. Default: on."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1045
+#: src/admin/pages/Settings.js:1055
 msgid "Mid-roll count"
 msgstr ""
 
 #. translators: 1: number of mid-roll breaks, 2: example timecodes on a 46-minute video
-#: src/admin/pages/Settings.js:1050
+#: src/admin/pages/Settings.js:1060
 #, js-format
 msgid "Ad breaks spaced evenly across the middle 10-90%% of the video (0-10, default: 3). On a 46-minute video, %1$d mid-roll break would land at roughly %2$s."
 msgid_plural "Ad breaks spaced evenly across the middle 10-90%% of the video (0-10, default: 3). On a 46-minute video, %1$d mid-roll breaks would land at roughly %2$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/pages/Settings.js:1054
+#: src/admin/pages/Settings.js:1064
 msgid "No mid-roll breaks will play. When enabled, breaks are spaced evenly across the middle of the video, between the 10th and 90th percent mark (0-10, default: 3)."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1062
+#: src/admin/pages/Settings.js:1072
 msgid "Require full view"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1063
+#: src/admin/pages/Settings.js:1073
 msgid "Viewer must watch each ad in full. The Skip button never appears. Overrides the skip delay below. Default: off."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1070
+#: src/admin/pages/Settings.js:1080
 msgid "Skip delay (seconds)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1071
+#: src/admin/pages/Settings.js:1081
 msgid "Seconds before the Skip button unlocks on each ad. 0 = skippable immediately. An ad that sets its own skip delay in WB Ad Manager keeps it; an ad whose own delay is blank or 0 uses this value. Clamped 0-60. Default: 5."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1079
+#: src/admin/pages/Settings.js:1089
 msgid "Show break markers"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1080
+#: src/admin/pages/Settings.js:1090
 msgid "Display a marker on the seek bar for each upcoming ad break. Default: on."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1095
+#: src/admin/pages/Settings.js:1105
 msgid "Where a file uploaded on Add video goes."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1098
+#: src/admin/pages/Settings.js:1108
 msgid "Default upload target"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1099
+#: src/admin/pages/Settings.js:1109
 msgid "Where new uploads go when you do not pick a platform yourself. \"Auto\" uses the first connected cloud platform."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1102
+#: src/admin/pages/Settings.js:1112
 msgid "Auto (use connected platform)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1103
+#: src/admin/pages/Settings.js:1113
 msgid "This site (uploaded file)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1120
+#: src/admin/pages/Settings.js:1130
 msgid "How long watch history stays in your reports."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1124
+#: src/admin/pages/Settings.js:1134
 msgid "Keep watch history forever"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1125
+#: src/admin/pages/Settings.js:1135
 msgid "Recommended. Turn off only if a data-retention policy requires older watch history to leave your reports."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1132
+#: src/admin/pages/Settings.js:1142
 msgid "Keep watch history for (months)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1133
+#: src/admin/pages/Settings.js:1143
 msgid "Watch history older than this is moved out of your reports every month. Views, completion rates and top videos stop counting it, and this cannot be undone from here."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1150
+#: src/admin/pages/Settings.js:1160
 msgid "When a lesson that plays a protected video counts as complete."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1155
+#: src/admin/pages/Settings.js:1165
 msgid "Learnomy: set this on each lesson (Completion: Auto: video watched)."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1158
+#: src/admin/pages/Settings.js:1168
 msgid "Default for new protected video lessons (%)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1159
+#: src/admin/pages/Settings.js:1169
 msgid "The share a new Learnomy lesson that plays a protected video starts with. It changes only lessons created from now on; each existing lesson keeps its own % in Learnomy. 0: MediaShield sets no starting %, and Learnomy uses its own."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1170
+#: src/admin/pages/Settings.js:1180
 msgid "LearnDash lessons: require this % of the video watched"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1171
+#: src/admin/pages/Settings.js:1181
 msgid "Require this % of the video watched before Complete"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1173
+#: src/admin/pages/Settings.js:1183
 msgid "0 turns this off. With 80, the Mark Complete button of a LearnDash lesson linked to a video stays disabled until the member has watched 80% of it, and the lesson completes by itself at that point when Auto-complete is on. Time spent watching counts; skipping ahead does not, and a part watched twice counts once. Site administrators are not held back."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1174
+#: src/admin/pages/Settings.js:1184
 msgid "0 turns this off. With 80, the lesson's Complete button stays disabled with \"Watch 80% to complete\" until the member has watched 80% of the lesson video (time spent watching; skipping ahead does not count, and a part watched twice counts once). Site administrators are not held back."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1184
+#: src/admin/pages/Settings.js:1194
 msgid "Auto-complete lessons"
 msgstr ""
 
 #. translators: %s: LMS name, e.g. Tutor LMS.
-#: src/admin/pages/Settings.js:1186
+#: src/admin/pages/Settings.js:1196
 #, js-format
 msgid "Mark the linked %s lesson complete when the member reaches the % below."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1187
+#: src/admin/pages/Settings.js:1197
 msgid "Mark the linked lesson complete when the member reaches the % below."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1193
+#: src/admin/pages/Settings.js:1203
 msgid "Require enrollment"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1194
+#: src/admin/pages/Settings.js:1204
 msgid "On: a video linked to a lesson plays only for members enrolled in its course, where the video's own box asks for it. Off: enrollment is never checked."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1204
+#: src/admin/pages/Settings.js:1214
 msgid "LearnDash lessons complete at (while the required % above is 0)"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1205
+#: src/admin/pages/Settings.js:1215
 msgid "Complete lessons at"
 msgstr ""
 
-#: src/admin/pages/Settings.js:1207
+#: src/admin/pages/Settings.js:1217
 msgid "Set a required % above and the lesson completes there instead; this choice then no longer applies and is hidden."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1208
+#: src/admin/pages/Settings.js:1218
 msgid "The share of the video watched that completes the lesson. A video can set its own."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1224
+#: src/admin/pages/Settings.js:1234
 msgid "MediaShield Pro adds watermark fields, Bunny Stream, LMS lesson completion and watch heatmaps."
 msgstr ""
 
-#: src/admin/pages/Settings.js:1225
+#: src/admin/pages/Settings.js:1235
 #: src/admin/pages/Videos.js:888
 #: src/admin/wizard/steps/PlatformStep.js:67
 msgid "See MediaShield Pro"
