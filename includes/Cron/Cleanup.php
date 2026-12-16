@@ -236,6 +236,27 @@ class Cleanup {
 			}
 		}
 
+		// The poster MediaShield generated goes with its video (Basecamp
+		// 10611743323); one the owner picked, or one another post shows, stays.
+		$poster = (int) get_post_thumbnail_id( $post_id );
+		if ( \MediaShield\CPT\Thumbnail::is_platform_poster( $poster ) ) {
+			$shown_elsewhere = get_posts(
+				array(
+					'post_type'     => 'any',
+					'post_status'   => 'any',
+					'fields'        => 'ids',
+					'numberposts'   => 1,
+					'post__not_in'  => array( $post_id ),
+					'no_found_rows' => true,
+					'meta_key'      => '_thumbnail_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+					'meta_value'    => (string) $poster, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+				)
+			);
+			if ( ! $shown_elsewhere ) {
+				wp_delete_attachment( $poster, true );
+			}
+		}
+
 		global $wpdb;
 
 		$video_tags             = "{$wpdb->prefix}ms_video_tags";
