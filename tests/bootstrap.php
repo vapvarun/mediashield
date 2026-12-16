@@ -55,3 +55,10 @@ tests_add_filter(
 
 // Start up the WP testing environment.
 require $_tests_dir . '/includes/bootstrap.php';
+
+// Each run reinstalls WordPress's own tables, so user and post IDs start again, but MediaShield's
+// tables keep their rows. A new test member could then inherit a past run's viewings. Start empty.
+global $wpdb;
+foreach ( $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'ms_' ) . '%' ) ) as $mediashield_table ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$wpdb->query( "TRUNCATE TABLE `{$mediashield_table}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+}
