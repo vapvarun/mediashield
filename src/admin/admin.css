@@ -1287,6 +1287,12 @@
 	color: var( --ms-color-error );
 }
 
+.mediashield-notice--warning {
+	background: var( --ms-color-warning-light );
+	border: 1px solid var( --ms-palette-yellow-border );
+	color: var( --ms-palette-yellow-text );
+}
+
 .mediashield-notice--success {
 	background: var( --ms-color-success-light );
 	border: 1px solid var( --ms-palette-green-200 );
