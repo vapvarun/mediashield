@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-03T20:10:07+00:00\n"
+"POT-Creation-Date: 2026-12-16T07:19:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mediashield\n"
@@ -116,11 +116,11 @@ msgstr ""
 #: includes/Admin/Menu.php:59
 #: src/admin/App.js:44
 #: src/admin/components/Sidebar.js:22
-#: src/admin/pages/Playlists.js:99
-#: src/admin/pages/Playlists.js:128
+#: src/admin/pages/Playlists.js:107
+#: src/admin/pages/Playlists.js:141
 #: src/admin/pages/Tags.js:196
 #: src/admin/pages/Tags.js:249
-#: src/admin/pages/Videos.js:514
+#: src/admin/pages/Videos.js:548
 msgid "Videos"
 msgstr ""
 
@@ -131,7 +131,7 @@ msgstr ""
 #: includes/Admin/Menu.php:67
 #: includes/CPT/VideoPostType.php:109
 #: includes/CPT/VideoPostType.php:110
-#: src/admin/pages/Videos.js:529
+#: src/admin/pages/Videos.js:563
 msgid "Add New Video"
 msgstr ""
 
@@ -223,7 +223,7 @@ msgid "This video is unavailable."
 msgstr ""
 
 #: includes/Core/Settings.php:579
-msgid "It is for members of this site."
+msgid "Already a member? Log in to continue."
 msgstr ""
 
 #: includes/Core/Settings.php:580
@@ -264,7 +264,7 @@ msgstr ""
 #: includes/Core/Settings.php:594
 #: src/admin/components/LoadError.js:19
 #: src/admin/pages/Settings.js:540
-#: src/admin/pages/Videos.js:642
+#: src/admin/pages/Videos.js:676
 msgid "Try again"
 msgstr ""
 
@@ -426,7 +426,7 @@ msgstr ""
 
 #: includes/CPT/PlaylistPostType.php:155
 #: includes/CPT/PlaylistPostType.php:156
-#: src/admin/pages/Playlists.js:76
+#: src/admin/pages/Playlists.js:84
 msgid "Add New Playlist"
 msgstr ""
 
@@ -506,7 +506,8 @@ msgstr ""
 #: includes/REST/SessionController.php:297
 #: includes/REST/SourceReportController.php:77
 #: includes/REST/StreamController.php:147
-#: includes/REST/StreamController.php:247
+#: includes/REST/StreamController.php:241
+#: includes/REST/StreamController.php:268
 #: includes/REST/TagController.php:208
 #: includes/REST/VideoSummaryController.php:136
 msgid "Video not found."
@@ -685,7 +686,7 @@ msgstr ""
 
 #. translators: %s: platform name, e.g. YouTube.
 #: includes/CPT/VideoPostType.php:328
-#: src/admin/pages/Videos.js:201
+#: src/admin/pages/Videos.js:214
 #, php-format,js-format
 msgid "Unavailable at %s"
 msgstr ""
@@ -726,7 +727,7 @@ msgstr ""
 
 #: includes/CPT/VideoPostType.php:411
 #: includes/Support/Platforms.php:278
-#: src/admin/pages/Videos.js:170
+#: src/admin/pages/Videos.js:182
 msgid "Uploaded file"
 msgstr ""
 
@@ -739,7 +740,7 @@ msgid "Replace with a link"
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:426
-#: src/admin/wizard/steps/FirstVideoStep.js:140
+#: src/admin/wizard/steps/FirstVideoStep.js:179
 #: src/blocks/video/edit.js:193
 msgid "Video link"
 msgstr ""
@@ -779,8 +780,8 @@ msgid "Length in seconds. Used to validate watch progress; leave 0 if unknown."
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:498
-#: src/admin/pages/Videos.js:734
-#: src/admin/pages/Videos.js:735
+#: src/admin/pages/Videos.js:770
+#: src/admin/pages/Videos.js:771
 msgid "Add this video's length so the watch rule can't be skipped."
 msgstr ""
 
@@ -848,7 +849,7 @@ msgid "Add the MediaShield Video block and pick this video, or paste this video'
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:731
-#: src/admin/pages/Videos.js:783
+#: src/admin/pages/Videos.js:840
 msgid "Shortcode"
 msgstr ""
 
@@ -866,8 +867,8 @@ msgstr ""
 
 #: includes/CPT/VideoPostType.php:790
 #: includes/Privacy/PrivacyExporter.php:338
-#: src/admin/pages/Milestones.js:148
-#: src/admin/pages/Milestones.js:176
+#: src/admin/pages/Milestones.js:137
+#: src/admin/pages/Milestones.js:165
 msgid "Milestone"
 msgstr ""
 
@@ -908,7 +909,7 @@ msgid "These options apply to every video source. Two exceptions for Show player
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:848
-#: src/admin/pages/Playlists.js:117
+#: src/admin/pages/Playlists.js:125
 msgid "Autoplay"
 msgstr ""
 
@@ -917,7 +918,7 @@ msgid "Start playing automatically (muted in most browsers)."
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:855
-#: src/admin/pages/Playlists.js:118
+#: src/admin/pages/Playlists.js:126
 #: src/blocks/playlist/edit.js:123
 msgid "Loop"
 msgstr ""
@@ -1009,8 +1010,8 @@ msgstr ""
 #: includes/Integrations/Learnomy.php:161
 #: includes/REST/VideoSummaryController.php:162
 #: src/admin/components/VideoPickerModal.js:124
-#: src/admin/pages/Videos.js:701
-#: src/admin/wizard/steps/FirstVideoStep.js:175
+#: src/admin/pages/Videos.js:735
+#: src/admin/wizard/steps/FirstVideoStep.js:223
 msgid "(no title)"
 msgstr ""
 
@@ -1057,32 +1058,26 @@ msgid "a Learnomy course"
 msgstr ""
 
 #: includes/Player/FeatureOverrides.php:69
-#: src/admin/pages/Settings.js:845
 msgid "Speed Control"
 msgstr ""
 
 #: includes/Player/FeatureOverrides.php:70
-#: src/admin/pages/Settings.js:852
 msgid "Keyboard Shortcuts"
 msgstr ""
 
 #: includes/Player/FeatureOverrides.php:71
-#: src/admin/pages/Settings.js:859
 msgid "Resume Playback"
 msgstr ""
 
 #: includes/Player/FeatureOverrides.php:72
-#: src/admin/pages/Settings.js:875
 msgid "Sticky Player"
 msgstr ""
 
 #: includes/Player/FeatureOverrides.php:73
-#: src/admin/pages/Settings.js:882
 msgid "End Screen"
 msgstr ""
 
 #: includes/Player/FeatureOverrides.php:74
-#: src/admin/pages/Settings.js:866
 msgid "Prevent Skipping Ahead"
 msgstr ""
 
@@ -1226,12 +1221,12 @@ msgstr ""
 #: includes/Privacy/PrivacyExporter.php:266
 #: includes/Privacy/PrivacyExporter.php:334
 #: includes/Privacy/PrivacyExporter.php:376
-#: src/admin/pages/Milestones.js:147
-#: src/admin/pages/Milestones.js:175
+#: src/admin/pages/Milestones.js:136
+#: src/admin/pages/Milestones.js:164
 #: src/admin/pages/Students.js:194
 #: src/admin/pages/Students.js:210
-#: src/admin/pages/Videos.js:677
-#: src/admin/pages/Videos.js:720
+#: src/admin/pages/Videos.js:711
+#: src/admin/pages/Videos.js:754
 #: src/blocks/video/edit.js:278
 msgid "Video"
 msgstr ""
@@ -1301,7 +1296,7 @@ msgid "Milestone %"
 msgstr ""
 
 #: includes/Privacy/PrivacyExporter.php:384
-#: src/admin/pages/Videos.js:560
+#: src/admin/pages/Videos.js:594
 msgid "Tag"
 msgstr ""
 
@@ -1600,7 +1595,7 @@ msgid "Too many requests."
 msgstr ""
 
 #: includes/REST/SessionController.php:463
-#: includes/REST/StreamController.php:217
+#: includes/REST/StreamController.php:234
 msgid "This video was stopped by the site."
 msgstr ""
 
@@ -1639,30 +1634,30 @@ msgstr ""
 msgid "This video has no stream address to refresh."
 msgstr ""
 
-#: includes/REST/StreamController.php:253
+#: includes/REST/StreamController.php:274
 msgid "This endpoint only serves self-hosted videos."
 msgstr ""
 
-#: includes/REST/StreamController.php:258
+#: includes/REST/StreamController.php:279
 msgid "Video file not found on disk."
 msgstr ""
 
-#: includes/REST/TagController.php:249
+#: includes/REST/TagController.php:250
 msgid "A tag with this name already exists."
 msgstr ""
 
-#: includes/REST/TagController.php:269
-#: includes/REST/TagController.php:286
-#: includes/REST/TagController.php:321
-#: includes/REST/TagController.php:352
+#: includes/REST/TagController.php:270
+#: includes/REST/TagController.php:287
+#: includes/REST/TagController.php:322
+#: includes/REST/TagController.php:353
 msgid "Tag not found."
 msgstr ""
 
-#: includes/REST/TagController.php:302
+#: includes/REST/TagController.php:303
 msgid "Could not update tag. The slug may already be in use."
 msgstr ""
 
-#: includes/REST/TagController.php:360
+#: includes/REST/TagController.php:361
 msgid "This tag is already assigned to this video."
 msgstr ""
 
@@ -1716,7 +1711,7 @@ msgstr ""
 msgid "Unknown upload error."
 msgstr ""
 
-#: includes/REST/VideoListController.php:383
+#: includes/REST/VideoListController.php:361
 msgid "Choose a protection level."
 msgstr ""
 
@@ -1743,7 +1738,7 @@ msgid "Paste a YouTube, Vimeo, Wistia or Bunny Stream link, or a link to an .mp4
 msgstr ""
 
 #: includes/Support/Platforms.php:256
-#: src/admin/wizard/steps/FirstVideoStep.js:131
+#: src/admin/wizard/steps/FirstVideoStep.js:170
 msgid "Paste a YouTube, Vimeo or Wistia link, or a link to an .mp4 file. You can skip this and add videos later."
 msgstr ""
 
@@ -1753,7 +1748,7 @@ msgid "Uploaded file or file link"
 msgstr ""
 
 #: includes/Support/Platforms.php:278
-#: src/admin/pages/Videos.js:170
+#: src/admin/pages/Videos.js:182
 #: src/admin/wizard/steps/FirstVideoStep.js:26
 msgid "Video file link"
 msgstr ""
@@ -1884,7 +1879,7 @@ msgid "Your videos and where you stopped are kept with your account."
 msgstr ""
 
 #: src/blocks/my-videos/render.php:62
-#: src/admin/pages/Videos.js:456
+#: src/admin/pages/Videos.js:471
 msgid "All"
 msgstr ""
 
@@ -1936,12 +1931,12 @@ msgid "My videos pages"
 msgstr ""
 
 #: src/blocks/my-videos/render.php:239
-#: src/admin/pages/Milestones.js:199
-#: src/admin/pages/Playlists.js:199
+#: src/admin/pages/Milestones.js:188
+#: src/admin/pages/Playlists.js:212
 #: src/admin/pages/Students.js:234
 #: src/admin/pages/Students.js:510
 #: src/admin/pages/Tags.js:292
-#: src/admin/pages/Videos.js:809
+#: src/admin/pages/Videos.js:868
 msgid "Previous"
 msgstr ""
 
@@ -1950,18 +1945,18 @@ msgstr ""
 #: src/admin/pages/Students.js:227
 #: src/admin/pages/Students.js:503
 #: src/admin/pages/Tags.js:288
-#: src/admin/pages/Videos.js:797
+#: src/admin/pages/Videos.js:856
 #, php-format,js-format
 msgid "Page %1$d of %2$d"
 msgstr ""
 
 #: src/blocks/my-videos/render.php:248
-#: src/admin/pages/Milestones.js:207
-#: src/admin/pages/Playlists.js:207
+#: src/admin/pages/Milestones.js:196
+#: src/admin/pages/Playlists.js:220
 #: src/admin/pages/Students.js:237
 #: src/admin/pages/Students.js:513
 #: src/admin/pages/Tags.js:295
-#: src/admin/pages/Videos.js:817
+#: src/admin/pages/Videos.js:876
 msgid "Next"
 msgstr ""
 
@@ -1971,12 +1966,12 @@ msgstr ""
 
 #: src/admin/App.js:38
 #: src/admin/components/Sidebar.js:21
-#: src/admin/pages/Dashboard.js:297
+#: src/admin/pages/Dashboard.js:298
 msgid "Dashboard"
 msgstr ""
 
 #: src/admin/App.js:50
-#: src/admin/pages/Playlists.js:65
+#: src/admin/pages/Playlists.js:73
 msgid "Playlists"
 msgstr ""
 
@@ -1986,14 +1981,14 @@ msgid "Viewers"
 msgstr ""
 
 #: src/admin/App.js:68
-#: src/admin/pages/Milestones.js:119
+#: src/admin/pages/Milestones.js:108
 msgid "Milestones"
 msgstr ""
 
 #: src/admin/App.js:74
 #: src/admin/components/Sidebar.js:26
-#: src/admin/pages/Playlists.js:100
-#: src/admin/pages/Playlists.js:138
+#: src/admin/pages/Playlists.js:108
+#: src/admin/pages/Playlists.js:151
 #: src/admin/pages/Settings.js:648
 msgid "Settings"
 msgstr ""
@@ -2119,7 +2114,7 @@ msgstr ""
 #. translators: %s: playlist title
 #: src/admin/components/PlaylistItemsModal.js:119
 #, js-format
-msgid "Manage items — %s"
+msgid "Manage items: %s"
 msgstr ""
 
 #: src/admin/components/PlaylistItemsModal.js:129
@@ -2224,7 +2219,7 @@ msgid "Export"
 msgstr ""
 
 #: src/admin/components/Sidebar.js:37
-#: src/admin/pages/Dashboard.js:91
+#: src/admin/pages/Dashboard.js:92
 msgid "Alerts"
 msgstr ""
 
@@ -2249,7 +2244,7 @@ msgid "Choose a Video"
 msgstr ""
 
 #: src/admin/components/VideoPickerModal.js:103
-#: src/admin/pages/Videos.js:537
+#: src/admin/pages/Videos.js:571
 msgid "Search videos"
 msgstr ""
 
@@ -2271,299 +2266,307 @@ msgstr ""
 msgid "Show more (%1$d of %2$d)"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:37
+#: src/admin/pages/Dashboard.js:38
 msgid "Today"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:38
+#: src/admin/pages/Dashboard.js:39
 msgid "Last 7 days"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:39
+#: src/admin/pages/Dashboard.js:40
 msgid "Last 30 days"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:40
+#: src/admin/pages/Dashboard.js:41
 msgid "Last 90 days"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:47
+#: src/admin/pages/Dashboard.js:48
 msgid "Ready videos"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:55
-#: src/admin/pages/Dashboard.js:207
+#: src/admin/pages/Dashboard.js:56
+#: src/admin/pages/Dashboard.js:208
 msgid "Views"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:62
+#: src/admin/pages/Dashboard.js:63
 #: src/admin/pages/Students.js:440
 #: src/admin/pages/Students.js:483
-msgid "Avg Completion"
+msgid "Avg completion"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:69
+#: src/admin/pages/Dashboard.js:70
 #: src/admin/pages/Students.js:475
 msgid "Watching now"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:82
+#: src/admin/pages/Dashboard.js:83
 msgid "Videos protected"
 msgstr ""
 
 #. translators: 1: protected videos, 2: Ready videos (published, with something that plays).
-#: src/admin/pages/Dashboard.js:84
+#: src/admin/pages/Dashboard.js:85
 #, js-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:87
+#: src/admin/pages/Dashboard.js:88
 msgid "Blocked attempts"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:100
+#: src/admin/pages/Dashboard.js:101
 #: src/admin/pages/Settings.js:166
-#: src/admin/pages/Videos.js:577
-#: src/admin/pages/Videos.js:680
-#: src/admin/pages/Videos.js:752
+#: src/admin/pages/Videos.js:611
+#: src/admin/pages/Videos.js:714
+#: src/admin/pages/Videos.js:788
 msgid "Protection"
 msgstr ""
 
 #. translators: %d: number of videos with no source or unavailable at their platform.
-#: src/admin/pages/Dashboard.js:107
+#: src/admin/pages/Dashboard.js:108
 #, js-format
 msgid "%d video needs attention and is not counted."
 msgid_plural "%d videos need attention and are not counted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/pages/Dashboard.js:119
+#: src/admin/pages/Dashboard.js:120
 msgid "Recorded with Pro"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:157
+#: src/admin/pages/Dashboard.js:158
 msgid "Failed to load analytics."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:311
+#: src/admin/pages/Dashboard.js:312
 msgid "Loading analytics..."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:321
+#: src/admin/pages/Dashboard.js:322
 msgid "Get started"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:349
+#: src/admin/pages/Dashboard.js:350
 msgid "Activity Overview"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:357
+#: src/admin/pages/Dashboard.js:358
 msgid "No analytics data yet."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:358
+#: src/admin/pages/Dashboard.js:359
 msgid "Data will appear here once viewers start watching your videos."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:369
+#: src/admin/pages/Dashboard.js:370
 msgid "Top Videos"
 msgstr ""
 
 #. translators: %d: number of views (one per member).
-#: src/admin/pages/Dashboard.js:378
+#: src/admin/pages/Dashboard.js:379
 #, js-format
 msgid "%d view"
 msgid_plural "%d views"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/pages/Dashboard.js:391
+#: src/admin/pages/Dashboard.js:392
 msgid "Recent Milestones"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:398
+#: src/admin/pages/Dashboard.js:399
 msgid "User"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:399
+#: src/admin/pages/Dashboard.js:400
 msgid "finished"
 msgstr ""
 
 #. translators: %d: percent of the video reached.
-#: src/admin/pages/Dashboard.js:400
+#: src/admin/pages/Dashboard.js:401
 #, js-format
 msgid "reached %d%%"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:422
+#: src/admin/pages/Dashboard.js:419
 msgid "Playback Heatmaps"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:423
+#: src/admin/pages/Dashboard.js:420
 msgid "See exactly where viewers watch, rewatch, and drop off with 10-second precision heatmaps."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:427
+#: src/admin/pages/Dashboard.js:424
 msgid "Realtime Viewers"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:428
+#: src/admin/pages/Dashboard.js:425
 msgid "Live dashboard showing who's watching right now with 15-second auto-refresh."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:432
+#: src/admin/pages/Dashboard.js:429
 msgid "Suspicious Activity"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:433
+#: src/admin/pages/Dashboard.js:430
 msgid "Detect multi-IP usage, VPN, devtools, and rapid seeking with automatic alerts."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:437
+#: src/admin/pages/Dashboard.js:434
 msgid "CSV & PDF Export"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:438
+#: src/admin/pages/Dashboard.js:435
 msgid "Export playback sessions, milestones and member data as CSV or PDF reports."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:443
+#: src/admin/pages/Dashboard.js:440
 msgid "Unlock Advanced Analytics with MediaShield Pro"
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:444
+#: src/admin/pages/Dashboard.js:441
 msgid "Heatmaps, realtime viewers, suspicious activity alerts, data export, and more."
 msgstr ""
 
-#: src/admin/pages/Dashboard.js:447
+#: src/admin/pages/Dashboard.js:444
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: src/admin/pages/Milestones.js:55
+#: src/admin/pages/Milestones.js:56
 #: src/admin/pages/Students.js:83
 msgid "Just now"
 msgstr ""
 
-#: src/admin/pages/Milestones.js:103
+#: src/admin/pages/Milestones.js:92
 msgid "Failed to load milestones."
 msgstr ""
 
 #. translators: %d: number of milestones members reached.
-#: src/admin/pages/Milestones.js:122
+#: src/admin/pages/Milestones.js:111
 #, js-format
 msgid "%d milestone"
 msgid_plural "%d milestones"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/pages/Milestones.js:132
+#: src/admin/pages/Milestones.js:121
 msgid "Loading milestones..."
 msgstr ""
 
-#: src/admin/pages/Milestones.js:146
-#: src/admin/pages/Milestones.js:163
+#: src/admin/pages/Milestones.js:135
+#: src/admin/pages/Milestones.js:152
 #: src/admin/pages/Students.js:438
 #: src/admin/pages/Students.js:458
 msgid "Viewer"
 msgstr ""
 
-#: src/admin/pages/Milestones.js:149
-#: src/admin/pages/Milestones.js:179
+#: src/admin/pages/Milestones.js:138
+#: src/admin/pages/Milestones.js:168
 msgid "Reached"
 msgstr ""
 
-#: src/admin/pages/Milestones.js:157
+#: src/admin/pages/Milestones.js:146
 msgid "No milestones recorded yet. They appear as viewers watch videos."
 msgstr ""
 
-#: src/admin/pages/Milestones.js:190
-#: src/admin/pages/Playlists.js:190
+#: src/admin/pages/Milestones.js:179
+#: src/admin/pages/Playlists.js:203
 msgid "Page"
 msgstr ""
 
-#: src/admin/pages/Milestones.js:190
-#: src/admin/pages/Playlists.js:190
-#: src/admin/wizard/Wizard.js:260
+#: src/admin/pages/Milestones.js:179
+#: src/admin/pages/Playlists.js:203
 msgid "of"
 msgstr ""
 
-#: src/admin/pages/Milestones.js:219
-msgid "With"
+#: src/admin/pages/Milestones.js:208
+msgid "With Pro, a milestone can also email the viewer or you and send a webhook to your CRM. Free already adds the tags you set on each video."
 msgstr ""
 
-#: src/admin/pages/Milestones.js:219
-#: src/admin/wizard/steps/PlatformStep.js:62
-msgid "Pro"
-msgstr ""
-
-#: src/admin/pages/Milestones.js:219
-msgid ", trigger actions on milestones: tag users, send emails, fire webhooks to CRMs."
-msgstr ""
-
-#: src/admin/pages/Milestones.js:221
+#: src/admin/pages/Milestones.js:210
 msgid "Learn more"
 msgstr ""
 
-#: src/admin/pages/Playlists.js:50
+#: src/admin/pages/Playlists.js:23
+#: src/admin/pages/Videos.js:194
+#: src/admin/pages/Videos.js:474
+msgid "Draft"
+msgstr ""
+
+#: src/admin/pages/Playlists.js:24
+msgid "Pending"
+msgstr ""
+
+#: src/admin/pages/Playlists.js:25
+msgid "Private"
+msgstr ""
+
+#: src/admin/pages/Playlists.js:26
+msgid "Scheduled"
+msgstr ""
+
+#: src/admin/pages/Playlists.js:58
 msgid "Failed to load playlists."
 msgstr ""
 
-#: src/admin/pages/Playlists.js:68
+#: src/admin/pages/Playlists.js:76
 msgid "playlist"
 msgstr ""
 
-#: src/admin/pages/Playlists.js:68
+#: src/admin/pages/Playlists.js:76
 msgid "playlists"
 msgstr ""
 
-#: src/admin/pages/Playlists.js:84
+#: src/admin/pages/Playlists.js:92
 msgid "Loading playlists..."
 msgstr ""
 
-#: src/admin/pages/Playlists.js:98
-#: src/admin/pages/Playlists.js:123
+#: src/admin/pages/Playlists.js:106
+#: src/admin/pages/Playlists.js:131
 msgid "Title"
 msgstr ""
 
-#: src/admin/pages/Playlists.js:101
-#: src/admin/pages/Playlists.js:154
+#: src/admin/pages/Playlists.js:109
+#: src/admin/pages/Playlists.js:167
 msgid "Date"
 msgstr ""
 
-#: src/admin/pages/Playlists.js:102
-#: src/admin/pages/Playlists.js:163
+#: src/admin/pages/Playlists.js:110
+#: src/admin/pages/Playlists.js:176
 #: src/admin/pages/Students.js:442
 #: src/admin/pages/Students.js:489
 #: src/admin/pages/Tags.js:197
 #: src/admin/pages/Tags.js:262
-#: src/admin/pages/Videos.js:683
-#: src/admin/pages/Videos.js:761
+#: src/admin/pages/Videos.js:717
+#: src/admin/pages/Videos.js:797
 msgid "Actions"
 msgstr ""
 
-#: src/admin/pages/Playlists.js:110
+#: src/admin/pages/Playlists.js:118
 msgid "No playlists yet. Create one to group your videos."
 msgstr ""
 
-#: src/admin/pages/Playlists.js:119
+#: src/admin/pages/Playlists.js:127
 #: src/blocks/playlist/edit.js:125
 msgid "Shuffle"
 msgstr ""
 
-#: src/admin/pages/Playlists.js:132
+#: src/admin/pages/Playlists.js:145
 msgid "Shows nothing on the page yet. Add videos with Manage items."
 msgstr ""
 
-#: src/admin/pages/Playlists.js:150
+#: src/admin/pages/Playlists.js:163
 msgid "Default"
 msgstr ""
 
-#: src/admin/pages/Playlists.js:172
+#: src/admin/pages/Playlists.js:185
 msgid "Manage items"
 msgstr ""
 
-#: src/admin/pages/Playlists.js:178
-#: src/admin/pages/Videos.js:766
+#: src/admin/pages/Playlists.js:191
+#: src/admin/pages/Videos.js:823
 msgid "Edit"
 msgstr ""
 
@@ -2801,7 +2804,7 @@ msgid "Watermark color"
 msgstr ""
 
 #: src/admin/pages/Settings.js:814
-msgid "Position Swap Interval"
+msgid "Position swap interval"
 msgstr ""
 
 #: src/admin/pages/Settings.js:815
@@ -2817,35 +2820,59 @@ msgid "Keeps the watermark in the corners, off the centre of the video."
 msgstr ""
 
 #: src/admin/pages/Settings.js:828
-msgid "Show MediaShield Badge"
+msgid "Show MediaShield badge"
 msgstr ""
 
 #: src/admin/pages/Settings.js:829
-msgid "Off by default. Shows a small \"Protected by MediaShield\" label on the player, in your Brand Color, so viewers know the video is protected."
+msgid "Off by default. Shows a small \"Protected by MediaShield\" label on the player, in your brand color, so viewers know the video is protected."
 msgstr ""
 
 #: src/admin/pages/Settings.js:842
 msgid "How the player behaves for every video."
 msgstr ""
 
+#: src/admin/pages/Settings.js:845
+msgid "Speed control"
+msgstr ""
+
 #: src/admin/pages/Settings.js:846
 msgid "Show playback speed selector (0.5x to 2x) on self-hosted and Bunny videos. Platform players (YouTube, Vimeo, Wistia) use their own speed controls."
+msgstr ""
+
+#: src/admin/pages/Settings.js:852
+msgid "Keyboard shortcuts"
 msgstr ""
 
 #: src/admin/pages/Settings.js:853
 msgid "Space = play/pause, ← → = seek 5s, ↑ ↓ = volume, M = mute, F = fullscreen. Only active when player is focused."
 msgstr ""
 
+#: src/admin/pages/Settings.js:859
+msgid "Resume playback"
+msgstr ""
+
 #: src/admin/pages/Settings.js:860
 msgid "Remember where the viewer left off and offer to resume on return."
+msgstr ""
+
+#: src/admin/pages/Settings.js:866
+msgid "Prevent skipping ahead"
 msgstr ""
 
 #: src/admin/pages/Settings.js:867
 msgid "Stop viewers seeking past the furthest point they have watched. Rewinding stays allowed. Useful for course and compliance videos."
 msgstr ""
 
+#: src/admin/pages/Settings.js:875
+msgid "Sticky player"
+msgstr ""
+
 #: src/admin/pages/Settings.js:876
 msgid "Float the player in a corner when the viewer scrolls past it."
+msgstr ""
+
+#: src/admin/pages/Settings.js:882
+msgid "End screen"
 msgstr ""
 
 #: src/admin/pages/Settings.js:883
@@ -2853,7 +2880,7 @@ msgid "Show a call-to-action overlay when the video finishes."
 msgstr ""
 
 #: src/admin/pages/Settings.js:891
-msgid "End Screen Message"
+msgid "End screen message"
 msgstr ""
 
 #: src/admin/pages/Settings.js:894
@@ -2861,7 +2888,7 @@ msgid "Enjoyed this video? Explore more content."
 msgstr ""
 
 #: src/admin/pages/Settings.js:898
-msgid "End Screen Button URL"
+msgid "End screen button URL"
 msgstr ""
 
 #: src/admin/pages/Settings.js:910
@@ -2885,7 +2912,7 @@ msgid "What viewers read on the player when they cannot watch yet."
 msgstr ""
 
 #: src/admin/pages/Settings.js:934
-msgid "Login Overlay Text"
+msgid "Login overlay text"
 msgstr ""
 
 #: src/admin/pages/Settings.js:935
@@ -2893,7 +2920,7 @@ msgid "Message shown on the video overlay when login is required."
 msgstr ""
 
 #: src/admin/pages/Settings.js:942
-msgid "Login Button Text"
+msgid "Login button text"
 msgstr ""
 
 #: src/admin/pages/Settings.js:943
@@ -2901,7 +2928,7 @@ msgid "Label for the login button on the video overlay."
 msgstr ""
 
 #: src/admin/pages/Settings.js:950
-msgid "Access Denied Text"
+msgid "Access denied text"
 msgstr ""
 
 #: src/admin/pages/Settings.js:951
@@ -2909,7 +2936,7 @@ msgid "Message shown when a logged-in user does not have permission to view a vi
 msgstr ""
 
 #: src/admin/pages/Settings.js:958
-msgid "Membership Page"
+msgid "Membership page"
 msgstr ""
 
 #: src/admin/pages/Settings.js:959
@@ -2917,11 +2944,11 @@ msgid "Where a logged-in member who may not watch a video can get access, such a
 msgstr ""
 
 #: src/admin/pages/Settings.js:968
-msgid "Membership Button Text"
+msgid "Membership button text"
 msgstr ""
 
 #: src/admin/pages/Settings.js:979
-msgid "Course Access Text"
+msgid "Course access text"
 msgstr ""
 
 #. translators: %s is typed as written; the site replaces it with the course name.
@@ -2931,11 +2958,11 @@ msgid "Shown to a member who is not enrolled in the course a video belongs to, a
 msgstr ""
 
 #: src/admin/pages/Settings.js:987
-msgid "Course Button Text"
+msgid "Course button text"
 msgstr ""
 
 #: src/admin/pages/Settings.js:996
-msgid "Unavailable Video Text"
+msgid "Unavailable video text"
 msgstr ""
 
 #: src/admin/pages/Settings.js:997
@@ -2943,7 +2970,7 @@ msgid "Shown when the video host says the video was removed or made private."
 msgstr ""
 
 #: src/admin/pages/Settings.js:1004
-msgid "Developer Tools Title (Strict)"
+msgid "Developer tools title (Strict)"
 msgstr ""
 
 #: src/admin/pages/Settings.js:1005
@@ -2951,7 +2978,7 @@ msgid "Shown on a Strict video that pauses because developer tools are open."
 msgstr ""
 
 #: src/admin/pages/Settings.js:1012
-msgid "Developer Tools Message (Strict)"
+msgid "Developer tools message (Strict)"
 msgstr ""
 
 #: src/admin/pages/Settings.js:1026
@@ -2959,7 +2986,7 @@ msgid "Site-wide placement for in-video ad breaks sourced from WB Ad Manager. In
 msgstr ""
 
 #: src/admin/pages/Settings.js:1029
-msgid "Enable In-Video Ads"
+msgid "Enable in-video ads"
 msgstr ""
 
 #: src/admin/pages/Settings.js:1030
@@ -2971,37 +2998,39 @@ msgid "Play one ad before the video starts. Default: on."
 msgstr ""
 
 #: src/admin/pages/Settings.js:1045
-msgid "Mid-roll Count"
+msgid "Mid-roll count"
 msgstr ""
 
 #. translators: 1: number of mid-roll breaks, 2: example timecodes on a 46-minute video
 #: src/admin/pages/Settings.js:1050
 #, js-format
-msgid "Ad breaks spaced evenly across the middle 10%%–90%% of the video (0–10, default: 3). On a 46-minute video, %1$d mid-roll(s) would land at roughly %2$s."
-msgstr ""
+msgid "Ad breaks spaced evenly across the middle 10-90%% of the video (0-10, default: 3). On a 46-minute video, %1$d mid-roll break would land at roughly %2$s."
+msgid_plural "Ad breaks spaced evenly across the middle 10-90%% of the video (0-10, default: 3). On a 46-minute video, %1$d mid-roll breaks would land at roughly %2$s."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/admin/pages/Settings.js:1054
 msgid "No mid-roll breaks will play. When enabled, breaks are spaced evenly across the middle of the video, between the 10th and 90th percent mark (0-10, default: 3)."
 msgstr ""
 
 #: src/admin/pages/Settings.js:1062
-msgid "Require Full View"
+msgid "Require full view"
 msgstr ""
 
 #: src/admin/pages/Settings.js:1063
-msgid "Viewer must watch each ad in full — the Skip button never appears. Overrides the skip delay below. Default: off."
+msgid "Viewer must watch each ad in full. The Skip button never appears. Overrides the skip delay below. Default: off."
 msgstr ""
 
 #: src/admin/pages/Settings.js:1070
-msgid "Skip Delay (seconds)"
+msgid "Skip delay (seconds)"
 msgstr ""
 
 #: src/admin/pages/Settings.js:1071
-msgid "Seconds before the Skip button unlocks on each ad. 0 = skippable immediately. An ad that sets its own skip delay in WB Ad Manager keeps it; an ad whose own delay is blank or 0 uses this value. Clamped 0–60. Default: 5."
+msgid "Seconds before the Skip button unlocks on each ad. 0 = skippable immediately. An ad that sets its own skip delay in WB Ad Manager keeps it; an ad whose own delay is blank or 0 uses this value. Clamped 0-60. Default: 5."
 msgstr ""
 
 #: src/admin/pages/Settings.js:1079
-msgid "Show Break Markers"
+msgid "Show break markers"
 msgstr ""
 
 #: src/admin/pages/Settings.js:1080
@@ -3013,7 +3042,7 @@ msgid "Where a file uploaded on Add video goes."
 msgstr ""
 
 #: src/admin/pages/Settings.js:1098
-msgid "Default Upload Target"
+msgid "Default upload target"
 msgstr ""
 
 #: src/admin/pages/Settings.js:1099
@@ -3123,7 +3152,7 @@ msgid "MediaShield Pro adds watermark fields, Bunny Stream, LMS lesson completio
 msgstr ""
 
 #: src/admin/pages/Settings.js:1225
-#: src/admin/pages/Videos.js:829
+#: src/admin/pages/Videos.js:888
 #: src/admin/wizard/steps/PlatformStep.js:67
 msgid "See MediaShield Pro"
 msgstr ""
@@ -3164,7 +3193,7 @@ msgstr ""
 
 #: src/admin/pages/Students.js:196
 #: src/admin/pages/Students.js:212
-msgid "Last Watched"
+msgid "Last watched"
 msgstr ""
 
 #: src/admin/pages/Students.js:204
@@ -3225,6 +3254,7 @@ msgstr ""
 
 #: src/admin/pages/Students.js:325
 #: src/admin/pages/Tags.js:231
+#: src/admin/pages/Videos.js:909
 msgid "Cancel"
 msgstr ""
 
@@ -3242,12 +3272,12 @@ msgstr ""
 
 #: src/admin/pages/Students.js:439
 #: src/admin/pages/Students.js:480
-msgid "Videos Watched"
+msgid "Videos watched"
 msgstr ""
 
 #: src/admin/pages/Students.js:441
 #: src/admin/pages/Students.js:486
-msgid "Last Active"
+msgid "Last active"
 msgstr ""
 
 #: src/admin/pages/Students.js:451
@@ -3364,314 +3394,346 @@ msgstr ""
 msgid "Not a video link"
 msgstr ""
 
-#: src/admin/pages/Videos.js:83
-#: src/admin/pages/Videos.js:773
+#: src/admin/pages/Videos.js:86
+msgid "This video could not be loaded for preview."
+msgstr ""
+
+#: src/admin/pages/Videos.js:94
+#: src/admin/pages/Videos.js:830
 #: src/admin/wizard/steps/WatermarkStep.js:68
 msgid "Preview"
 msgstr ""
 
-#: src/admin/pages/Videos.js:90
+#: src/admin/pages/Videos.js:102
 msgid "No preview available for this video."
 msgstr ""
 
-#: src/admin/pages/Videos.js:115
+#: src/admin/pages/Videos.js:127
 msgid "Platform:"
 msgstr ""
 
-#: src/admin/pages/Videos.js:117
+#: src/admin/pages/Videos.js:129
 msgid "Duration:"
 msgstr ""
 
-#: src/admin/pages/Videos.js:176
-#: src/admin/pages/Videos.js:457
-#: src/admin/wizard/steps/FirstVideoStep.js:181
+#: src/admin/pages/Videos.js:188
+#: src/admin/pages/Videos.js:472
+#: src/admin/wizard/steps/FirstVideoStep.js:229
 msgid "Ready"
 msgstr ""
 
-#: src/admin/pages/Videos.js:177
+#: src/admin/pages/Videos.js:189
 msgid "Encoding"
 msgstr ""
 
-#: src/admin/pages/Videos.js:178
+#: src/admin/pages/Videos.js:190
 msgid "Failed"
 msgstr ""
 
-#: src/admin/pages/Videos.js:180
+#: src/admin/pages/Videos.js:192
 msgid "Unavailable at platform"
 msgstr ""
 
-#: src/admin/pages/Videos.js:181
-#: src/admin/pages/Videos.js:746
+#: src/admin/pages/Videos.js:193
+#: src/admin/pages/Videos.js:782
 msgid "No source"
 msgstr ""
 
-#: src/admin/pages/Videos.js:182
-#: src/admin/pages/Videos.js:459
-msgid "Draft"
+#: src/admin/pages/Videos.js:195
+msgid "In Trash"
 msgstr ""
 
-#: src/admin/pages/Videos.js:208
-#: src/admin/pages/Videos.js:726
+#: src/admin/pages/Videos.js:221
+#: src/admin/pages/Videos.js:762
 msgid "Removed or made private there."
 msgstr ""
 
-#: src/admin/pages/Videos.js:208
-#: src/admin/pages/Videos.js:726
+#: src/admin/pages/Videos.js:221
+#: src/admin/pages/Videos.js:762
 msgid "Replace link"
 msgstr ""
 
-#: src/admin/pages/Videos.js:212
-#: src/admin/pages/Videos.js:727
+#: src/admin/pages/Videos.js:225
+#: src/admin/pages/Videos.js:763
 msgid "Add a link or upload"
 msgstr ""
 
-#: src/admin/pages/Videos.js:233
+#: src/admin/pages/Videos.js:246
 msgid "Not used yet"
 msgstr ""
 
-#: src/admin/pages/Videos.js:263
+#: src/admin/pages/Videos.js:276
 msgid "Could not load every place. Try again"
 msgstr ""
 
-#: src/admin/pages/Videos.js:263
+#: src/admin/pages/Videos.js:276
 msgid "Show all places"
 msgstr ""
 
 #. translators: %s: shortcode that was copied to clipboard
-#: src/admin/pages/Videos.js:361
+#: src/admin/pages/Videos.js:376
 #, js-format
 msgid "Copied %s to clipboard"
 msgstr ""
 
-#: src/admin/pages/Videos.js:367
-msgid "Could not copy shortcode — please copy manually."
+#: src/admin/pages/Videos.js:382
+msgid "Could not copy the shortcode. Please copy it manually."
 msgstr ""
 
-#: src/admin/pages/Videos.js:427
+#: src/admin/pages/Videos.js:442
 msgid "Failed to load videos."
 msgstr ""
 
-#: src/admin/pages/Videos.js:458
+#: src/admin/pages/Videos.js:473
 msgid "Needs attention"
 msgstr ""
 
-#: src/admin/pages/Videos.js:466
-#: src/admin/pages/Videos.js:468
+#: src/admin/pages/Videos.js:482
+#: src/admin/pages/Videos.js:487
 msgid "Bulk actions"
 msgstr ""
 
-#: src/admin/pages/Videos.js:466
+#: src/admin/pages/Videos.js:483
+#: src/admin/pages/Videos.js:806
 msgid "Restore"
 msgstr ""
 
+#: src/admin/pages/Videos.js:484
+#: src/admin/pages/Videos.js:814
+#: src/admin/pages/Videos.js:921
+msgid "Delete permanently"
+msgstr ""
+
 #. translators: %s: protection level, e.g. Standard.
-#: src/admin/pages/Videos.js:471
+#: src/admin/pages/Videos.js:490
 #, js-format
 msgid "Set protection: %s"
 msgstr ""
 
-#: src/admin/pages/Videos.js:473
+#: src/admin/pages/Videos.js:492
 msgid "Move to Trash"
 msgstr ""
 
 #. translators: 1: videos changed, 2: videos left as they were.
-#: src/admin/pages/Videos.js:494
+#: src/admin/pages/Videos.js:509
 #, js-format
 msgid "%1$d updated. %2$d skipped: already changed, removed or not yours to edit."
 msgstr ""
 
-#. translators: %d: number of videos changed.
-#: src/admin/pages/Videos.js:498
+#: src/admin/pages/Videos.js:516
+#, js-format
+msgid "%d video deleted permanently."
+msgid_plural "%d videos deleted permanently."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/admin/pages/Videos.js:518
 #, js-format
 msgid "%d updated."
 msgstr ""
 
-#: src/admin/pages/Videos.js:504
+#: src/admin/pages/Videos.js:526
 msgid "The bulk action could not be applied."
 msgstr ""
 
-#: src/admin/pages/Videos.js:514
+#: src/admin/pages/Videos.js:548
 msgid "Videos in Trash"
 msgstr ""
 
-#: src/admin/pages/Videos.js:517
+#: src/admin/pages/Videos.js:551
 msgid "video"
 msgstr ""
 
-#: src/admin/pages/Videos.js:517
+#: src/admin/pages/Videos.js:551
 msgid "videos"
 msgstr ""
 
-#: src/admin/pages/Videos.js:539
+#: src/admin/pages/Videos.js:573
 msgid "Search videos by title…"
 msgstr ""
 
-#: src/admin/pages/Videos.js:547
+#: src/admin/pages/Videos.js:581
 #: src/admin/wizard/Wizard.js:24
 msgid "Platform"
 msgstr ""
 
-#: src/admin/pages/Videos.js:550
+#: src/admin/pages/Videos.js:584
 msgid "All platforms"
 msgstr ""
 
-#: src/admin/pages/Videos.js:564
+#: src/admin/pages/Videos.js:598
 msgid "All tags"
 msgstr ""
 
-#: src/admin/pages/Videos.js:566
+#: src/admin/pages/Videos.js:600
 msgid "The tag from the Tags screen"
 msgstr ""
 
-#: src/admin/pages/Videos.js:580
+#: src/admin/pages/Videos.js:614
 msgid "All protection levels"
 msgstr ""
 
 #. translators: %d: number of videos that cannot play.
-#: src/admin/pages/Videos.js:595
+#: src/admin/pages/Videos.js:629
 #, js-format
 msgid "%d video needs attention."
 msgid_plural "%d videos need attention."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/pages/Videos.js:599
+#: src/admin/pages/Videos.js:633
 msgid "Members cannot play it until it is fixed."
 msgid_plural "Members cannot play them until they are fixed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/pages/Videos.js:600
+#: src/admin/pages/Videos.js:634
 msgid "Show only these"
 msgstr ""
 
-#: src/admin/pages/Videos.js:604
+#: src/admin/pages/Videos.js:638
 msgid "Show videos by status"
 msgstr ""
 
-#: src/admin/pages/Videos.js:625
+#: src/admin/pages/Videos.js:659
 msgid "Trash"
 msgstr ""
 
-#: src/admin/pages/Videos.js:633
+#: src/admin/pages/Videos.js:667
 msgid "Loading videos..."
 msgstr ""
 
-#: src/admin/pages/Videos.js:652
+#: src/admin/pages/Videos.js:686
 msgid "Clear selection"
 msgstr ""
 
-#: src/admin/pages/Videos.js:652
+#: src/admin/pages/Videos.js:686
 msgid "Select all on this page"
 msgstr ""
 
-#: src/admin/pages/Videos.js:658
+#: src/admin/pages/Videos.js:692
 msgid "Bulk action"
 msgstr ""
 
 #. translators: %d: number of selected videos.
-#: src/admin/pages/Videos.js:668
+#: src/admin/pages/Videos.js:702
 #, js-format
 msgid "Apply to %d"
 msgstr ""
 
-#: src/admin/pages/Videos.js:669
+#: src/admin/pages/Videos.js:703
 msgid "Apply"
 msgstr ""
 
-#: src/admin/pages/Videos.js:676
-#: src/admin/pages/Videos.js:712
+#: src/admin/pages/Videos.js:710
+#: src/admin/pages/Videos.js:746
 msgid "Select"
 msgstr ""
 
-#: src/admin/pages/Videos.js:678
-#: src/admin/pages/Videos.js:744
+#: src/admin/pages/Videos.js:712
+#: src/admin/pages/Videos.js:780
 msgid "Source"
 msgstr ""
 
-#: src/admin/pages/Videos.js:679
-#: src/admin/pages/Videos.js:749
+#: src/admin/pages/Videos.js:713
+#: src/admin/pages/Videos.js:785
 msgid "Length"
 msgstr ""
 
-#: src/admin/pages/Videos.js:681
-#: src/admin/pages/Videos.js:755
+#: src/admin/pages/Videos.js:715
+#: src/admin/pages/Videos.js:791
 msgid "Used in"
 msgstr ""
 
-#: src/admin/pages/Videos.js:682
-#: src/admin/pages/Videos.js:758
+#: src/admin/pages/Videos.js:716
+#: src/admin/pages/Videos.js:794
 msgid "Status"
 msgstr ""
 
-#: src/admin/pages/Videos.js:692
+#: src/admin/pages/Videos.js:726
 msgid "The trash is empty."
 msgstr ""
 
-#: src/admin/pages/Videos.js:694
+#: src/admin/pages/Videos.js:728
 msgid "No videos match these filters."
 msgstr ""
 
-#: src/admin/pages/Videos.js:695
+#: src/admin/pages/Videos.js:729
 msgid "No videos yet. Create your first protected video."
 msgstr ""
 
 #. translators: %s: video title.
-#: src/admin/pages/Videos.js:714
+#: src/admin/pages/Videos.js:748
 #, js-format
 msgid "Select %s"
 msgstr ""
 
-#: src/admin/pages/Videos.js:737
+#: src/admin/pages/Videos.js:773
 msgid "Length needed"
 msgstr ""
 
-#: src/admin/pages/Videos.js:779
+#: src/admin/pages/Videos.js:836
 msgid "Copy [mediashield id=…] shortcode"
 msgstr ""
 
-#: src/admin/pages/Videos.js:780
+#: src/admin/pages/Videos.js:837
 msgid "Copy shortcode to clipboard"
 msgstr ""
 
-#: src/admin/pages/Videos.js:793
+#: src/admin/pages/Videos.js:852
 msgid "Videos pages"
 msgstr ""
 
-#: src/admin/pages/Videos.js:828
+#: src/admin/pages/Videos.js:887
 msgid "Bunny Stream import is in Pro."
 msgstr ""
+
+#: src/admin/pages/Videos.js:895
+msgid "Delete permanently?"
+msgstr ""
+
+#. translators: %d: number of videos.
+#: src/admin/pages/Videos.js:903
+#, js-format
+msgid "%d video and its watch history will be deleted. This cannot be undone."
+msgid_plural "%d videos and their watch history will be deleted. This cannot be undone."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/admin/wizard/steps/FirstVideoStep.js:89
 msgid "The video could not be added. Try again."
 msgstr ""
 
-#: src/admin/wizard/steps/FirstVideoStep.js:123
+#: src/admin/wizard/steps/FirstVideoStep.js:162
 msgid "Protect your first video"
 msgstr ""
 
 #. translators: %s: platform names the owner picked, e.g. "YouTube, Vimeo".
-#: src/admin/wizard/steps/FirstVideoStep.js:128
+#: src/admin/wizard/steps/FirstVideoStep.js:167
 #, js-format
 msgid "Paste a %s link, or a link to an .mp4 file. You can skip this and add videos later."
 msgstr ""
 
-#: src/admin/wizard/steps/FirstVideoStep.js:160
+#: src/admin/wizard/steps/FirstVideoStep.js:199
 msgid "Check and add"
 msgstr ""
 
-#: src/admin/wizard/steps/FirstVideoStep.js:167
+#: src/admin/wizard/steps/FirstVideoStep.js:212
 msgid "Upload a file instead"
 msgstr ""
 
+#: src/admin/wizard/steps/FirstVideoStep.js:215
+msgid "It opens in a new tab. Come back here when the upload is saved."
+msgstr ""
+
 #. translators: %s: protection level, e.g. Standard.
-#: src/admin/wizard/steps/FirstVideoStep.js:180
+#: src/admin/wizard/steps/FirstVideoStep.js:228
 #, js-format
 msgid "%s protection"
 msgstr ""
 
 #. translators: %s: the video's shortcode.
-#: src/admin/wizard/steps/FirstVideoStep.js:187
+#: src/admin/wizard/steps/FirstVideoStep.js:235
 #, js-format
 msgid "Paste %s on any page, or use the MediaShield Video block."
 msgstr ""
@@ -3750,6 +3812,10 @@ msgstr ""
 msgid "Where you host videos"
 msgstr ""
 
+#: src/admin/wizard/steps/PlatformStep.js:62
+msgid "Pro"
+msgstr ""
+
 #: src/admin/wizard/steps/PlatformStep.js:64
 msgid "Browse and import your Bunny library, with adaptive streaming."
 msgstr ""
@@ -3787,7 +3853,7 @@ msgid "General"
 msgstr ""
 
 #: src/admin/wizard/Wizard.js:25
-msgid "First Video"
+msgid "First video"
 msgstr ""
 
 #: src/admin/wizard/Wizard.js:89
@@ -3826,12 +3892,10 @@ msgstr ""
 msgid "Save & Continue"
 msgstr ""
 
-#: src/admin/wizard/Wizard.js:260
-msgid "Step"
-msgstr ""
-
+#. translators: 1: current step, 2: number of steps.
 #: src/admin/wizard/Wizard.js:262
-msgid "You can always change these settings later."
+#, js-format
+msgid "Step %1$d of %2$d. You can always change these settings later."
 msgstr ""
 
 #: src/blocks/my-videos/edit.js:29
