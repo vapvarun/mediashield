@@ -45,7 +45,7 @@ It does nothing for YouTube, Vimeo, Wistia, or Bunny embeds. Those play in the p
 
 **Developer tools (Strict)** - Detects when a viewer opens browser developer tools while watching a Strict video, using a debugger-timing check, which browser zoom does not affect, and pauses the video with an overlay until they close.
 
-**Developer Tools Title (Strict)** and **Developer Tools Message (Strict)**, under **Settings > Messages** - The heading and body of that overlay. Defaults: "Developer Tools Detected" and "Please close developer tools to continue watching this video."
+**Developer tools title (Strict)** and **Developer tools message (Strict)**, under **Settings > Messages** - The heading and body of that overlay. Defaults: "Developer Tools Detected" and "Please close developer tools to continue watching this video."
 
 ## What detection does and does not do
 

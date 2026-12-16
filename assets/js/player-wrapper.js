@@ -203,7 +203,7 @@
 						target.appendChild( iframe );
 					}
 					if ( typeof console !== 'undefined' && console.warn ) {
-						console.warn( 'MediaShield: Vimeo Player SDK failed to load — falling back to raw iframe, watch tracking is disabled.', err );
+						console.warn( 'MediaShield: Vimeo Player SDK failed to load. Falling back to raw iframe, watch tracking is disabled.', err );
 					}
 					if ( adapter._readyCb ) adapter._readyCb();
 				} );

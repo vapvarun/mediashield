@@ -22,8 +22,8 @@ You do not need to turn Require Login off for this. Every other video still asks
 
 Customise the overlay under Settings > Login & Access Messages:
 
-- **Login Overlay Text** - the message shown to visitors. Default: "Please log in to watch this video"
-- **Login Button Text** - the button label. Default: "Log In"
+- **Login overlay text** - the message shown to visitors. Default: "Please log in to watch this video"
+- **Login button text** - the button label. Default: "Log In"
 
 ## Per-video role restriction
 
@@ -31,7 +31,7 @@ Each video has an optional **Restrict to Role** setting. When set, only users wh
 
 Leaving the role empty, or set to `any`, means no role restriction: the video plays for every viewer who passes the other checks, with or without MediaShield Pro active. The match is exact, not hierarchical. A video restricted to `subscriber` refuses an `editor`, because an editor does not hold the subscriber role. Administrators are the one exception and always pass. Logged-out visitors are refused with the login overlay text, since a guest cannot hold any role.
 
-Users who are signed in but don't hold the role see the **Access Denied Text** (Settings > Login & Access Messages). Default: "You do not have access to this video". Set **Membership Page** in the same card to give them a "See membership options" button to your membership or pricing page.
+Users who are signed in but don't hold the role see the **Access denied text** (Settings > Login & Access Messages). Default: "You do not have access to this video". Set **Membership page** in the same card to give them a "See membership options" button to your membership or pricing page.
 
 Leave the setting on "Any logged-in user" to allow every signed-in viewer.
 

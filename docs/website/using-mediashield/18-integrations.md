@@ -83,7 +83,7 @@ Limits: lessons only (plus topics in LearnDash), up to 200 per list, and complet
 What it does for you: sponsor ads play inside the protected player, and the plays count in WB Ad Manager's own statistics.
 
 1. Create a video ad in WB Ad Manager.
-2. Go to **MediaShield > Settings > Video Ads** and check **Enable In-Video Ads**.
+2. Go to **MediaShield > Settings > Video Ads** and check **Enable in-video ads**.
 3. Choose pre-roll, mid-rolls and skip rules.
 4. Watch a video as a member to check.
 

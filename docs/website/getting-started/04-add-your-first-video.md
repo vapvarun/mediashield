@@ -29,7 +29,7 @@ Fill in the fields:
 
 **Player Options** (sidebar) - Autoplay, Loop, Start muted, and Show player controls. These apply to self-hosted videos and to Bunny videos played through Pro direct playback; YouTube, Vimeo, Wistia and Bunny's own embedded player use their own controls.
 
-**Feature Overrides** (sidebar) - Set Speed Control, Keyboard Shortcuts, Resume Playback, Sticky Player, and End Screen to On or Off for this video, or leave them on "Default (global)". End screen text and URL can also be set per video.
+**Feature Overrides** (sidebar) - Set Speed control, Keyboard shortcuts, Resume playback, Sticky player, and End screen to On or Off for this video, or leave them on "Default (global)". End screen text and URL can also be set per video.
 
 **Milestone tags** - Assign a tag to this video at 10%, 25%, 50%, 75%, or 100%. When a viewer crosses an enabled threshold, the tag is written to that viewer's user profile.
 

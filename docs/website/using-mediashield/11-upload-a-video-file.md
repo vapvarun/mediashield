@@ -1,6 +1,6 @@
 # Upload a Video File
 
-**Included in Free.** Uploading to a connected cloud platform instead needs MediaShield Pro, see [Upload Queue and Default Upload Target](https://wpmediashield.com/docs/pro/features/13-upload-queue/).
+**Included in Free.** Uploading to a connected cloud platform instead needs MediaShield Pro, see [Upload Queue and Default upload target](https://wpmediashield.com/docs/pro/features/13-upload-queue/).
 
 Use this when you want the video file on your own server.
 

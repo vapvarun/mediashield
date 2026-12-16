@@ -116,7 +116,7 @@ export default function PlaylistItemsModal( { playlistId, playlistTitle, onClose
 	return (
 		<Modal
 			title={ /* translators: %s: playlist title */
-				__( 'Manage items — %s', 'mediashield' ).replace( '%s', decodeEntities( playlistTitle || '' ) )
+				__( 'Manage items: %s', 'mediashield' ).replace( '%s', decodeEntities( playlistTitle || '' ) )
 			}
 			onRequestClose={ onClose }
 			className="mediashield-playlist-items-modal"

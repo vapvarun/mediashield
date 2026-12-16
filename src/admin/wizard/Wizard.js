@@ -5,7 +5,7 @@
  *
  * @package MediaShield
  */
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { Button, Spinner } from '@wordpress/components';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import { useDispatch } from '@wordpress/data';
@@ -257,9 +257,12 @@ export default function Wizard() {
 
 			<div className="ms-wizard__footer">
 				<p>
-					{ __( 'Step', 'mediashield' ) } { currentStep + 1 } { __( 'of', 'mediashield' ) } { STEPS.length }
-					{ ' — ' }
-					{ __( 'You can always change these settings later.', 'mediashield' ) }
+					{ sprintf(
+						/* translators: 1: current step, 2: number of steps. */
+						__( 'Step %1$d of %2$d. You can always change these settings later.', 'mediashield' ),
+						currentStep + 1,
+						STEPS.length
+					) }
 				</p>
 			</div>
 		</div>

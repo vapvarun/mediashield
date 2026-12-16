@@ -948,8 +948,8 @@ class VideoPostType {
 		?>
 		<div class="ms-teaser-box">
 			<ul>
-				<li><strong><?php esc_html_e( 'Advanced Watermark', 'mediashield' ); ?></strong> — <?php esc_html_e( '7 fields (email, IP, timestamp...)', 'mediashield' ); ?></li>
-				<li><strong><?php esc_html_e( 'Heatmaps', 'mediashield' ); ?></strong> — <?php esc_html_e( 'See where viewers watch', 'mediashield' ); ?></li>
+				<li><strong><?php esc_html_e( 'Advanced Watermark', 'mediashield' ); ?></strong>: <?php esc_html_e( '7 fields (email, IP, timestamp...)', 'mediashield' ); ?></li>
+				<li><strong><?php esc_html_e( 'Heatmaps', 'mediashield' ); ?></strong>: <?php esc_html_e( 'See where viewers watch', 'mediashield' ); ?></li>
 			</ul>
 			<a href="https://wbcomdesigns.com/downloads/mediashield-pro/" target="_blank" rel="noopener noreferrer" class="button"><?php esc_html_e( 'Upgrade', 'mediashield' ); ?> &rarr;</a>
 		</div>

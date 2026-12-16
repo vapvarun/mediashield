@@ -127,7 +127,7 @@ See `docs/free/migration-guide.md` for step-by-step migration from the common al
 
 ### How do I remove the "Protected by MediaShield" badge?
 
-Settings, Watermark, **Show MediaShield Badge**, toggle off. This works in both free and Pro. The badge is on by default in free to give a visual cue that the video is protected. Many Pro users turn it off for a cleaner look.
+Settings, Watermark, **Show MediaShield badge**, toggle off. This works in both free and Pro. The badge is on by default in free to give a visual cue that the video is protected. Many Pro users turn it off for a cleaner look.
 
 ### Refund policy
 

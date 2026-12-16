@@ -118,6 +118,25 @@ check_no_query_on_rest_url() {
     fi
 }
 
+# Rule 4: no em dash in text a person reads (owner rule: hyphen only). Comments
+# may keep them. A lone '—' standing for "no value" in an empty cell is a glyph,
+# not prose, and is allowed.
+check_no_em_dash_in_strings() {
+    local hits
+    hits=$(grep -rn "—" "$PLUGIN_DIR/includes" "$PLUGIN_DIR/src" "$PLUGIN_DIR/templates" "$PLUGIN_DIR/assets/js" \
+            --include=*.php --include=*.js 2>/dev/null \
+        | grep -v '\.min\.js:' \
+        | perl -ne 'my ($f,$n,$c)=split(/:/,$_,3); $c =~ s{\s//.*$}{}; $c =~ s{^\s*(//|\*|/\*|#).*$}{}; $c =~ s{(['"'"'">])—(['"'"'"<])}{$1$2}g; print if $c =~ /—/;' \
+        || true)
+    if [ -n "$hits" ]; then
+        violation "Rule 4 — em dash in a user-facing string:"
+        echo "$hits" | sed 's/^/    /'
+        echo "    Fix: use a hyphen, a colon or two sentences."
+    else
+        ok "Rule 4 — no em dash in user-facing strings"
+    fi
+}
+
 # ------------------------------------------------------------------------------
 
 echo "=== MediaShield coding-rules check ==="
@@ -127,6 +146,7 @@ echo ""
 check_no_native_cap_check_for_plugin_abilities
 check_unauthenticated_rest_allowlist
 check_no_query_on_rest_url
+check_no_em_dash_in_strings
 
 echo ""
 COUNT=$(violations_count)
