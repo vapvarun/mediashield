@@ -461,7 +461,7 @@ class Renderer {
 			</button>
 		</div>
 		<?php
-		$html = ob_get_clean();
+		$html = self::autop_safe( (string) ob_get_clean() );
 
 		/**
 		 * Filter the complete player HTML output.
@@ -492,7 +492,7 @@ class Renderer {
 		 */
 		do_action( 'mediashield_after_player', $video_id );
 
-		return self::autop_safe( $html );
+		return $html;
 	}
 
 	/**
@@ -502,8 +502,9 @@ class Renderer {
 	 * shortcodes (a LearnDash lesson, page builders) wrapped the canvas and
 	 * the fullscreen button in <p> and put a <br /> in the button, a black
 	 * strip under the video (Basecamp 10603368617). A newline run becomes one
-	 * space, which the browser renders the same. Player markup has no
-	 * <script>, <pre> or <textarea>, where that would matter.
+	 * space, which the browser renders the same. Runs on our own markup
+	 * only, before the mediashield_player_html filter, so a filter's
+	 * <script> or <pre> is left as written.
 	 *
 	 * @since 1.4.6
 	 *
