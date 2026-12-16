@@ -826,7 +826,7 @@ const Settings = () => {
 				/>
 				<ToggleControl
 					label={ __( 'Show MediaShield badge', 'mediashield' ) }
-					help={ __( 'Off by default. Shows a small "Protected by MediaShield" label on the player, in your Brand Color, so viewers know the video is protected.', 'mediashield' ) }
+					help={ __( 'Off by default. Shows a small "Protected by MediaShield" label on the player, in your brand color, so viewers know the video is protected.', 'mediashield' ) }
 					checked={ !! settings?.ms_show_badge }
 					onChange={ ( val ) => updateSetting( 'ms_show_badge', val ) }
 					__nextHasNoMarginBottom

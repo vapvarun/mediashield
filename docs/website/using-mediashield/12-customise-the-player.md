@@ -18,7 +18,7 @@ The player matches how your viewers learn: resume where they left off, a speed s
 1. Go to **MediaShield > Settings > Player Controls**.
 2. Turn on the controls you want: Speed control, Keyboard shortcuts, Resume playback, Prevent skipping ahead, Sticky player, End screen.
 3. If you turn on End screen, fill **End screen message** and **End screen button URL**.
-4. Pick a **Brand Color** with the colour picker. Choose **Use the theme color** to go back to your theme.
+4. Pick a **Brand color** with the colour picker. Choose **Use the theme color** to go back to your theme.
 
 Every option and default is in [Player Settings](../configuration/03-player-settings.md).
 

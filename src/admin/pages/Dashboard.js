@@ -60,7 +60,7 @@ const STAT_CARDS = [
 	},
 	{
 		key: 'avg_completion',
-		label: __( 'Avg Completion', 'mediashield' ),
+		label: __( 'Avg completion', 'mediashield' ),
 		icon: 'chart-pie',
 		iconClass: 'completion',
 		format: ( v ) => ( v != null ? `${ v }%` : '0%' ),

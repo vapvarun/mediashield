@@ -26,7 +26,7 @@ Your credentials are encrypted before being stored -- they're never readable in 
 **Required credentials:**
 - **API Key** -- The Stream API key for your library (Stream > your library > API in the Bunny dashboard). Do not use the account key from Account > API Keys. It grants full account access.
 - **Library ID** -- The video library ID (Stream > Library > Settings).
-- **Pull Zone Hostname** -- e.g., `vz-abc123.b-cdn.net` (shown in your Bunny Stream library settings).
+- **Pull zone hostname** -- e.g., `vz-abc123.b-cdn.net` (shown in your Bunny Stream library settings).
 - **CDN Token Key** -- For signed URL playback (optional; required if your Bunny library has token authentication enabled).
 
 **What it enables:**

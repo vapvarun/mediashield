@@ -20,7 +20,7 @@ The Player Controls section of **MediaShield > Settings** tunes how the video pl
 
 **Prevent skipping ahead** - Stops viewers seeking past the furthest point they have already watched, including with the keyboard. Rewinding is still allowed. Off by default. Use it for compliance and certified training. It also has a per-video On/Off override.
 
-**Brand Color** - The accent colour used for the player's buttons, focus outlines and the current playlist item. Leave it unset to follow your theme's colour. A live preview next to the field shows the result before you save. Since 1.4.5 the text on a button in your colour is black or white, whichever reads better on it, so a light colour such as orange never gets white text. With no Brand Color set, buttons take their fill and text from your theme's button colours, so they stay readable in your theme's dark mode too.
+**Brand color** - The accent colour used for the player's buttons, focus outlines and the current playlist item. Leave it unset to follow your theme's colour. A live preview next to the field shows the result before you save. Since 1.4.5 the text on a button in your colour is black or white, whichever reads better on it, so a light colour such as orange never gets white text. With no brand color set, buttons take their fill and text from your theme's button colours, so they stay readable in your theme's dark mode too.
 
 ## Per-video overrides
 
@@ -39,5 +39,5 @@ Four more options exist only per video, with no global equivalent: **Autoplay**,
 | End screen | Off | Configure message and URL to enable |
 | End screen message | Empty | Global fallback |
 | End screen button URL | Empty | Global fallback |
-| Brand Color | Unset | Follows the theme when unset |
+| Brand color | Unset | Follows the theme when unset |
 | Prevent skipping ahead | Off | Blocks seeking past the furthest point watched; rewinding stays allowed |

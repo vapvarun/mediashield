@@ -193,7 +193,7 @@ const StudentDetail = ( { userId, onBack } ) => {
 								<tr>
 									<th>{ __( 'Video', 'mediashield' ) }</th>
 									<th>{ __( 'Progress', 'mediashield' ) }</th>
-									<th>{ __( 'Last Watched', 'mediashield' ) }</th>
+									<th>{ __( 'Last watched', 'mediashield' ) }</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -209,7 +209,7 @@ const StudentDetail = ( { userId, onBack } ) => {
 									<tr key={ `${ v.video_id }-${ v.started_at ?? idx }` }>
 										<td data-label={ __( 'Video', 'mediashield' ) }><strong>{ v.title || __( '(deleted video)', 'mediashield' ) }</strong></td>
 										<td data-label={ __( 'Progress', 'mediashield' ) }><ProgressBar value={ v.completion_pct } /></td>
-										<td data-label={ __( 'Last Watched', 'mediashield' ) } style={ { color: 'var(--ms-color-text-secondary)', fontSize: '12px' } }>
+										<td data-label={ __( 'Last watched', 'mediashield' ) } style={ { color: 'var(--ms-color-text-secondary)', fontSize: '12px' } }>
 											{ v.last_watched
 												? parseServerDate( v.last_watched ).toLocaleString()
 												: '\u2014' }
@@ -436,9 +436,9 @@ const Students = () => {
 						<thead>
 							<tr>
 								<th>{ __( 'Viewer', 'mediashield' ) }</th>
-								<th>{ __( 'Videos Watched', 'mediashield' ) }</th>
-								<th>{ __( 'Avg Completion', 'mediashield' ) }</th>
-								<th>{ __( 'Last Active', 'mediashield' ) }</th>
+								<th>{ __( 'Videos watched', 'mediashield' ) }</th>
+								<th>{ __( 'Avg completion', 'mediashield' ) }</th>
+								<th>{ __( 'Last active', 'mediashield' ) }</th>
 								<th>{ __( 'Actions', 'mediashield' ) }</th>
 							</tr>
 						</thead>
@@ -477,13 +477,13 @@ const Students = () => {
 											</div>
 										</div>
 									</td>
-									<td data-label={ __( 'Videos Watched', 'mediashield' ) }>
+									<td data-label={ __( 'Videos watched', 'mediashield' ) }>
 										<strong>{ user.videos_watched ?? 0 }</strong>
 									</td>
-									<td data-label={ __( 'Avg Completion', 'mediashield' ) }>
+									<td data-label={ __( 'Avg completion', 'mediashield' ) }>
 										<ProgressBar value={ user.avg_completion } />
 									</td>
-									<td data-label={ __( 'Last Active', 'mediashield' ) } style={ { color: 'var(--ms-color-text-secondary)', fontSize: '12px' } }>
+									<td data-label={ __( 'Last active', 'mediashield' ) } style={ { color: 'var(--ms-color-text-secondary)', fontSize: '12px' } }>
 										{ timeAgo( user.last_active ) }
 									</td>
 									<td data-label={ __( 'Actions', 'mediashield' ) } className="mediashield-table__actions">

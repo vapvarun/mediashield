@@ -22,7 +22,7 @@ const config = window.mediashieldAdmin || {};
 const STEPS = [
 	{ key: 'general', label: __( 'General', 'mediashield' ), Component: GeneralStep },
 	{ key: 'platform', label: __( 'Platform', 'mediashield' ), Component: PlatformStep },
-	{ key: 'first-video', label: __( 'First Video', 'mediashield' ), Component: FirstVideoStep },
+	{ key: 'first-video', label: __( 'First video', 'mediashield' ), Component: FirstVideoStep },
 	{ key: 'watermark', label: __( 'Watermark', 'mediashield' ), Component: WatermarkStep },
 ];
 

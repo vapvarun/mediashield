@@ -122,7 +122,7 @@ An automated weekly email summarising your video analytics.
 Go to **MediaShield > Settings > Weekly Digest**:
 
 - **Enable Digest** -- On by default. Turn off if you don't want the weekly email.
-- **Recipient Email** -- Defaults to the site admin email. Enter any address you prefer.
+- **Recipient email** -- Defaults to the site admin email. Enter any address you prefer.
 
 ---
 

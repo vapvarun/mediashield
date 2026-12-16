@@ -8,7 +8,7 @@ This release fixes playback on cached pages, playlists and the standard embed bl
 
 - **Playlists play through the protected player.** Every video in a playlist is watermarked, tracked and counted, and moving to the next item swaps the player without reloading the page. Autoplay, loop, muted and controls can be set per playlist. See [Playlists](03-playlists.md).
 - **Standard Vimeo and YouTube embed blocks are protected** when the video is in your MediaShield library. An embed for a video MediaShield does not manage is left as it is.
-- **Brand colour.** Choose the player's accent colour with the **Brand Color** setting under **MediaShield > Settings > Player Controls**, with a live preview of the watermark, badge and button. See [Player Settings](../configuration/03-player-settings.md).
+- **Brand colour.** Choose the player's accent colour with the **Brand color** setting under **MediaShield > Settings > Player Controls**, with a live preview of the watermark, badge and button. See [Player Settings](../configuration/03-player-settings.md).
 - **Featured image is the poster.** A video's featured image shows before playback starts and next to the video in a playlist.
 - **Fewer "Too many active streams" messages.** The stream limit counts the other devices an account is watching on, not the players on one page.
 - **Cached pages no longer break playback.** A protected self-hosted video asks for a fresh address when the page was cached or left open, and resumes where it stopped. Pages that print a stream address are not cached.

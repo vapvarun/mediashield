@@ -45,7 +45,7 @@ All MediaShield settings live under **MediaShield > Settings**. The cards sit in
 | Watermark Color | #ffffff | Colour of the watermark text, as a hex code. |
 | Position swap interval | 30 | Seconds before the watermark moves. Minimum 1. |
 | Keep the watermark at the edges | Off | Keeps the watermark in the corners, off the centre of the video. |
-| Show MediaShield badge | Off | Small "Protected by MediaShield" label on the player, a pill in your Brand Color. Off on new installs. A site updated from an earlier version keeps its setting and sees one notice on the MediaShield screens offering the new defaults (badge off; watermark name and email, IP opt-in): **Apply new defaults** or **Keep my settings**, and the notice is gone for good. **Not now** hides it for a week. |
+| Show MediaShield badge | Off | Small "Protected by MediaShield" label on the player, a pill in your brand color. Off on new installs. A site updated from an earlier version keeps its setting and sees one notice on the MediaShield screens offering the new defaults (badge off; watermark name and email, IP opt-in): **Apply new defaults** or **Keep my settings**, and the notice is gone for good. **Not now** hides it for a week. |
 | Allowed Domains | Empty | Sites allowed to embed your videos. Separate entries with commas, spaces or new lines, in any mix. A pasted web address is reduced to its domain. Empty allows any. See [Access Control](04-access-control.md). |
 | Streams at once per member | 2 | Videos one account may watch at the same time. Minimum 1. |
 | Keep watch history forever | On | Off shows **Keep watch history for (months)** (1 to 120, starts at 12); older watch history moves out of reports. See below. |
@@ -65,7 +65,7 @@ All MediaShield settings live under **MediaShield > Settings**. The cards sit in
 | End screen | Off | Shows a message and button when the video ends. |
 | End screen message | Empty | Text of the end screen. Shown while End screen is on. |
 | End screen button URL | Empty | Where the end screen button goes. Empty hides the button. |
-| Brand Color | Unset (follows the theme) | Colour of buttons, focus outlines and the current playlist item. |
+| Brand color | Unset (follows the theme) | Colour of buttons, focus outlines and the current playlist item. |
 | Enable in-video ads | On | Master switch for ad breaks. Needs WB Ad Manager to supply ads. |
 | Pre-roll | On | One ad before the video starts. |
 | Mid-roll count | 3 | Ads spaced across the middle of the video. 0 to 10. |
