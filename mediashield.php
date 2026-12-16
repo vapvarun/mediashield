@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MediaShield
  * Plugin URI:  https://wbcomdesigns.com/mediashield
- * Description: Video protection for WordPress — dynamic watermarking, multi-platform support, engagement analytics, and milestone automation.
+ * Description: Video protection for WordPress: dynamic watermarking, multi-platform support, engagement analytics, and milestone automation.
  * Version:     1.4.5
  * Requires at least: 6.5
  * Requires PHP: 8.1
