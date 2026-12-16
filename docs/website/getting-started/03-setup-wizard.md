@@ -16,7 +16,7 @@ Every control saves as soon as you change it, so nothing is lost if you close th
 
 ## Step 2 - Where are your videos?
 
-Tick every place you host videos: YouTube, Vimeo, Wistia (paste a link, no account needed) and Upload to this site (files stay private and play through a signed link). With Pro, Bunny Stream is a choice too; in Free it is shown as a Pro tile with one link. The ticks only shape the next step (which links it asks for, and an Upload a file instead link); nothing is saved, and any supported link works later.
+Tick every place you host videos: YouTube, Vimeo, Wistia (paste a link, no account needed) and Upload to this site (files stay private and play through a signed link). With Pro, Bunny Stream is a choice too; in Free it is shown as a Pro tile with one link. The ticks only shape the next step (which links it asks for, and an **Upload a file instead** link); nothing is saved, and any supported link works later. **Upload a file instead** opens the upload screen in a new tab, so the wizard keeps its place. Upload the file there, come back to the wizard tab, and it picks up the video you just added.
 
 ## Step 3 - Protect your first video (optional)
 

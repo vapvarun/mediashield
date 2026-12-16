@@ -9,7 +9,7 @@ A player that fits phones and themes, a sharper watermark, cleaner admin screens
 - **A player that fits phones.** Held sideways, the player stays inside the visible screen with its controls in reach, and fullscreen uses the visible area. On iPhone, where a browser cannot put a single element in fullscreen, the player fills the window instead. See [Customise the Player](12-customise-the-player.md).
 - **Fullscreen fills the screen for YouTube.** Some themes, Reign among them, size YouTube frames themselves; the video no longer sits in a strip at the top of the screen in fullscreen.
 - **A sharp watermark.** The watermark is drawn for the screen's pixel density, so it no longer blurs on phones and high-density laptops, and a long watermark text wraps inside the player. See [Watermarks](01-watermarks.md).
-- **Login and no-access messages fit a phone,** down to a 320px screen, and the **Log in** button always stays visible. A guest on a members-only video is asked to log in with an account that has access.
+- **Login and no-access messages fit a phone,** down to a 320px screen, and the **Log in** button always stays visible. The line under the login message now reads "Already a member? Log in to continue." on every video. See [Access Control](../configuration/04-access-control.md).
 - **No black strip under the player** on themes that add paragraphs after shortcodes.
 - **The mini player** keeps its close button above the player and a slim control bar on phones, and the **Resume** chip no longer covers an embed's own controls.
 - **Video ads play in their break.** With WB Ad Manager Pro 3.2.1 or later, an ad plays only in the break its **Plays in** setting allows. Settings also has a site-wide **Post-roll** switch. See [Video Ads](13-video-ads.md).

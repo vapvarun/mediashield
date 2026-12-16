@@ -23,7 +23,9 @@ You do not need to turn Require Login off for this. Every other video still asks
 Customise the overlay under Settings > Login & Access Messages:
 
 - **Login overlay text** - the message shown to visitors. Default: "Please log in to watch this video"
-- **Login button text** - the button label. Default: "Log In"
+- **Login button text** - the button label. Default: "Log in"
+
+Under the message a guest also sees one fixed line, "Already a member? Log in to continue." It is the same for every video, because a guest may already hold the role the video needs. It is not a setting; a translation can change it.
 
 ## Per-video role restriction
 

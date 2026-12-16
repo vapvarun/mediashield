@@ -43,6 +43,8 @@ Go to **MediaShield > Viewers** to see per-user watch activity. (This section wa
 
 The list shows every user who has watched at least one video, with videos watched, average completion (the average of their furthest completion on each video, the same per-video figure the member sees in My Videos), and last active time, and a search box for name or email.
 
+A member whose account was deleted keeps their watch history and shows as **Deleted member** here, on the Dashboard, in Milestones and in exports; a logged-out viewer shows as **Guest**.
+
 Click a viewer to see their watch history: every video they have started, their progress, and when they last watched it. The detail view covers their 100 most recent sessions.
 
 This is the page to open when a learner says their progress did not register. If their video is set to Basic or None, nothing was ever recorded, and that is the answer.
