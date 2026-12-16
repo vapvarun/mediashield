@@ -851,6 +851,11 @@
 	color: var( --ms-palette-wp-gray-60 );
 }
 
+.ms-playlists__status {
+	margin-inline-start: var( --ms-space-2 );
+	vertical-align: middle;
+}
+
 .mediashield-badge--muted {
 	background: var( --ms-color-border-light );
 	color: var( --ms-palette-gray-400 );
@@ -1305,24 +1310,28 @@
 	flex-direction: column-reverse;
 	align-items: center;
 	gap: var( --ms-space-2 );
-	max-width: min( 600px, calc( 100vw - var( --ms-space-4 ) * 2 ) );
-	/* A width of its own: sized by its content, a long message became a
-	   narrow seven-line column (Basecamp 10545260577). */
+	/* A lane of its own: sized by content against left: 50%, a long message
+	   became a narrow seven-line column (Basecamp 10545260577). Each snackbar
+	   inside sizes to its message (below), so "Added." is not a 520px bar
+	   (Basecamp 10598152220). */
 	width: min( 520px, calc( 100vw - var( --ms-space-4 ) * 2 ) );
 	pointer-events: none;
 }
 
 .mediashield-toast .components-snackbar {
-	width: 100%;
+	width: max-content;
+	max-width: 100%;
+	margin-inline: auto;
 	box-sizing: border-box;
 }
 
 .mediashield-toast .components-snackbar-list,
 .mediashield-toast .components-snackbar {
-	/* SnackbarList may apply its own top offset — neutralise so flex layout
-	   from the bottom anchor stays in control. */
+	/* SnackbarList may apply its own top offset: neutralise so flex layout
+	   from the bottom anchor stays in control. Inline margin stays auto to
+	   centre a short snackbar. */
 	pointer-events: auto;
-	margin: 0;
+	margin-block: 0;
 }
 
 .mediashield-toast .components-snackbar {
