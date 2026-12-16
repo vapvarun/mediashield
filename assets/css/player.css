@@ -455,6 +455,14 @@ iframe.ms-player-target {
 	margin: 0;
 }
 
+/* The overlay is player chrome, not post text: a theme's prose rules
+   (Reign's .entry-content p is 1.6 at specificity 0,4,1) must not size its
+   lines, or the phone layout below overflows the player. */
+.ms-login-message p,
+.ms-error-message p {
+	line-height: inherit !important;
+}
+
 /* The lock and the title of what is behind the wall (UX test MSUX-07). */
 .ms-login-lock {
 	display: inline-flex;
@@ -1520,11 +1528,20 @@ video.ms-playlist-item-thumb {
 	.ms-login-message,
 	.ms-error-message {
 		padding: var(--ms-space-3);
-		line-height: 1.4;
+		line-height: 1.3;
 	}
 
 	.ms-login-message .ms-login-title {
 		margin-block-end: var(--ms-space-1);
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+	}
+
+	.ms-login-message .ms-login-sub {
+		margin-block-start: var(--ms-space-1);
 	}
 
 	.ms-login-lock svg {
