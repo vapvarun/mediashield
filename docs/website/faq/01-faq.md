@@ -68,7 +68,7 @@ When a viewer opens browser developer tools while watching, MediaShield detects 
 
 **Can I disable protection for a specific video?**
 
-Yes. Set that video's Protection Level to "None". It then plays with no gate, no watermark, and no session tracking, while every other video keeps its settings. Bear in mind that "Basic" also skips the watermark and records nothing - if you want analytics, use Standard or Strict.
+Yes. Set that video's Protection level to "None". It then plays with no gate, no watermark, and no session tracking, while every other video keeps its settings. Bear in mind that "Basic" also skips the watermark and records nothing - if you want analytics, use Standard or Strict.
 
 **If I delete a video in MediaShield, is it deleted from Bunny, Vimeo, YouTube or Wistia?**
 

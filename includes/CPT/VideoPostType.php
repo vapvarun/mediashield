@@ -470,7 +470,7 @@ class VideoPostType {
 				</tr>
 				<?php endif; ?>
 				<tr id="ms-detected-platform-row" <?php echo ( $platform && '' === $held ) ? '' : 'style="display:none;"'; ?>>
-					<th><?php esc_html_e( 'Detected Platform', 'mediashield' ); ?></th>
+					<th><?php esc_html_e( 'Detected platform', 'mediashield' ); ?></th>
 					<td>
 						<strong id="ms-detected-platform-label"><?php echo esc_html( \MediaShield\Support\Platforms::label( $platform, false ) ); ?></strong>
 						<input type="hidden" id="ms-platform" name="_ms_platform" value="<?php echo esc_attr( $platform ); ?>" />
@@ -577,7 +577,7 @@ class VideoPostType {
 		?>
 		<table class="form-table" role="presentation">
 			<tr>
-				<th><label for="ms-protection-level"><?php esc_html_e( 'Protection Level', 'mediashield' ); ?></label></th>
+				<th><label for="ms-protection-level"><?php esc_html_e( 'Protection level', 'mediashield' ); ?></label></th>
 				<td>
 					<select id="ms-protection-level" name="_ms_protection_level" aria-describedby="ms-protection-summary">
 						<?php foreach ( $levels as $value => $label ) : ?>
@@ -832,7 +832,7 @@ class VideoPostType {
 			</tbody>
 		</table>
 		<p class="description">
-			<?php esc_html_e( 'The tag goes on the member, for your CRM, LMS or automation rules, and shows on their page under MediaShield > Viewers. It is not a video tag: the Tags box above and MediaShield > Tags are for organising your videos.', 'mediashield' ); ?>
+			<?php esc_html_e( 'The tag goes on the member, for your CRM, LMS or automation rules, and shows on their page under MediaShield > Viewers. It is not a video tag: the Tags box above and MediaShield > Tags are for organizing your videos.', 'mediashield' ); ?>
 		</p>
 		<?php
 	}

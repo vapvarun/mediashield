@@ -18,7 +18,7 @@ Fill in the fields:
 
 **Duration** - Length in seconds. Used to sanity-check watch progress. Leave 0 if you don't know it: a Vimeo or Wistia video fills it from the platform when saved (a Bunny Stream video too, with Pro), and other videos use the length viewers' players report. A Duration you type is always used. When a lesson completes by watching the video (a watch %) and no length is stored, the edit screen and the Videos list say "Add this video's length so the watch rule can't be skipped.": type the length in seconds here.
 
-**Protection Level** - Pick the level for this video, or leave it on **Site default**. The line under the menu says what the chosen level does, in the same words as Settings.
+**Protection level** - Pick the level for this video, or leave it on **Site default**. The line under the menu says what the chosen level does, in the same words as Settings.
 
 - **None** - No extra protection: no watermark, no session tracking. The site-wide Require Login setting still applies, so guests are asked to log in while it is on.
 - **Basic** - Login gate and right-click blocking. No watermark, and no session tracking or milestones for this video.

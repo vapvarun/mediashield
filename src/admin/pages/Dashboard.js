@@ -85,8 +85,8 @@ const ProtectionCard = ( { protection } ) => {
 			value: sprintf( __( '%1$d of %2$d', 'mediashield' ), protection.protected, protection.total ),
 		},
 		{
-			label: __( 'Blocked attempts', 'mediashield' ),
-			note: __( 'Times a viewer opened developer tools on a Strict video and it paused.', 'mediashield' ),
+			label: __( 'Developer tools opened', 'mediashield' ),
+			note: __( 'Times a viewer opened developer tools on a protected video. A Strict video pauses when this happens.', 'mediashield' ),
 			value: null === protection.blocked ? null : String( protection.blocked ),
 		},
 		{

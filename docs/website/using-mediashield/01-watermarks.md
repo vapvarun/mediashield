@@ -51,8 +51,8 @@ The watermark is entirely client-side. No video re-encoding is required. It does
 The watermark renders on videos at **Standard** or **Strict** protection level only. It does not appear at None or Basic, because those levels never start a watch session, and the watermark is drawn once the session hands the player the viewer's details.
 
 To see the watermark:
-- Settings > General > Default Protection Level set to Standard or higher, OR
-- The individual video's Protection Level set to Standard or higher
+- Settings > General > Default Protection level set to Standard or higher, OR
+- The individual video's Protection level set to Standard or higher
 
 ## What viewers see
 

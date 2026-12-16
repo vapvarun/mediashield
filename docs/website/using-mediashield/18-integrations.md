@@ -38,7 +38,7 @@ To use a host in Free:
 
 1. Go to **MediaShield > Videos > Add New Video**.
 2. Paste the video's address into **Video URL**.
-3. Check that **Detected Platform** names your host.
+3. Check that **Detected platform** names your host.
 4. Add a title and click **Publish**.
 
 To use a host in Pro, connect the account once under **MediaShield > Platforms**, then browse and import in bulk. The fields each host asks for are listed in [Connect a Video Platform](https://wpmediashield.com/docs/pro/features/01-platform-connections/).

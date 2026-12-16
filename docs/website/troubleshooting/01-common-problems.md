@@ -38,7 +38,7 @@ That message is new in 1.3.0. Before then, a video whose source URL served somet
 
 The usual cause is a source URL that is not the video. The classic case is a **Bunny Stream dashboard URL** - the address in your browser's URL bar while looking at a video in Bunny. Older versions did not recognise those, silently saved them as "self-hosted", and pointed a `<video>` element at a page of HTML.
 
-1. Open the video and check the Detected Platform line under the URL field. MediaShield now tells you when it could not read a platform out of a URL, and refuses to pretend a dashboard link is a video file.
+1. Open the video and check the Detected platform line under the URL field. MediaShield now tells you when it could not read a platform out of a URL, and refuses to pretend a dashboard link is a video file.
 
 2. Fix an affected video by pasting its embed URL, or the URL of the video itself from Bunny Stream.
 

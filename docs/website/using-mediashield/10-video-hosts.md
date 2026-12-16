@@ -17,7 +17,7 @@ You keep the host you already pay for and its delivery, and still get MediaShiel
 
 1. Go to **MediaShield > Videos > Add New Video**.
 2. Paste the address into **Video URL**.
-3. Look at **Detected Platform** under the field. It must name your host.
+3. Look at **Detected platform** under the field. It must name your host.
 4. Add a title and click **Publish**.
 
 ## What each host gives you

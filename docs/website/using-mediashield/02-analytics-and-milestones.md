@@ -25,9 +25,9 @@ The date range selector at the top offers Today, Last 7 days (the default), Last
 
 A daily chart of views over the selected period. Each view sits on the day of its first play, so the days add up to the Views card.
 
-### Blocked attempts
+### Developer tools opened
 
-The number of times a viewer opened developer tools on a Strict video and it paused.
+The number of times a viewer opened developer tools on a protected video. A Strict video pauses when this happens.
 
 ### Top videos
 

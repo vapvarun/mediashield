@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T15:14:05+00:00\n"
+"POT-Creation-Date: 2026-12-16T15:23:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mediashield\n"
@@ -767,7 +767,7 @@ msgid "Uploads to: %1$s. Largest file this server accepts: %2$s."
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:473
-msgid "Detected Platform"
+msgid "Detected platform"
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:491
@@ -793,7 +793,9 @@ msgid "Add this video's length so the watch rule can't be skipped."
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:580
-msgid "Protection Level"
+#: src/admin/components/LevelPicker.js:26
+#: src/admin/pages/Settings.js:713
+msgid "Protection level"
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:599
@@ -908,7 +910,7 @@ msgid "Add the tag at %d%%"
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:835
-msgid "The tag goes on the member, for your CRM, LMS or automation rules, and shows on their page under MediaShield > Viewers. It is not a video tag: the Tags box above and MediaShield > Tags are for organising your videos."
+msgid "The tag goes on the member, for your CRM, LMS or automation rules, and shows on their page under MediaShield > Viewers. It is not a video tag: the Tags box above and MediaShield > Tags are for organizing your videos."
 msgstr ""
 
 #: includes/CPT/VideoPostType.php:856
@@ -2088,11 +2090,6 @@ msgstr ""
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: src/admin/components/LevelPicker.js:26
-#: src/admin/pages/Settings.js:713
-msgid "Protection level"
-msgstr ""
-
 #: src/admin/components/Loading.js:17
 msgid "Loading…"
 msgstr ""
@@ -2334,11 +2331,11 @@ msgid "%1$d of %2$d"
 msgstr ""
 
 #: src/admin/pages/Dashboard.js:88
-msgid "Blocked attempts"
+msgid "Developer tools opened"
 msgstr ""
 
 #: src/admin/pages/Dashboard.js:89
-msgid "Times a viewer opened developer tools on a Strict video and it paused."
+msgid "Times a viewer opened developer tools on a protected video. A Strict video pauses when this happens."
 msgstr ""
 
 #: src/admin/pages/Dashboard.js:103
