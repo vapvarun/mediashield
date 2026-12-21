@@ -15,7 +15,7 @@
 	var config = window.mediashieldConfig || {};
 
 	// A signed embed page (EmbedPage.php) has no login cookie: its token names the
-	// viewer, so the calls about this video carry it the way /stream does.
+	// viewer, so session/start carries it the way /stream does.
 	function withEmbedToken( url ) {
 		return config.embedToken ? url + ( url.indexOf( '?' ) > -1 ? '&' : '?' ) + 'ms_token=' + encodeURIComponent( config.embedToken ) : url;
 	}
@@ -383,7 +383,7 @@
 					} else {
 						refreshUrl.pathname += '/url';
 					}
-					fetch( withEmbedToken( refreshUrl.toString() ), {
+					fetch( refreshUrl.toString(), {
 						headers: { 'X-WP-Nonce': config.nonce },
 					} )
 						.then( function ( res ) { return window.mediashieldRequest.readJSON( res ); } )
@@ -486,7 +486,7 @@
 				var resumeAt   = video.currentTime;
 				var wasPlaying = ! video.paused;
 				var refreshCtx = playerEl && playerEl.dataset.msContext ? ( config.restUrl.indexOf( '?' ) > -1 ? '&' : '?' ) + 'ms_context=' + encodeURIComponent( playerEl.dataset.msContext ) : '';
-				refreshing = fetch( withEmbedToken( config.restUrl + 'stream/' + refreshVideoId + '/url' + refreshCtx ), {
+				refreshing = fetch( config.restUrl + 'stream/' + refreshVideoId + '/url' + refreshCtx, {
 					headers: { 'X-WP-Nonce': config.nonce },
 				} )
 					.then( function ( res ) { return window.mediashieldRequest.readJSON( res ); } )

@@ -50,11 +50,20 @@ class EmbedPage {
 	}
 
 	/**
-	 * Routes a page's token may speak for: the ones the player calls about the
-	 * video it shows. Heartbeat and end carry their own signed session token;
-	 * /stream/{id} reads ms_token itself (StreamController).
+	 * The one route a page's token speaks for. Heartbeat and end carry their
+	 * own signed session token; /stream/{id} reads its stream token itself.
+	 * /stream/{id}/url is left out on purpose: it mints a six-hour stream
+	 * token, which would outlive the fifteen-minute link that asked for it.
 	 */
-	private const TOKEN_ROUTES = '#^/mediashield/v1/(session/start|stream/\d+/url)$#';
+	private const TOKEN_ROUTES = '#^/mediashield/v1/session/start$#';
+
+	/**
+	 * May a token decide who is asking? Only when nobody is logged in: a
+	 * token never replaces a signed-in account. Shared by the page and REST.
+	 */
+	private static function token_may_speak(): bool {
+		return 0 === get_current_user_id();
+	}
 
 	/**
 	 * True while a REST callback runs as a token's viewer.
@@ -69,12 +78,19 @@ class EmbedPage {
 	 * config then says who is watching from the claim, and its REST calls
 	 * carry the same token.
 	 *
-	 * @param array{video_id:int,user_id:int,expires:int} $claim Verified claim.
-	 * @param string                                       $token The token it came from.
+	 * A different account logged in on this browser is never replaced: the
+	 * caller refuses the page instead (false). The same account needs nothing.
+	 *
+	 * @param array{video_id:int,user_id:int,expires:int,issued:int} $claim Verified claim.
+	 * @param string                                                  $token The token it came from.
+	 * @return bool False when another account is logged in.
 	 */
-	public static function become_viewer( array $claim, string $token ): void {
+	public static function become_viewer( array $claim, string $token ): bool {
+		if ( ! self::token_may_speak() ) {
+			return get_current_user_id() === $claim['user_id'];
+		}
 		if ( $claim['user_id'] <= 0 ) {
-			return;
+			return true;
 		}
 		// Minted for whoever REST will see (no cookie: nobody), or core's
 		// cookie check refuses every call with "Cookie check failed".
@@ -88,6 +104,7 @@ class EmbedPage {
 				return $config;
 			}
 		);
+		return true;
 	}
 
 	/**
@@ -105,13 +122,13 @@ class EmbedPage {
 	public static function rest_as_viewer( $response, $handler, $request ) {
 		unset( $handler );
 		$token = (string) $request->get_param( 'ms_token' );
-		if ( is_wp_error( $response ) || '' === $token || get_current_user_id() || ! preg_match( self::TOKEN_ROUTES, (string) $request->get_route() ) ) {
+		if ( is_wp_error( $response ) || '' === $token || ! self::token_may_speak() || ! preg_match( self::TOKEN_ROUTES, (string) $request->get_route() ) ) {
 			return $response;
 		}
 
-		$claim = EmbedLink::verify( $token );
-		if ( null === $claim || $claim['video_id'] !== (int) $request->get_param( 'video_id' ) ) {
-			return new \WP_Error( 'mediashield_embed_token_invalid', __( 'This video link has expired. Open the lesson again to get a fresh one.', 'mediashield' ), array( 'status' => 401 ) );
+		$claim = EmbedLink::viewer( $token, EmbedLink::PURPOSE_EMBED, (int) $request->get_param( 'video_id' ) );
+		if ( is_wp_error( $claim ) ) {
+			return $claim;
 		}
 
 		if ( $claim['user_id'] > 0 ) {
@@ -145,8 +162,11 @@ class EmbedPage {
 			return;
 		}
 
-		$claim = EmbedLink::verify( $token );
-		if ( null === $claim ) {
+		$claim = EmbedLink::viewer( $token, EmbedLink::PURPOSE_EMBED );
+		if ( is_wp_error( $claim ) ) {
+			if ( 'mediashield_session_ended' === $claim->get_error_code() ) {
+				self::refuse( $claim->get_error_message(), __( 'Open the lesson again to get a fresh one.', 'mediashield' ), 403 );
+			}
 			self::refuse(
 				__( 'This video link has expired.', 'mediashield' ),
 				__( 'Open the lesson again to get a fresh one.', 'mediashield' ),
@@ -167,7 +187,13 @@ class EmbedPage {
 			);
 		}
 
-		self::become_viewer( $claim, $token );
+		if ( ! self::become_viewer( $claim, $token ) ) {
+			self::refuse(
+				__( 'This video link is for another account.', 'mediashield' ),
+				__( 'Log out, or open the lesson from your own account.', 'mediashield' ),
+				403
+			);
+		}
 
 		// No admin bar. This frame is the video and nothing else: an operator
 		// watching their own course would otherwise get 32px of WordPress
@@ -250,7 +276,7 @@ class EmbedPage {
 	 * @param string $detail Optional second line.
 	 * @param int    $status HTTP status.
 	 */
-	private static function refuse( string $title, string $detail, int $status ): void {
+	private static function refuse( string $title, string $detail, int $status ): never {
 		nocache_headers();
 		status_header( $status );
 		header( 'X-Frame-Options: SAMEORIGIN' );
