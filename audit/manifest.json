@@ -1728,6 +1728,24 @@
           "line": 33,
           "priority": 0,
           "acceptedArgs": 0
+        },
+        {
+          "type": "filter",
+          "hookName": "rest_request_before_callbacks",
+          "callback": "MediaShield\\Embed\\EmbedPage::rest_as_viewer",
+          "file": "includes/Embed/EmbedPage.php",
+          "line": 48,
+          "priority": 10,
+          "acceptedArgs": 3
+        },
+        {
+          "type": "filter",
+          "hookName": "rest_request_after_callbacks",
+          "callback": "MediaShield\\Embed\\EmbedPage::rest_restore_user",
+          "file": "includes/Embed/EmbedPage.php",
+          "line": 49,
+          "priority": 10,
+          "acceptedArgs": 1
         }
       ]
     },
@@ -3128,7 +3146,8 @@
     "delta_1_4_4_free_review": "Hand delta (Free 1.4.4 ponytail review, player/sessions/spans): new filter mediashield_measure_watch( false, video_id, post_id ) fired by private Renderer::measures_watch(); data-watch-track printed only when it returns true (Pro LearnDashAdapter::measure_on_lessons answers true on sfwd-lessons/sfwd-topic). WatchedSpans::MEASURED video meta _ms_measured_duration ([user_id => reported seconds] from at most 5 members; reports over 86400 s, or over 2x the median once 3 are kept, ignored; public WatchedSpans::measured( video ) = lower median; seeded from the member's legacy d; WatchedSpans::register() deletes it on added/updated/deleted_post_meta of VideoStatus::SOURCE_KEYS); percent() reads it when _ms_duration is 0. SessionManager::heartbeat(): guests and span-less players add LEAST(30, seconds since last_heartbeat) while playing instead of a flat 30; a heartbeat with progress calls new SourceStatus::clear_if_playing(). SourceStatus::check() asks Vimeo with the stored _ms_source_url and Referer home_url(); Vimeo 403, or 404 with a hashed link, is null; report() keeps the platform's answer (yes|no|unknown) in transient ms_source_check_{id} for 600 s whatever it was, so the platform is called at most once per interval; edit_post is read before the lock, so an editor records an 'unknown' at once; a recorded video clears on 'yes'. VideoCreator::create() saves pending without publish_posts. Final check: SourceStatus::fill_duration() (save_post_mediashield_video 25, rest_after_insert_mediashield_video 20) stores Vimeo's oEmbed duration in _ms_duration when it is 0 (shared private SourceStatus::ask() with check()); Shortcode answers mediashield_shortcode_source_url through a get_post_metadata filter for that render only and no longer writes _ms_source_url per view. player-wrapper.js: YouTube _playing changes only on PLAYING and PAUSED/ENDED; tracking-only players are never held (releaseTrackingOnly() removed); the first-play poll is el._msFirstPlayWatch at 1000 ms, cleared by begin() and rebuildPlayer(). No new routes, options or tables.",
     "honest_upload_143": "1.4.3 (Basecamp 10530929713): UploadManager::upload() takes a MySQL named lock per video (or per user+file) and refuses a concurrent upload with code upload_in_progress (REST 409); /upload/init answers 413 file_too_large when the body exceeded post_max_size. Uploader localizes maxUploadBytes/uploadTarget and checks size before sending.",
     "videos_list_143": "1.4.3 (Basecamp 10530930295): REST\\VideoListController adds ms_list field + ms_platform/ms_protection args on wp/v2/mediashield-videos and POST /videos/bulk; CPT\\VideoUsage batches 'used in' per list page.",
-    "delta_1_4_5_self_audit": "1.4.5 self-audit: VideoCreator::create() re-checks LibraryFiles::recheck_in_use() at shutdown when a caller passes `replacing` (Learnomy 2.4.1 asks once, then switches its lesson). PlayerWrapper::withhold_in_content() returns early when ms_enabled is off and skips the post's own page by is_singular() + queried id (the unused $buffering flag is gone). New filter mediashield_post_shows_video( false, post_id, video_id ) answered by VideoUsage::shows() (usage index _ms_embeds['v'], else ids_in() on the content; playlists not counted); Pro's LearnDash adapter asks it. Filter mediashield_progress_context_valid( false, type, id, video_id ) documented; SessionManager::progress_context() answers once per video and context per request. No new routes, options or tables."
+    "delta_1_4_5_self_audit": "1.4.5 self-audit: VideoCreator::create() re-checks LibraryFiles::recheck_in_use() at shutdown when a caller passes `replacing` (Learnomy 2.4.1 asks once, then switches its lesson). PlayerWrapper::withhold_in_content() returns early when ms_enabled is off and skips the post's own page by is_singular() + queried id (the unused $buffering flag is gone). New filter mediashield_post_shows_video( false, post_id, video_id ) answered by VideoUsage::shows() (usage index _ms_embeds['v'], else ids_in() on the content; playlists not counted); Pro's LearnDash adapter asks it. Filter mediashield_progress_context_valid( false, type, id, video_id ) documented; SessionManager::progress_context() answers once per video and context per request. No new routes, options or tables.",
+    "delta_1_4_7_embed_token_auth": "Hand delta (Basecamp 10625802569): the signed embed page plays as the member its token names. EmbedPage::become_viewer( claim, token ) sets the current user for that page request only (it ends in exit, no cookie or session) and adds frontend config key embedToken (and a REST nonce minted before the switch, so it verifies for the cookieless caller) via mediashield_frontend_config. New consumed core filters rest_request_before_callbacks (EmbedPage::rest_as_viewer) and rest_request_after_callbacks (EmbedPage::rest_restore_user): a request with no logged-in user carrying ms_token on POST /session/start or GET /stream/{id}/url runs as the token's user when EmbedLink::verify() passes and the claim's video_id equals the request's video_id, else 401 mediashield_embed_token_invalid; the user is reset to 0 after the callbacks. can_watch() still runs in each route's own check. player-wrapper.js withEmbedToken() appends ms_token to those two calls. No new routes, options, tables, fired hooks or token format."
   },
   "abilities": {
     "file": "includes/REST/Abilities.php",

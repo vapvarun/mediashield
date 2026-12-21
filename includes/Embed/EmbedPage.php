@@ -43,6 +43,96 @@ class EmbedPage {
 		// Priority 1: ahead of anything that might redirect or 404 first. This
 		// request is not a normal page view and should never reach the theme.
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_render' ), 1 );
+
+		// The player's own calls from that page carry the token instead of a cookie.
+		add_filter( 'rest_request_before_callbacks', array( __CLASS__, 'rest_as_viewer' ), 10, 3 );
+		add_filter( 'rest_request_after_callbacks', array( __CLASS__, 'rest_restore_user' ) );
+	}
+
+	/**
+	 * Routes a page's token may speak for: the ones the player calls about the
+	 * video it shows. Heartbeat and end carry their own signed session token;
+	 * /stream/{id} reads ms_token itself (StreamController).
+	 */
+	private const TOKEN_ROUTES = '#^/mediashield/v1/(session/start|stream/\d+/url)$#';
+
+	/**
+	 * True while a REST callback runs as a token's viewer.
+	 *
+	 * @var bool
+	 */
+	private static bool $acting = false;
+
+	/**
+	 * Play as the member the link was minted for, for the rest of this page
+	 * request (it ends in exit; no cookie or session is created). The player
+	 * config then says who is watching from the claim, and its REST calls
+	 * carry the same token.
+	 *
+	 * @param array{video_id:int,user_id:int,expires:int} $claim Verified claim.
+	 * @param string                                       $token The token it came from.
+	 */
+	public static function become_viewer( array $claim, string $token ): void {
+		if ( $claim['user_id'] <= 0 ) {
+			return;
+		}
+		// Minted for whoever REST will see (no cookie: nobody), or core's
+		// cookie check refuses every call with "Cookie check failed".
+		$nonce = wp_create_nonce( 'wp_rest' );
+		wp_set_current_user( $claim['user_id'] );
+		add_filter(
+			'mediashield_frontend_config',
+			static function ( array $config ) use ( $token, $nonce ): array {
+				$config['embedToken'] = $token;
+				$config['nonce']      = $nonce;
+				return $config;
+			}
+		);
+	}
+
+	/**
+	 * Run one of TOKEN_ROUTES as the token's viewer.
+	 *
+	 * Only for a request with no logged-in user, only for the video the token
+	 * names, only until it expires. can_watch() still runs in the route's own
+	 * permission check; this only says who is asking.
+	 *
+	 * @param mixed            $response Response so far (WP_Error when params failed).
+	 * @param array            $handler  Matched handler.
+	 * @param \WP_REST_Request $request  Request.
+	 * @return mixed
+	 */
+	public static function rest_as_viewer( $response, $handler, $request ) {
+		unset( $handler );
+		$token = (string) $request->get_param( 'ms_token' );
+		if ( is_wp_error( $response ) || '' === $token || get_current_user_id() || ! preg_match( self::TOKEN_ROUTES, (string) $request->get_route() ) ) {
+			return $response;
+		}
+
+		$claim = EmbedLink::verify( $token );
+		if ( null === $claim || $claim['video_id'] !== (int) $request->get_param( 'video_id' ) ) {
+			return new \WP_Error( 'mediashield_embed_token_invalid', __( 'This video link has expired. Open the lesson again to get a fresh one.', 'mediashield' ), array( 'status' => 401 ) );
+		}
+
+		if ( $claim['user_id'] > 0 ) {
+			wp_set_current_user( $claim['user_id'] );
+			self::$acting = true;
+		}
+		return $response;
+	}
+
+	/**
+	 * Back to nobody once the route's callbacks are done.
+	 *
+	 * @param mixed $response Response.
+	 * @return mixed
+	 */
+	public static function rest_restore_user( $response ) {
+		if ( self::$acting ) {
+			self::$acting = false;
+			wp_set_current_user( 0 );
+		}
+		return $response;
 	}
 
 	/**
@@ -76,6 +166,8 @@ class EmbedPage {
 				403
 			);
 		}
+
+		self::become_viewer( $claim, $token );
 
 		// No admin bar. This frame is the video and nothing else: an operator
 		// watching their own course would otherwise get 32px of WordPress

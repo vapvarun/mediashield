@@ -14,6 +14,12 @@
 
 	var config = window.mediashieldConfig || {};
 
+	// A signed embed page (EmbedPage.php) has no login cookie: its token names the
+	// viewer, so the calls about this video carry it the way /stream does.
+	function withEmbedToken( url ) {
+		return config.embedToken ? url + ( url.indexOf( '?' ) > -1 ? '&' : '?' ) + 'ms_token=' + encodeURIComponent( config.embedToken ) : url;
+	}
+
 	// Viewer-facing text, translated in PHP (Settings::frontend_config()).
 	// The fallback covers a page cached before a key existed.
 	function t( key, fallback ) {
@@ -377,7 +383,7 @@
 					} else {
 						refreshUrl.pathname += '/url';
 					}
-					fetch( refreshUrl.toString(), {
+					fetch( withEmbedToken( refreshUrl.toString() ), {
 						headers: { 'X-WP-Nonce': config.nonce },
 					} )
 						.then( function ( res ) { return window.mediashieldRequest.readJSON( res ); } )
@@ -480,7 +486,7 @@
 				var resumeAt   = video.currentTime;
 				var wasPlaying = ! video.paused;
 				var refreshCtx = playerEl && playerEl.dataset.msContext ? ( config.restUrl.indexOf( '?' ) > -1 ? '&' : '?' ) + 'ms_context=' + encodeURIComponent( playerEl.dataset.msContext ) : '';
-				refreshing = fetch( config.restUrl + 'stream/' + refreshVideoId + '/url' + refreshCtx, {
+				refreshing = fetch( withEmbedToken( config.restUrl + 'stream/' + refreshVideoId + '/url' + refreshCtx ), {
 					headers: { 'X-WP-Nonce': config.nonce },
 				} )
 					.then( function ( res ) { return window.mediashieldRequest.readJSON( res ); } )
@@ -1722,7 +1728,7 @@
 			return;
 		}
 
-		fetch( config.restUrl + 'session/start', {
+		fetch( withEmbedToken( config.restUrl + 'session/start' ), {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': config.nonce },
 			// The page it is shown on, for a grant scoped to one page (a free
