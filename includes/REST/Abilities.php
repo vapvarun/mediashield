@@ -11,14 +11,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use MediaShield\Core\SettingsCatalog;
+use MediaShield\Core\Setup;
+use MediaShield\Demo\DemoContent;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 
 /**
- * One registry for Free and Pro. Each ability is one REST route, run in
+ * One registry for Free and Pro. Most abilities are one REST route, run in
  * process: the route's own permission check, validation and sanitizing
- * apply unchanged, and its input schema is the route's own arguments.
+ * apply unchanged, and its input schema is the route's own arguments. An
+ * ability no screen has a route for (setup, demo content) runs a function.
  * Pro adds its rows through the `mediashield_abilities` filter, so its
  * abilities exist only while Pro (and the route) is active.
  */
@@ -62,12 +66,14 @@ final class Abilities {
 	 * output: properties the answer always has; list: the answer is a list of them.
 	 * confirm: the caller must send confirm: true. fixed: input always sent, not asked of the caller.
 	 * hide: answer fields that carry a secret.
+	 * run: a function ( $input, $dry_run ) in place of a route (method and route are then ''); it answers an
+	 *      array or a WP_Error, and has its own input (properties) and required (names).
 	 *
 	 * @return array<string, array{0:string,1:string,2:string,3:string,4:array}>
 	 */
 	public static function definitions(): array {
 		$ns   = '/mediashield/v1';
-		$rows = array(
+		$rows = self::site_rows() + array(
 			// Library.
 			'mediashield/list-videos'           => array(
 				'GET',
@@ -164,6 +170,18 @@ final class Abilities {
 					'fixed'  => array( 'action' => 'restore' ),
 				),
 			),
+			'mediashield/delete-videos'         => array(
+				'POST',
+				$ns . '/videos/bulk',
+				__( 'Delete videos for good', 'mediashield' ),
+				__( 'Delete up to 100 videos that are in the trash, with their watch history. A video still on YouTube, Vimeo, Bunny or Wistia stays there.', 'mediashield' ),
+				array(
+					'is'      => 'destructive idempotent',
+					'output'  => self::props( 'done skipped', 'array' ),
+					'confirm' => true,
+					'fixed'   => array( 'action' => 'delete' ),
+				),
+			),
 			'mediashield/list-tags'             => array(
 				'GET',
 				$ns . '/tags',
@@ -228,6 +246,16 @@ final class Abilities {
 					'list'   => true,
 				),
 			),
+			'mediashield/create-playlist'       => array(
+				'POST',
+				'/wp/v2/mediashield-playlists',
+				__( 'Create a playlist', 'mediashield' ),
+				__( 'Add an empty playlist. It is a draft unless status is "publish"; add videos with add-playlist-video.', 'mediashield' ),
+				array(
+					'is'     => '',
+					'output' => self::props( 'id', 'integer' ) + self::props( 'status link' ),
+				),
+			),
 			'mediashield/list-playlist-videos'  => array(
 				'GET',
 				$ns . '/playlists/(?P<playlist_id>\d+)/items',
@@ -269,29 +297,6 @@ final class Abilities {
 					'output' => self::props( 'success', 'boolean' ),
 				),
 			),
-			'mediashield/read-settings'         => array(
-				'GET',
-				$ns . '/settings',
-				__( 'Read MediaShield settings', 'mediashield' ),
-				__( 'Default protection, watermark, sessions and lesson completion settings.', 'mediashield' ),
-				array(
-					'is'     => 'readonly idempotent',
-					'output' => array(),
-					'hide'   => array( 'ms_bunny_webhook_url' ),
-				),
-			),
-			'mediashield/update-settings'       => array(
-				'PUT',
-				$ns . '/settings',
-				__( 'Update MediaShield settings', 'mediashield' ),
-				__( 'Change default protection, watermark, sessions or lesson completion settings.', 'mediashield' ),
-				array(
-					'is'     => 'destructive idempotent',
-					'output' => array(),
-					'hide'   => array( 'ms_bunny_webhook_url' ),
-				),
-			),
-
 			// Reports.
 			'mediashield/read-analytics'        => array(
 				'GET',
@@ -367,21 +372,331 @@ final class Abilities {
 	}
 
 	/**
+	 * What the product is, its settings, its setup and its demo content: the
+	 * same abilities in every Wbcom product (Central Command Standard).
+	 *
+	 * @since 1.4.7
+	 */
+	private static function site_rows(): array {
+		$list   = static fn( array $item ): array => array(
+			'type'  => 'array',
+			'items' => $item,
+		);
+		$object = static fn( array $properties ): array => array(
+			'type'       => 'object',
+			'properties' => $properties,
+		);
+		$text   = array( 'type' => 'string' );
+		// Text first: a value that comes as text stays text until the setting's own type is known.
+		$value  = array(
+			'type'  => array( 'string', 'integer', 'number', 'boolean', 'array' ),
+			'items' => $text,
+		);
+		$counts = array(
+			'type'                 => 'object',
+			'additionalProperties' => array( 'type' => 'integer' ),
+		);
+		$maybe  = array( 'string', 'null' );
+
+		$setup_input = array();
+		$fields      = SettingsCatalog::fields();
+		foreach ( Setup::SETTINGS as $id ) {
+			$setup_input[ $id ] = array_intersect_key( $fields[ $id ], array( 'description' => 1 ) ) + SettingsCatalog::json_type( $fields[ $id ] );
+		}
+		$kinds = array();
+		foreach ( DemoContent::KINDS as $kind => list( $default, $min, $max ) ) {
+			$kinds[ $kind ] = array(
+				'type'    => 'integer',
+				'default' => $default,
+				'minimum' => $min,
+				'maximum' => $max,
+			);
+		}
+
+		return array(
+			'mediashield/describe'          => array(
+				'',
+				'',
+				__( 'Describe MediaShield', 'mediashield' ),
+				__( 'What the product is for, its version and licence state, and what can be seeded and configured.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => self::props( 'name summary version licence' ) + self::props( 'pro_active', 'boolean' ) + array(
+						'does'              => $list( $text ),
+						'needs'             => $list( $text ),
+						'demo_kinds'        => $list( $object( self::props( 'id label' ) + self::props( 'default', 'integer' ) ) ),
+						'settings_sections' => $list( $object( self::props( 'id label' ) ) ),
+					),
+					'run'    => array( __CLASS__, 'describe' ),
+				),
+			),
+			'mediashield/get-site-overview' => array(
+				'',
+				'',
+				__( 'Get site overview', 'mediashield' ),
+				__( 'How many videos, playlists, tags and views there are.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => array( 'counts' => $counts ),
+					'run'    => array( __CLASS__, 'overview' ),
+				),
+			),
+			'mediashield/get-settings'      => array(
+				'',
+				'',
+				__( 'Get settings', 'mediashield' ),
+				__( 'The settings with their value, default and choices. Search in plain words, or ask for one section.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'input'  => array(
+						'search'  => $text + array( 'description' => __( 'Words to look for, for example "watermark".', 'mediashield' ) ),
+						'section' => $text + array( 'enum' => array_keys( SettingsCatalog::sections() ) ),
+					),
+					'output' => array(
+						'settings' => $list(
+							$object(
+								self::props( 'id label description section where type' ) + array(
+									'value'   => $value,
+									'default' => $value,
+									'choices' => $list( $object( self::props( 'value label' ) ) ),
+								)
+							)
+						),
+					),
+					'run'    => static fn( array $input ): array => array( 'settings' => SettingsCatalog::read( (string) ( $input['search'] ?? '' ), (string) ( $input['section'] ?? '' ) ) ),
+				),
+			),
+			'mediashield/update-settings'   => array(
+				'',
+				'',
+				__( 'Update settings', 'mediashield' ),
+				__( 'Change settings by ID. When one value is wrong, nothing is changed. The answer has the old values, so a change can be put back.', 'mediashield' ),
+				array(
+					'is'       => 'destructive idempotent',
+					'input'    => array(
+						'settings' => array(
+							'type'                 => 'object',
+							'description'          => __( 'Setting ID => new value, with the IDs from get-settings.', 'mediashield' ),
+							'minProperties'        => 1,
+							'additionalProperties' => $value,
+						),
+					),
+					'required' => array( 'settings' ),
+					'output'   => array(
+						'changed' => $list(
+							$object(
+								self::props( 'id' ) + array(
+									'old' => $value,
+									'new' => $value,
+								)
+							)
+						),
+					),
+					'run'      => static function ( array $input, bool $dry_run ) {
+						$changed = SettingsCatalog::update( (array) $input['settings'], $dry_run );
+						return is_wp_error( $changed ) ? $changed : array( 'changed' => $changed );
+					},
+				),
+			),
+			'mediashield/get-setup-state'   => array(
+				'',
+				'',
+				__( 'Get setup state', 'mediashield' ),
+				__( 'Whether MediaShield is ready to use, step by step, with what is missing and where to fix it.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => self::props( 'complete', 'boolean' ) + array(
+						'steps' => $list( $object( self::props( 'id label where' ) + self::props( 'done required', 'boolean' ) + self::props( 'missing', $maybe ) ) ),
+					),
+					'run'    => static fn(): array => Setup::state(),
+				),
+			),
+			'mediashield/run-setup'         => array(
+				'',
+				'',
+				__( 'Run setup', 'mediashield' ),
+				__( 'Do what the setup wizard does: save its choices and mark it finished. What the owner already set is kept.', 'mediashield' ),
+				array(
+					'is'     => 'idempotent',
+					'input'  => $setup_input,
+					'output' => self::props( 'complete', 'boolean' ) + array(
+						'changes' => $list( $text ),
+						'kept'    => $list( $text ),
+					),
+					'run'    => static fn( array $input, bool $dry_run ) => Setup::run( $input, $dry_run ),
+				),
+			),
+			'mediashield/get-demo-state'    => array(
+				'',
+				'',
+				__( 'Get demo state', 'mediashield' ),
+				__( 'Whether demo content is on the site, and how much.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => self::props( 'present', 'boolean' ) + self::props( 'build_id next_step', $maybe ) + array(
+						'counts' => $counts,
+						'notes'  => $list( $text ),
+					),
+					'run'    => static fn(): array => DemoContent::state(),
+				),
+			),
+			'mediashield/seed-demo'         => array(
+				'',
+				'',
+				__( 'Add demo content', 'mediashield' ),
+				__( 'Add example videos (free films on YouTube), a playlist and views, so the reports have something to show. Sends no email. A second run adds nothing.', 'mediashield' ),
+				array(
+					'is'     => 'idempotent',
+					'input'  => array(
+						'kinds'      => array(
+							'type'                 => 'object',
+							'additionalProperties' => false,
+							'properties'           => $kinds,
+						),
+						'profile'    => array(
+							'type'                 => 'object',
+							'description'          => __( 'Passed to the wbcom_demo_content filter, which can rewrite the words.', 'mediashield' ),
+							'additionalProperties' => false,
+							'properties'           => self::props( 'business audience tone language' ),
+						),
+						'people'     => array(
+							'type'        => 'array',
+							'description' => __( 'User IDs that own the videos and watch them. Without them the videos are yours and every view is by a visitor.', 'mediashield' ),
+							'maxItems'    => 200,
+							'items'       => array( 'type' => 'integer' ),
+						),
+						'start_date' => $text + array(
+							'description' => __( 'First day of the views, YYYY-MM-DD. Default 90 days ago.', 'mediashield' ),
+							'pattern'     => '^\\d{4}-\\d{2}-\\d{2}$',
+						),
+						'step'       => $text + array( 'description' => __( 'next_step of the previous answer. This demo needs one step, so it is never set.', 'mediashield' ) ),
+					),
+					'output' => self::props( 'next_step', $maybe ) + array(
+						'created' => array(
+							'type'                 => 'object',
+							'additionalProperties' => $list( array( 'type' => 'integer' ) ),
+						),
+						'counts'  => $counts,
+						'notes'   => $list( $text ),
+					),
+					'run'    => static fn( array $input, bool $dry_run ) => DemoContent::seed( $input, $dry_run ),
+				),
+			),
+			'mediashield/remove-demo'       => array(
+				'',
+				'',
+				__( 'Remove demo content', 'mediashield' ),
+				__( 'Delete the demo videos and playlist for good, with every view of them. Your own videos stay.', 'mediashield' ),
+				array(
+					'is'      => 'destructive idempotent',
+					'confirm' => true,
+					'output'  => array(
+						'removed' => $counts,
+						'notes'   => $list( $text ),
+					),
+					'run'     => static fn( array $input, bool $dry_run ): array => DemoContent::remove( $dry_run ),
+				),
+			),
+		);
+	}
+
+	/**
+	 * What MediaShield is, for an installer or AI client that has never seen it.
+	 *
+	 * @since 1.4.7
+	 */
+	public static function describe(): array {
+		$sections = array();
+		foreach ( SettingsCatalog::sections() as $id => $label ) {
+			$sections[] = compact( 'id', 'label' );
+		}
+		$labels = array(
+			'videos'    => __( 'Videos', 'mediashield' ),
+			'playlists' => __( 'Playlists', 'mediashield' ),
+			'views'     => __( 'Views', 'mediashield' ),
+		);
+		$kinds  = array();
+		foreach ( DemoContent::KINDS as $id => $range ) {
+			$kinds[] = array(
+				'id'      => $id,
+				'label'   => $labels[ $id ],
+				'default' => $range[0],
+			);
+		}
+		/**
+		 * Filter what mediashield/describe answers.
+		 *
+		 * @since 1.4.7
+		 *
+		 * @param array $about Answer.
+		 */
+		return (array) apply_filters(
+			'mediashield_describe',
+			array(
+				'name'              => __( 'MediaShield', 'mediashield' ),
+				'summary'           => __( 'Protected videos with a watermark, access rules, playlists and watch reports.', 'mediashield' ),
+				'version'           => MEDIASHIELD_VERSION,
+				'licence'           => 'free',
+				'pro_active'        => false,
+				'does'              => array( 'learn' ),
+				'needs'             => array(),
+				'demo_kinds'        => $kinds,
+				'settings_sections' => $sections,
+			)
+		);
+	}
+
+	/**
+	 * The totals an owner asks for first.
+	 *
+	 * @since 1.4.7
+	 */
+	public static function overview(): array {
+		// Every count but the trash and the editor's own empty drafts, as the Videos list has it.
+		$posts = static fn( string $type ): int => array_sum(
+			array_diff_key(
+				(array) wp_count_posts( $type ),
+				array(
+					'trash'      => 1,
+					'auto-draft' => 1,
+					'inherit'    => 1,
+				)
+			)
+		);
+
+		/**
+		 * Filter the totals in mediashield/get-site-overview.
+		 *
+		 * @since 1.4.7
+		 *
+		 * @param array<string,int> $counts Object => total.
+		 */
+		$counts = (array) apply_filters(
+			'mediashield_site_overview',
+			array(
+				'videos'    => $posts( 'mediashield_video' ),
+				'playlists' => $posts( 'mediashield_playlist' ),
+				'tags'      => \MediaShield\Tags\TagManager::list( 1 )['total'],
+				'views'     => \MediaShield\Access\SessionManager::count_played(),
+			)
+		);
+		return array( 'counts' => $counts );
+	}
+
+	/**
 	 * Register every ability whose route is live.
 	 */
 	public static function register_abilities(): void {
 		if ( ! function_exists( 'wp_register_ability' ) ) {
 			return;
 		}
-		// shortcut: routes come from the REST server; if another plugin first reads the
-		// abilities registry inside rest_api_init, these abilities miss that one request.
 		$routes = rest_get_server()->get_routes();
 
 		foreach ( self::definitions() as $name => $def ) {
 			list( $method, $route, $label, $description, $extra ) = $def;
 			$handler = self::handler( $routes[ $route ] ?? array(), $method );
-			if ( null === $handler ) {
-				continue; // No route (feature or plugin off): no ability.
+			if ( null === $handler && empty( $extra['run'] ) && ! doing_action( 'rest_api_init' ) ) {
+				continue; // No route (feature or plugin off): no ability. While routes are still being added, permitted() decides.
 			}
 			$is       = array_fill_keys( explode( ' ', $extra['is'] ), true );
 			$readonly = isset( $is['readonly'] );
@@ -401,8 +716,11 @@ final class Abilities {
 				'label'               => $label,
 				'description'         => $description,
 				'category'            => self::CATEGORY,
-				'input_schema'        => self::input_schema( $route, (array) ( $handler['args'] ?? array() ), $extra, ! $readonly ),
-				'output_schema'       => self::output_schema( $output, ! empty( $extra['list'] ), $readonly ),
+				'ability_class'       => Ability::class,
+				'schemas'             => static fn() => array(
+					self::input_schema( $route, (array) ( self::live( $def )['args'] ?? array() ), $extra, ! $readonly ),
+					self::output_schema( $output, ! empty( $extra['list'] ), $readonly ),
+				),
 				'execute_callback'    => static fn( $input = array() ) => self::run( $def, (array) $input ),
 				'permission_callback' => static fn( $input = array() ) => current_user_can( self::CAPABILITY ) ? self::permitted( $def, (array) $input ) : false,
 				'meta'                => array(
@@ -475,17 +793,26 @@ final class Abilities {
 	}
 
 	/**
+	 * The live endpoint of a row; null when it has none.
+	 *
+	 * @param array $def Definition row.
+	 */
+	private static function live( array $def ): ?array {
+		return self::handler( rest_get_server()->get_routes()[ $def[1] ] ?? array(), $def[0] );
+	}
+
+	/**
 	 * Input schema: the route's path placeholders plus its own arguments, minus fixed input.
 	 *
 	 * @param string $route Full route pattern.
 	 * @param array  $args  The endpoint's registered args.
-	 * @param array  $extra The row's extra: fixed and confirm are read.
+	 * @param array  $extra The row's extra: fixed, confirm, input and required are read.
 	 * @param bool   $write The ability changes something.
 	 */
 	public static function input_schema( string $route, array $args, array $extra = array(), bool $write = false ): array {
 		$fixed      = $extra['fixed'] ?? array();
-		$properties = array();
-		$required   = array();
+		$properties = $extra['input'] ?? array();
+		$required   = $extra['required'] ?? array();
 		preg_match_all( '/\(\?P<([a-z_]+)>([^)]+)\)/', $route, $m, PREG_SET_ORDER );
 		foreach ( $m as $placeholder ) {
 			$properties[ $placeholder[1] ] = array( 'type' => str_contains( $placeholder[2], '\d' ) ? 'integer' : 'string' );
@@ -501,9 +828,11 @@ final class Abilities {
 					// The route takes any shape here (core's title and content take a string or { raw }).
 					unset( $properties[ $key ]['type'], $properties[ $key ]['properties'] );
 				}
+				$properties[ $key ] += array( 'type' => array( 'string', 'object' ) ); // Core warns about input without a type.
 			}
 		}
-		if ( $write && ( $args || $properties ) ) {
+		$runs = isset( $extra['run'] );
+		if ( $write && ( $runs || $args || $properties ) ) {
 			$properties['dry_run'] = array(
 				'type'        => 'boolean',
 				'description' => __( 'Only check the input. Nothing is changed.', 'mediashield' ),
@@ -517,9 +846,9 @@ final class Abilities {
 		}
 		$schema = array(
 			'type'                 => 'object',
-			// A write route that declares no args reads its whole JSON body itself (settings,
-			// milestone actions) and validates it there, so its fields pass through.
-			'additionalProperties' => $write && ! $args,
+			// A write route that declares no args reads its whole JSON body itself (milestone
+			// actions) and validates it there, so its fields pass through.
+			'additionalProperties' => $write && ! $args && ! $runs,
 		);
 		if ( $properties ) {
 			$schema['properties'] = $properties;
@@ -573,7 +902,10 @@ final class Abilities {
 	 * @return bool|WP_Error
 	 */
 	public static function permitted( array $def, array $input ) {
-		$handler = self::handler( rest_get_server()->get_routes()[ $def[1] ] ?? array(), $def[0] );
+		if ( isset( $def[4]['run'] ) ) {
+			return true; // Administrators only, checked by the caller.
+		}
+		$handler = self::live( $def );
 		if ( null === $handler ) {
 			return new WP_Error( 'mediashield_ability_unavailable', __( 'This feature is not available on this site.', 'mediashield' ), array( 'status' => 404 ) );
 		}
@@ -593,9 +925,14 @@ final class Abilities {
 	public static function run( array $def, array $input ) {
 		$extra   = $def[4];
 		$dry_run = rest_sanitize_boolean( $input['dry_run'] ?? false );
+		$confirm = $dry_run || empty( $extra['confirm'] ) || rest_sanitize_boolean( $input['confirm'] ?? false );
+		if ( isset( $extra['run'] ) && $confirm ) {
+			$data = ( $extra['run'] )( $input, $dry_run );
+			return is_wp_error( $data ) || str_contains( $extra['is'], 'readonly' ) ? $data : array( 'dry_run' => $dry_run ) + $data;
+		}
 		$request = self::request( $def, $input );
 		if ( $dry_run ) {
-			$handler = (array) self::handler( rest_get_server()->get_routes()[ $def[1] ] ?? array(), $def[0] );
+			$handler = (array) self::live( $def );
 			if ( empty( $handler['args'] ) && ! str_contains( $def[1], '(?P<' ) ) {
 				return new WP_Error( 'mediashield_no_dry_run', __( 'This ability has no dry run. Nothing was changed.', 'mediashield' ), array( 'status' => 400 ) );
 			}
@@ -606,7 +943,7 @@ final class Abilities {
 			}
 			return empty( $extra['list'] ) ? array( 'dry_run' => true ) : array();
 		}
-		if ( ! empty( $extra['confirm'] ) && ! rest_sanitize_boolean( $input['confirm'] ?? false ) ) {
+		if ( ! $confirm ) {
 			return new WP_Error( 'mediashield_confirm_required', __( 'Ask the owner, then send confirm: true.', 'mediashield' ), array( 'status' => 400 ) );
 		}
 

@@ -91,18 +91,14 @@ class SettingsController extends WP_REST_Controller {
 	}
 
 	/**
-	 * PUT /settings — update settings (supports partial updates for auto-save).
+	 * Which values cannot be saved. Nothing is saved when any is refused.
 	 *
-	 * @param WP_REST_Request $request Request object.
-	 * @return WP_REST_Response|WP_Error
+	 * @since 1.4.7
+	 *
+	 * @param array $data Setting key => value.
+	 * @return WP_Error|null
 	 */
-	public function update_settings( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$data = $request->get_json_params();
-
-		if ( empty( $data ) || ! is_array( $data ) ) {
-			return new WP_Error( 'invalid_data', __( 'No settings provided.', 'mediashield' ), array( 'status' => 400 ) );
-		}
-
+	public static function refused( array $data ): ?WP_Error {
 		// Check every known key first: a value the schema refuses (a decimal
 		// for a whole number, text for a number, out of range) answers 400
 		// with the reason, and nothing is saved. Unknown keys (not in the
@@ -146,6 +142,26 @@ class SettingsController extends WP_REST_Controller {
 					'refused' => array_keys( $refused ),
 				)
 			);
+		}
+		return null;
+	}
+
+	/**
+	 * PUT /settings — update settings (supports partial updates for auto-save).
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function update_settings( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$data = $request->get_json_params();
+
+		if ( empty( $data ) || ! is_array( $data ) ) {
+			return new WP_Error( 'invalid_data', __( 'No settings provided.', 'mediashield' ), array( 'status' => 400 ) );
+		}
+
+		$refused = self::refused( $data );
+		if ( $refused ) {
+			return $refused;
 		}
 
 		// Picking a level on the Protection card moves a site that kept its

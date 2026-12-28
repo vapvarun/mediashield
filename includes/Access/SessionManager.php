@@ -725,6 +725,17 @@ class SessionManager {
 	}
 
 	/**
+	 * How many views the site has, sessions that never played left out.
+	 *
+	 * @since 1.4.7
+	 */
+	public static function count_played(): int {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- One total, no input.
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}ms_watch_sessions WHERE " . self::played_sql() );
+	}
+
+	/**
 	 * Is a viewing of this video only measuring watch time?
 	 *
 	 * At None and Basic a viewing is opened only for a lesson's watch rule:

@@ -246,7 +246,7 @@
 						drawPoster( file, name, old );
 					}
 				} )
-				.catch( function () {} ); // Cannot tell whose it is: leave it.
+				.catch( function () {} ); // ms-silent-ok: cannot tell whose picture it is, so it stays.
 		};
 		var drawPoster = function ( file, name, old ) {
 			var src = URL.createObjectURL( file );

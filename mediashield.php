@@ -181,6 +181,7 @@ if ( file_exists( MEDIASHIELD_PATH . 'libs/package-signatures/package-signatures
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	\WP_CLI::add_command( 'mediashield scale', \MediaShield\CLI\ScaleCommand::class );
 	\WP_CLI::add_command( 'mediashield repair', \MediaShield\CLI\RepairCommand::class );
+	\WP_CLI::add_command( 'mediashield demo', array( \MediaShield\Demo\DemoContent::class, 'cli' ) );
 }
 
 /*

@@ -6,7 +6,7 @@ Change the portfolio file first, then this copy.
 ## Today
 
 MediaShield and MediaShield Pro make no AI model calls. They are ready for AI through the WordPress
-Abilities API: every member and owner outcome is an executable ability (`includes/REST/Abilities.php` in
+Abilities API: every owner outcome is an executable ability, for administrators only (`includes/REST/Abilities.php` in
 Free, one table, one loop; Pro adds its rows through the `mediashield_abilities` filter from
 `mediashield-pro/includes/REST/Abilities.php`). An AI agent on the site uses those abilities; the plugin
 does not call a model itself.

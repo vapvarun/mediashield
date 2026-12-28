@@ -169,19 +169,22 @@ Every owner outcome above is also a WordPress ability, so an AI assistant or the
 
 Each ability runs its REST route in the same request, so the route's own validation and messages apply. Run one with `POST /wp-json/wp-abilities/v1/abilities/{name}/run` and `{ "input": { ... } }`; a read uses `GET`, a destructive one `DELETE`. MediaShield Pro adds its abilities only while Pro is active.
 
-- `dry_run: true` on a write checks the input and changes nothing. An ability without checked input refuses it.
-- `trash-videos`, `delete-tag` and `end-member-sessions` need `confirm: true`. Ask the owner first.
+- `dry_run: true` on a write checks the input and changes nothing. An ability that cannot check first refuses it.
+- `trash-videos`, `delete-videos`, `delete-tag`, `end-member-sessions` and `remove-demo` need `confirm: true`. Ask the owner first.
 - Every ability says whether it only reads, overwrites or deletes, can be repeated safely, and calls a video platform.
 - To hide abilities from AI tools and REST, return false from the `mediashield_ability_public` filter (`$public`, `$name`).
 
 | Plugin | Ability | What it does |
 |---|---|---|
+| Free | `mediashield/describe`, `get-site-overview` | What MediaShield is for, its version and license, and how much is on the site |
+| Free | `mediashield/get-settings`, `update-settings` | Every setting by its id, with its label, type, choices and where it is on screen. Pro settings are included while Pro is active. When one value is refused, nothing is saved |
+| Free | `mediashield/get-setup-state`, `run-setup` | What is left to set up, and finish it |
+| Free | `mediashield/get-demo-state`, `seed-demo`, `remove-demo` | Demo films with a playlist and watch history. Removing takes only what the demo added |
 | Free | `mediashield/list-videos`, `count-videos`, `read-video`, `find-video-usage` | Read the library, a video's summary and where it is placed |
 | Free | `mediashield/add-video`, `update-video` | Add a video from its link, or change its title, protection level, required role or length |
-| Free | `mediashield/set-video-protection`, `restore-videos`, `trash-videos` | Up to 100 videos at a time |
+| Free | `mediashield/set-video-protection`, `restore-videos`, `trash-videos`, `delete-videos` | Up to 100 videos at a time. `delete-videos` takes only videos in the Trash |
 | Free | `mediashield/list-tags`, `create-tag`, `tag-video`, `untag-video`, `delete-tag` | Organise the library |
-| Free | `mediashield/list-playlists`, `list-playlist-videos`, `add-playlist-video`, `reorder-playlist`, `remove-playlist-video` | Build playlists |
-| Free | `mediashield/read-settings`, `update-settings` | Default protection, watermark, sessions and lesson completion |
+| Free | `mediashield/list-playlists`, `create-playlist`, `list-playlist-videos`, `add-playlist-video`, `reorder-playlist`, `remove-playlist-video` | Build playlists |
 | Free | `mediashield/read-analytics`, `read-video-stats`, `list-viewers`, `read-viewer`, `read-milestones` | Who watched what, and how far |
 | Free | `mediashield/end-member-sessions` | Stop every video a member is watching now |
 | Pro | `mediashield-pro/read-video-heatmap`, `read-playlist-funnel`, `read-device-breakdown`, `list-live-viewers` | Pro analytics |
@@ -189,4 +192,4 @@ Each ability runs its REST route in the same request, so the route's own validat
 | Pro | `mediashield-pro/read-milestone-actions`, `update-milestone-actions` | What happens at each watch milestone |
 | Pro | `mediashield-pro/list-platforms`, `list-uploads`, `list-{bunny,youtube,vimeo,wistia}-videos`, `import-{bunny,youtube,vimeo,wistia}-videos` | Browse and import from connected video platforms |
 
-Add your own through the `mediashield_abilities` filter: `name => [ method, full route, label, description, [ 'is' => 'readonly idempotent', 'output' => [ field => schema ], 'list' => bool, 'confirm' => bool, 'fixed' => input, 'hide' => [ field ] ] ]`. `is` takes any of `readonly`, `destructive`, `idempotent` and `open_world`. The player's own routes (sessions, stream, devtools beacon, chunked upload) are not abilities: they are called by the player, not by a person.
+Add your own through the `mediashield_abilities` filter: `name => [ method, full route, label, description, [ 'is' => 'readonly idempotent', 'output' => [ field => schema ], 'list' => bool, 'confirm' => bool, 'fixed' => input, 'hide' => [ field ] ] ]`. `is` takes any of `readonly`, `destructive`, `idempotent` and `open_world`. A row without a route gives `'run' => callable( $input, $dry_run )` with its `input` and `required` fields. Settings join `get-settings` through `mediashield_settings_catalog`; the filters `mediashield_describe` and `mediashield_site_overview` change those two answers. The player's own routes (sessions, stream, devtools beacon, chunked upload) are not abilities: they are called by the player, not by a person.

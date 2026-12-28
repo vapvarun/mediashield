@@ -1275,12 +1275,17 @@
       {
         "command": "mediashield scale",
         "file": "mediashield.php",
-        "line": 127
+        "line": 182
       },
       {
         "command": "mediashield repair",
         "file": "mediashield.php",
-        "line": 133
+        "line": 183
+      },
+      {
+        "command": "mediashield demo",
+        "file": "mediashield.php",
+        "line": 184
       }
     ],
     "dbTables": [
@@ -3155,11 +3160,20 @@
     "categories": [
       "mediashield"
     ],
-    "free_count": 27,
+    "free_count": 36,
     "pro_file": "mediashield-pro/includes/REST/Abilities.php",
     "pro_count": 19,
     "public_filter": "mediashield_ability_public",
     "test": "mediashield-pro/tests/unit/AbilitiesTest.php",
-    "note": "Administrators only (manage_options) since 1.4.7, plus the route permission_callback. Each ability runs its REST route in process; input = route args. Since 1.4.5 (Basecamp 10565224174)."
+    "class": "includes/REST/Ability.php",
+    "settings_catalog": "includes/Core/SettingsCatalog.php (filter mediashield_settings_catalog; Pro adds its settings)",
+    "setup": "includes/Core/Setup.php (shared with the setup wizard)",
+    "demo": "includes/Demo/DemoContent.php, rows in includes/DB/DemoRows.php (wp mediashield demo state|seed|remove; filter wbcom_demo_content)",
+    "filters": [
+      "mediashield_describe",
+      "mediashield_site_overview",
+      "mediashield_settings_catalog"
+    ],
+    "note": "Administrators only (manage_options) since 1.4.7, plus the route permission_callback. A row runs its REST route in process (input = route args) or its own run callable (describe, settings, setup, demo). Since 1.4.5 (Basecamp 10565224174)."
   }
 }
