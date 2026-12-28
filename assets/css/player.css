@@ -1106,6 +1106,22 @@ iframe.ms-player-target {
 		margin-block-end: calc(var(--ms-space-2) * -1);
 	}
 
+	/* The player clips what goes over its edge: keep a menu inside it. */
+	.ms-controls .ms-menu-control__menu {
+		max-height: 128px;
+		overflow-y: auto;
+	}
+
+	.ms-controls .ms-menu-control__option,
+	.ms-controls .ms-speed-option {
+		min-height: var(--ms-tap-min);
+	}
+
+	.ms-controls .ms-speed-control.is-open .ms-speed-menu {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+	}
+
 	.ms-controls__time {
 		margin-inline-end: auto;
 		font-size: var(--ms-font-size-xs);

@@ -160,6 +160,9 @@ class SelfHosted implements DriverInterface {
 			// a later restore and the old file is not stranded in our folder.
 			\MediaShield\Upload\LibraryFiles::restore( $post_id );
 
+			// The upload this one replaces; nothing could reach it any more.
+			$this->delete_owned( $post_id );
+
 			update_post_meta( $post_id, '_ms_platform', 'self' );
 			update_post_meta( $post_id, '_ms_platform_video_id', $filename );
 			update_post_meta( $post_id, '_ms_owned_file', $filename );
@@ -316,6 +319,38 @@ class SelfHosted implements DriverInterface {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Delete the file a video uploaded, unless another video, a trashed one
+	 * too, owns the same file. A video that only names a file never deletes it.
+	 *
+	 * @since 1.4.7
+	 *
+	 * @param int $post_id Video post ID.
+	 */
+	public function delete_owned( int $post_id ): void {
+		$file = (string) get_post_meta( $post_id, '_ms_owned_file', true );
+		if ( '' === $file ) {
+			return;
+		}
+
+		$sharing = get_posts(
+			array(
+				'post_type'     => 'mediashield_video',
+				'post_status'   => array_keys( get_post_stati() ), // 'any' leaves out the Trash.
+				'fields'        => 'ids',
+				'numberposts'   => 1,
+				'post__not_in'  => array( $post_id ),
+				'no_found_rows' => true,
+				'meta_key'      => '_ms_owned_file', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_value'    => $file, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+			)
+		);
+
+		if ( ! $sharing ) {
+			$this->delete( $file );
+		}
 	}
 
 	/**

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T05:52:37+00:00\n"
+"POT-Creation-Date: 2026-12-28T07:00:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mediashield\n"
@@ -416,7 +416,7 @@ msgid "Protection"
 msgstr ""
 
 #: includes/Core/SettingsCatalog.php:37
-#: includes/CPT/VideoPostType.php:604
+#: includes/CPT/VideoPostType.php:612
 #: src/admin/pages/Settings.js:167
 msgid "Who can watch"
 msgstr ""
@@ -474,7 +474,7 @@ msgid "Off: every video plays with no MediaShield protection."
 msgstr ""
 
 #: includes/Core/SettingsCatalog.php:68
-#: includes/CPT/VideoPostType.php:580
+#: includes/CPT/VideoPostType.php:588
 #: src/admin/components/LevelPicker.js:26
 #: src/admin/pages/Settings.js:713
 msgid "Protection level"
@@ -1142,412 +1142,428 @@ msgstr ""
 msgid "Pro Features"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:246
+#: includes/CPT/VideoPostType.php:248
 #: src/admin/wizard/steps/PlatformStep.js:22
 msgid "YouTube"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:247
+#: includes/CPT/VideoPostType.php:249
 #: src/admin/wizard/steps/PlatformStep.js:23
 msgid "Vimeo"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:248
+#: includes/CPT/VideoPostType.php:250
 #: src/admin/wizard/steps/PlatformStep.js:24
 msgid "Wistia"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:249
+#: includes/CPT/VideoPostType.php:251
 #: src/admin/wizard/steps/PlatformStep.js:27
 #: src/admin/wizard/steps/PlatformStep.js:61
 msgid "Bunny Stream"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:251
+#: includes/CPT/VideoPostType.php:253
 msgid "That is a Bunny collection (a folder of videos), not a single video. Open the video itself in Bunny Stream and paste that URL, or paste its embed URL."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:252
+#: includes/CPT/VideoPostType.php:254
 msgid "That looks like a Bunny dashboard link we cannot read a video ID from. Open the video in Bunny Stream and copy the URL from the address bar, or use its embed URL."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:254
+#: includes/CPT/VideoPostType.php:256
 msgid "This is a Bunny stream file from a library this site is not connected to, so it will be saved as a direct stream. That only plays if token authentication is off for the library. To use Bunny's player instead, paste the video's embed URL."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:255
+#: includes/CPT/VideoPostType.php:257
 msgid "Uploading…"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:256
+#: includes/CPT/VideoPostType.php:258
 msgid "No poster was made from the file, so set a featured image yourself:"
 msgstr ""
 
 #. translators: %s: percentage sent so far, e.g. "42%".
-#: includes/CPT/VideoPostType.php:258
+#: includes/CPT/VideoPostType.php:260
 #, php-format
 msgid "Sending to your site: %s"
 msgstr ""
 
 #. translators: %s: upload target, e.g. "Bunny Stream - Course videos".
-#: includes/CPT/VideoPostType.php:260
+#: includes/CPT/VideoPostType.php:262
 #, php-format
 msgid "Sending to %s. A large file can take a few minutes; keep this page open."
 msgstr ""
 
 #. translators: 1: size of the file, e.g. "27 MB"; 2: largest upload this server accepts, e.g. "2 MB"
-#: includes/CPT/VideoPostType.php:262
+#: includes/CPT/VideoPostType.php:264
 #: includes/REST/UploadController.php:262
 #, php-format
 msgid "This file is %1$s; your server allows %2$s."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:263
+#: includes/CPT/VideoPostType.php:265
 msgid "Upload it in Bunny, then use Browse & Import."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:264
+#: includes/CPT/VideoPostType.php:266
 msgid "Ask your host to raise the upload limit, or upload the file to your video platform and paste its URL above."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:265
+#: includes/CPT/VideoPostType.php:268
 msgid "Uploaded. Save the video to keep this file."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:266
+#: includes/CPT/VideoPostType.php:268
+msgid "Uploaded. This video now plays the new file."
+msgstr ""
+
+#: includes/CPT/VideoPostType.php:269
 msgid "Uploaded file (save the video to keep it):"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:267
+#: includes/CPT/VideoPostType.php:269
+msgid "This video now plays:"
+msgstr ""
+
+#: includes/CPT/VideoPostType.php:270
 msgid "Upload failed:"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:268
+#: includes/CPT/VideoPostType.php:271
 msgid "Upload failed: the connection dropped or the file is larger than this server accepts."
 msgstr ""
 
 #. translators: %s: platform name, e.g. YouTube.
-#: includes/CPT/VideoPostType.php:329
+#: includes/CPT/VideoPostType.php:332
 #: src/admin/pages/Videos.js:214
 #, php-format,js-format
 msgid "Unavailable at %s"
 msgstr ""
 
 #. translators: %s: platform name, e.g. YouTube.
-#: includes/CPT/VideoPostType.php:330
+#: includes/CPT/VideoPostType.php:333
 #, php-format
 msgid "%s no longer plays this video (it was removed or made private), so members cannot watch it. Paste a new link below, or make the video public again there."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:338
+#: includes/CPT/VideoPostType.php:341
 msgid "Paste a link or upload a file. The platform is read from the link."
 msgstr ""
 
 #. translators: %s: comma-separated platform names
-#: includes/CPT/VideoPostType.php:357
+#: includes/CPT/VideoPostType.php:360
 #, php-format
 msgid "Connected platforms: %s. Use Browse & Import for bulk actions."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:361
+#: includes/CPT/VideoPostType.php:364
 msgid "Manage Platforms →"
 msgstr ""
 
 #. translators: %s: link to the Platforms screen
-#: includes/CPT/VideoPostType.php:372
+#: includes/CPT/VideoPostType.php:375
 #, php-format
 msgid "YouTube, Vimeo and Wistia links play here without an account. %s only to browse your library and import videos in one step."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:373
+#: includes/CPT/VideoPostType.php:376
 msgid "Connect a platform"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:389
+#: includes/CPT/VideoPostType.php:392
 msgid "YouTube, Vimeo and Wistia links play here as they are. MediaShield Pro adds Bunny Stream: browse your Bunny library and import videos in one step."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:412
+#: includes/CPT/VideoPostType.php:415
 #: includes/Support/Platforms.php:278
 #: src/admin/pages/Videos.js:182
 msgid "Uploaded file"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:415
+#: includes/CPT/VideoPostType.php:418
 msgid "kept private, played through a signed link"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:427
+#: includes/CPT/VideoPostType.php:430
 msgid "Replace with a link"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:427
+#: includes/CPT/VideoPostType.php:430
 #: src/admin/wizard/steps/FirstVideoStep.js:179
 #: src/blocks/video/edit.js:193
 msgid "Video link"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:433
+#: includes/CPT/VideoPostType.php:436
 msgid "https://www.youtube.com/watch?v=... or https://vimeo.com/..."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:434
+#: includes/CPT/VideoPostType.php:437
 msgid "Leave empty to keep the uploaded file."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:448
+#: includes/CPT/VideoPostType.php:451
 msgid "Or upload a file"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:452
+#: includes/CPT/VideoPostType.php:455
 msgid "Upload"
 msgstr ""
 
-#. translators: 1: upload target, e.g. "Bunny Stream - Course videos"; 2: largest upload this server accepts, e.g. "64 MB".
 #: includes/CPT/VideoPostType.php:463
+msgid "The new file replaces the current one as soon as it is uploaded, and the current file is deleted. There is no undo."
+msgstr ""
+
+#: includes/CPT/VideoPostType.php:465
+msgid "The new file replaces the current link as soon as it is uploaded."
+msgstr ""
+
+#. translators: 1: upload target, e.g. "Bunny Stream - Course videos"; 2: largest upload this server accepts, e.g. "64 MB".
+#: includes/CPT/VideoPostType.php:471
 #, php-format
 msgid "Uploads to: %1$s. Largest file this server accepts: %2$s."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:473
+#: includes/CPT/VideoPostType.php:481
 msgid "Detected platform"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:491
+#: includes/CPT/VideoPostType.php:499
 msgid "Duration"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:497
+#: includes/CPT/VideoPostType.php:505
 msgid "Length in seconds. Used to validate watch progress; leave 0 if unknown."
 msgstr ""
 
 #. translators: %s: length in seconds measured by viewers' players.
-#: includes/CPT/VideoPostType.php:506
+#: includes/CPT/VideoPostType.php:514
 #, php-format
 msgid "Viewers' players measured %s second, which is used while this is 0. Type it in to fix the length."
 msgid_plural "Viewers' players measured %s seconds, which is used while this is 0. Type it in to fix the length."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/CPT/VideoPostType.php:511
+#: includes/CPT/VideoPostType.php:519
 #: src/admin/pages/Videos.js:770
 #: src/admin/pages/Videos.js:771
 msgid "Add this video's length so the watch rule can't be skipped."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:599
+#: includes/CPT/VideoPostType.php:607
 msgid "This file is on another site, so MediaShield cannot hide its address, even on Strict. The watermark, session tracking and developer-tools detection still work. To hide the address, upload the file to this site."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:612
+#: includes/CPT/VideoPostType.php:620
 msgid "Everyone the site allows (Require login is on: logged-in members)"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:613
+#: includes/CPT/VideoPostType.php:621
 msgid "Everyone the site allows (Require login is off: anyone)"
 msgstr ""
 
 #. translators: %s: a user role, e.g. Subscriber.
-#: includes/CPT/VideoPostType.php:621
+#: includes/CPT/VideoPostType.php:629
 #, php-format
 msgid "Only %s"
 msgstr ""
 
 #. translators: %s: link to the Who can watch settings.
-#: includes/CPT/VideoPostType.php:630
+#: includes/CPT/VideoPostType.php:638
 #, php-format
 msgid "Require login is set once for the whole site, under %s."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:631
+#: includes/CPT/VideoPostType.php:639
 msgid "Settings > Who can watch"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:658
+#: includes/CPT/VideoPostType.php:666
 #: src/admin/App.js:62
 #: src/admin/pages/Tags.js:149
 msgid "Tags"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:663
+#: includes/CPT/VideoPostType.php:671
 msgid "Tags on this video. Untick to remove."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:678
+#: includes/CPT/VideoPostType.php:686
 msgid "Add tags, separated by commas. Untick a tag to remove it. Saved with the video."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:730
+#: includes/CPT/VideoPostType.php:738
 msgid "Save the video first to get the embed codes."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:739
+#: includes/CPT/VideoPostType.php:747
 msgid "On a page or post"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:741
+#: includes/CPT/VideoPostType.php:749
 msgid "Add the MediaShield Video block and pick this video, or paste this video's link into the block."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:744
+#: includes/CPT/VideoPostType.php:752
 #: src/admin/pages/Videos.js:840
 msgid "Shortcode"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:747
+#: includes/CPT/VideoPostType.php:755
 msgid "Copy"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:767
+#: includes/CPT/VideoPostType.php:775
 msgid "For the Classic editor, widgets and page builders."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:798
+#: includes/CPT/VideoPostType.php:806
 msgid "When a member reaches 25%, 50%, 75% or 100% of this video, MediaShield records it. To add a tag to the member at a milestone, type the tag and tick the box."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:803
+#: includes/CPT/VideoPostType.php:811
 #: includes/Privacy/PrivacyExporter.php:338
 #: src/admin/pages/Milestones.js:137
 #: src/admin/pages/Milestones.js:165
 msgid "Milestone"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:804
+#: includes/CPT/VideoPostType.php:812
 msgid "Tag to add to the member"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:805
-#: includes/CPT/VideoPostType.php:913
+#: includes/CPT/VideoPostType.php:813
+#: includes/CPT/VideoPostType.php:921
 #: src/blocks/playlist/edit.js:86
 msgid "On"
 msgstr ""
 
 #. translators: %d: milestone percentage
-#: includes/CPT/VideoPostType.php:821
+#: includes/CPT/VideoPostType.php:829
 #, php-format
 msgid "Tag at %d%%"
 msgstr ""
 
 #. translators: %d: milestone percentage
-#: includes/CPT/VideoPostType.php:822
+#: includes/CPT/VideoPostType.php:830
 #, php-format
 msgid "e.g. watched-%d"
 msgstr ""
 
 #. translators: %d: milestone percentage
-#: includes/CPT/VideoPostType.php:827
+#: includes/CPT/VideoPostType.php:835
 #, php-format
 msgid "Add the tag at %d%%"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:835
+#: includes/CPT/VideoPostType.php:843
 msgid "The tag goes on the member, for your CRM, LMS or automation rules, and shows on their page under MediaShield > Viewers. It is not a video tag: the Tags box above and MediaShield > Tags are for organizing your videos."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:856
+#: includes/CPT/VideoPostType.php:864
 msgid "These options apply to every video source. Two exceptions for Show player controls: a Bunny embed always shows Bunny's own controls, and Vimeo hides its controls only on a paid Vimeo plan. Most browsers start a video automatically only when it is muted."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:861
+#: includes/CPT/VideoPostType.php:869
 #: src/admin/pages/Playlists.js:125
 msgid "Autoplay"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:863
+#: includes/CPT/VideoPostType.php:871
 msgid "Start playing automatically (muted in most browsers)."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:868
+#: includes/CPT/VideoPostType.php:876
 #: src/admin/pages/Playlists.js:126
 #: src/blocks/playlist/edit.js:123
 msgid "Loop"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:874
+#: includes/CPT/VideoPostType.php:882
 msgid "Start muted"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:880
+#: includes/CPT/VideoPostType.php:888
 msgid "Show player controls"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:885
+#: includes/CPT/VideoPostType.php:893
 msgid "Feature overrides"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:887
+#: includes/CPT/VideoPostType.php:895
 msgid "Change a player feature for this video only. \"Site setting\" follows Settings > Player."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:908
+#: includes/CPT/VideoPostType.php:916
 msgid "Site setting (On)"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:909
+#: includes/CPT/VideoPostType.php:917
 msgid "Site setting (Off)"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:914
+#: includes/CPT/VideoPostType.php:922
 #: src/blocks/playlist/edit.js:86
 msgid "Off"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:926
+#: includes/CPT/VideoPostType.php:934
 msgid "End screen text:"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:927
-#: includes/CPT/VideoPostType.php:932
+#: includes/CPT/VideoPostType.php:935
+#: includes/CPT/VideoPostType.php:940
 msgid "Leave blank to use the site setting"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:931
+#: includes/CPT/VideoPostType.php:939
 msgid "End screen URL:"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:952
+#: includes/CPT/VideoPostType.php:960
 msgid "Link this video to a LearnDash, Tutor LMS, or LifterLMS lesson."
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:954
+#: includes/CPT/VideoPostType.php:962
 msgid "Auto-mark lesson complete on video finish"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:955
+#: includes/CPT/VideoPostType.php:963
 msgid "Require course enrollment to watch"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:956
+#: includes/CPT/VideoPostType.php:964
 msgid "Configurable completion threshold"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:958
+#: includes/CPT/VideoPostType.php:966
 msgid "Get Pro"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:972
+#: includes/CPT/VideoPostType.php:980
 msgid "Advanced Watermark"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:972
+#: includes/CPT/VideoPostType.php:980
 msgid "7 fields (email, IP, timestamp...)"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:973
+#: includes/CPT/VideoPostType.php:981
 #: src/admin/components/Sidebar.js:34
 msgid "Heatmaps"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:973
+#: includes/CPT/VideoPostType.php:981
 msgid "See where viewers watch"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:975
+#: includes/CPT/VideoPostType.php:983
 msgid "Upgrade"
 msgstr ""
 
-#: includes/CPT/VideoPostType.php:1054
+#: includes/CPT/VideoPostType.php:1062
 msgid "The video link was not saved."
 msgstr ""
 
@@ -2452,7 +2468,7 @@ msgid "Deleted member"
 msgstr ""
 
 #: includes/Upload/Drivers/SelfHosted.php:74
-#: includes/Upload/Drivers/SelfHosted.php:301
+#: includes/Upload/Drivers/SelfHosted.php:304
 msgid "File not found."
 msgstr ""
 
@@ -2461,7 +2477,7 @@ msgid "Failed to move uploaded file."
 msgstr ""
 
 #. translators: %s: allowed formats
-#: includes/Upload/Drivers/SelfHosted.php:377
+#: includes/Upload/Drivers/SelfHosted.php:412
 #, php-format
 msgid "Invalid file type. Allowed formats: %s."
 msgstr ""

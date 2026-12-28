@@ -236,6 +236,8 @@ class VideoPostType {
 			return;
 		}
 
+		$unsaved = 'auto-draft' === get_post_status();
+
 		wp_enqueue_style( 'mediashield-admin-video', MEDIASHIELD_URL . 'assets/css/admin-video.css', array(), MEDIASHIELD_VERSION );
 		wp_enqueue_script( 'mediashield-admin-video', MEDIASHIELD_URL . 'assets/js/admin-video.js', array( 'mediashield-request' ), MEDIASHIELD_VERSION, true );
 		wp_localize_script(
@@ -262,8 +264,9 @@ class VideoPostType {
 					'tooLarge'        => __( 'This file is %1$s; your server allows %2$s.', 'mediashield' ),
 					'tooLargeBunny'   => __( 'Upload it in Bunny, then use Browse & Import.', 'mediashield' ),
 					'tooLargeOther'   => __( 'Ask your host to raise the upload limit, or upload the file to your video platform and paste its URL above.', 'mediashield' ),
-					'uploadDone'      => __( 'Uploaded. Save the video to keep this file.', 'mediashield' ),
-					'uploadedFile'    => __( 'Uploaded file (save the video to keep it):', 'mediashield' ),
+					// The upload is attached at once, so only a video never saved still needs saving.
+					'uploadDone'      => $unsaved ? __( 'Uploaded. Save the video to keep this file.', 'mediashield' ) : __( 'Uploaded. This video now plays the new file.', 'mediashield' ),
+					'uploadedFile'    => $unsaved ? __( 'Uploaded file (save the video to keep it):', 'mediashield' ) : __( 'This video now plays:', 'mediashield' ),
 					'uploadFailed'    => __( 'Upload failed:', 'mediashield' ),
 					'uploadNetwork'   => __( 'Upload failed: the connection dropped or the file is larger than this server accepts.', 'mediashield' ),
 				),
@@ -456,6 +459,11 @@ class VideoPostType {
 							<span class="ms-upload-progress__pct" id="ms-upload-pct" aria-hidden="true"></span>
 						</div>
 						<p id="ms-upload-status" class="description" role="status" aria-live="polite"></p>
+						<?php if ( '' !== $held ) : ?>
+							<p class="description"><?php esc_html_e( 'The new file replaces the current one as soon as it is uploaded, and the current file is deleted. There is no undo.', 'mediashield' ); ?></p>
+						<?php elseif ( '' !== $source ) : ?>
+							<p class="description"><?php esc_html_e( 'The new file replaces the current link as soon as it is uploaded.', 'mediashield' ); ?></p>
+						<?php endif; ?>
 						<p class="description ms-upload-target">
 							<?php
 							printf(
