@@ -24,8 +24,13 @@ use WP_REST_Response;
  */
 final class Abilities {
 
+	private const CATEGORY = 'mediashield';
+
+	/** Every ability is for the people who can open the MediaShield screens. */
+	private const CAPABILITY = 'manage_options';
+
 	/** JSON Schema keys a route argument may carry into an ability input schema. */
-	private const SCHEMA_KEYS = array( 'type', 'description', 'enum', 'default', 'minimum', 'maximum', 'minLength', 'maxLength', 'items', 'maxItems', 'properties', 'format', 'pattern', 'required' );
+	private const SCHEMA_KEYS = array( 'type', 'description', 'enum', 'default', 'minimum', 'maximum', 'minLength', 'maxLength', 'items', 'maxItems', 'properties', 'format', 'pattern' );
 
 	/**
 	 * Hook into the Abilities API (WordPress 6.9+); nothing happens on older cores.
@@ -36,87 +41,327 @@ final class Abilities {
 	}
 
 	/**
-	 * Three groups: what a member watches, the owner's library, the owner's reports.
+	 * One category; Pro's abilities use it too.
 	 */
 	public static function register_categories(): void {
-		if ( ! function_exists( 'wp_register_ability_category' ) ) {
-			return;
-		}
-		$categories = array(
-			'mediashield-viewing'   => array( __( 'Watch history', 'mediashield' ), __( 'What a member watched and where to resume.', 'mediashield' ) ),
-			'mediashield-library'   => array( __( 'Video library', 'mediashield' ), __( 'Add, protect, tag and organize protected videos and playlists.', 'mediashield' ) ),
-			'mediashield-analytics' => array( __( 'Video analytics', 'mediashield' ), __( 'Who watches what, how far, and any suspicious activity.', 'mediashield' ) ),
+		wp_register_ability_category(
+			self::CATEGORY,
+			array(
+				'label'       => __( 'MediaShield', 'mediashield' ),
+				'description' => __( 'Protected videos: the library, its settings, who watches and suspicious activity.', 'mediashield' ),
+			)
 		);
-		foreach ( $categories as $slug => $text ) {
-			wp_register_ability_category(
-				$slug,
-				array(
-					'label'       => $text[0],
-					'description' => $text[1],
-				)
-			);
-		}
 	}
 
 	/**
-	 * The outcomes. name => [ method, full route, category, label, description, extra ].
-	 * extra: 'destructive' => true for anything that deletes, revokes or removes;
-	 * 'fixed' => input the ability always sends (it is not asked of the caller).
+	 * The outcomes. name => [ method, full route, label, description, extra ].
 	 *
-	 * @return array<string, array{0:string,1:string,2:string,3:string,4:string,5?:array}>
+	 * Keys of extra:
+	 * is: any of readonly, destructive, idempotent, open_world. What it does, never guessed from the method:
+	 *     an overwrite without undo is destructive, a call to a video platform is open_world.
+	 * output: properties the answer always has; list: the answer is a list of them.
+	 * confirm: the caller must send confirm: true. fixed: input always sent, not asked of the caller.
+	 * hide: answer fields that carry a secret.
+	 *
+	 * @return array<string, array{0:string,1:string,2:string,3:string,4:array}>
 	 */
 	public static function definitions(): array {
 		$ns   = '/mediashield/v1';
 		$rows = array(
-			// Member.
-			'mediashield/list-my-videos'        => array( 'GET', $ns . '/analytics/my-videos', 'mediashield-viewing', __( 'List my videos', 'mediashield' ), __( 'Videos the current member has watched, how far, and where to resume.', 'mediashield' ) ),
-
-			// Library (editors; each route checks the video or playlist itself).
-			'mediashield/list-videos'           => array( 'GET', '/wp/v2/mediashield-videos', 'mediashield-library', __( 'List videos', 'mediashield' ), __( 'Videos in the library, searchable, one page at a time.', 'mediashield' ) ),
-			'mediashield/count-videos'          => array( 'GET', $ns . '/videos/counts', 'mediashield-library', __( 'Count videos', 'mediashield' ), __( 'How many library videos are in each status.', 'mediashield' ) ),
-			'mediashield/read-video'            => array( 'GET', $ns . '/videos/(?P<id>\d+)/summary', 'mediashield-library', __( 'Read a video', 'mediashield' ), __( 'Title, platform, length, protection and where the video is shown.', 'mediashield' ) ),
-			'mediashield/find-video-usage'      => array( 'GET', $ns . '/videos/(?P<id>\d+)/used-in', 'mediashield-library', __( 'Find where a video is used', 'mediashield' ), __( 'Posts, pages and lessons that show the video.', 'mediashield' ) ),
-			'mediashield/add-video'             => array( 'POST', '/wp/v2/mediashield-videos', 'mediashield-library', __( 'Add a video', 'mediashield' ), __( 'Add a video to the library from its link, with its protection settings.', 'mediashield' ) ),
-			'mediashield/update-video'          => array( 'POST', '/wp/v2/mediashield-videos/(?P<id>[\d]+)', 'mediashield-library', __( 'Update a video', 'mediashield' ), __( 'Change a video\'s title, protection level, required role or length.', 'mediashield' ) ),
-			'mediashield/set-video-protection'  => array( 'POST', $ns . '/videos/bulk', 'mediashield-library', __( 'Set video protection', 'mediashield' ), __( 'Set the protection level of up to 100 videos, or return them to the site default.', 'mediashield' ), array( 'fixed' => array( 'action' => 'protection' ) ) ),
+			// Library.
+			'mediashield/list-videos'           => array(
+				'GET',
+				'/wp/v2/mediashield-videos',
+				__( 'List videos', 'mediashield' ),
+				__( 'Videos in the library, searchable, one page at a time.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => self::props( 'id', 'integer' ) + self::props( 'slug status link' ) + self::props( 'title', 'object' ),
+					'list'   => true,
+				),
+			),
+			'mediashield/count-videos'          => array(
+				'GET',
+				$ns . '/videos/counts',
+				__( 'Count videos', 'mediashield' ),
+				__( 'How many library videos are in each status.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => self::props( 'all ready attention draft no_source unavailable', 'integer' ),
+				),
+			),
+			'mediashield/read-video'            => array(
+				'GET',
+				$ns . '/videos/(?P<id>\d+)/summary',
+				__( 'Read a video', 'mediashield' ),
+				__( 'Title, platform, length, protection and where the video is shown.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => self::props( 'id duration', 'integer' ) + self::props( 'title status platform protection protection_label' ) + self::props( 'used_in', 'array' ) + self::props( 'follows_default', 'boolean' ),
+				),
+			),
+			'mediashield/find-video-usage'      => array(
+				'GET',
+				$ns . '/videos/(?P<id>\d+)/used-in',
+				__( 'Find where a video is used', 'mediashield' ),
+				__( 'Posts, pages and lessons that show the video.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => self::props( 'places', 'array' ),
+				),
+			),
+			'mediashield/add-video'             => array(
+				'POST',
+				'/wp/v2/mediashield-videos',
+				__( 'Add a video', 'mediashield' ),
+				__( 'Add a video to the library from its link, with its protection settings.', 'mediashield' ),
+				array(
+					'is'     => 'open_world',
+					'output' => self::props( 'id', 'integer' ) + self::props( 'status link' ),
+				),
+			),
+			'mediashield/update-video'          => array(
+				'POST',
+				'/wp/v2/mediashield-videos/(?P<id>[\d]+)',
+				__( 'Update a video', 'mediashield' ),
+				__( 'Change a video\'s title, protection level, required role or length.', 'mediashield' ),
+				array(
+					'is'     => 'destructive idempotent',
+					'output' => self::props( 'id', 'integer' ) + self::props( 'status link' ),
+				),
+			),
+			'mediashield/set-video-protection'  => array(
+				'POST',
+				$ns . '/videos/bulk',
+				__( 'Set video protection', 'mediashield' ),
+				__( 'Set the protection level of up to 100 videos, or return them to the site default.', 'mediashield' ),
+				array(
+					'is'     => 'destructive idempotent',
+					'output' => self::props( 'done skipped', 'array' ),
+					'fixed'  => array( 'action' => 'protection' ),
+				),
+			),
 			'mediashield/trash-videos'          => array(
 				'POST',
 				$ns . '/videos/bulk',
-				'mediashield-library',
 				__( 'Move videos to the trash', 'mediashield' ),
 				__( 'Move up to 100 videos to the trash. They stop playing wherever they are placed.', 'mediashield' ),
 				array(
-					'fixed'       => array( 'action' => 'trash' ),
-					'destructive' => true,
+					'is'      => 'destructive idempotent',
+					'output'  => self::props( 'done skipped', 'array' ),
+					'confirm' => true,
+					'fixed'   => array( 'action' => 'trash' ),
 				),
 			),
-			'mediashield/restore-videos'        => array( 'POST', $ns . '/videos/bulk', 'mediashield-library', __( 'Restore videos from the trash', 'mediashield' ), __( 'Bring up to 100 trashed videos back.', 'mediashield' ), array( 'fixed' => array( 'action' => 'restore' ) ) ),
-			'mediashield/list-tags'             => array( 'GET', $ns . '/tags', 'mediashield-library', __( 'List video tags', 'mediashield' ), __( 'Tags used to organize the library.', 'mediashield' ) ),
-			'mediashield/create-tag'            => array( 'POST', $ns . '/tags', 'mediashield-library', __( 'Create a video tag', 'mediashield' ), __( 'Add a tag for organizing videos.', 'mediashield' ) ),
-			'mediashield/delete-tag'            => array( 'DELETE', $ns . '/tags/(?P<id>\d+)', 'mediashield-library', __( 'Delete a video tag', 'mediashield' ), __( 'Delete a tag and take it off every video.', 'mediashield' ) ),
-			'mediashield/tag-video'             => array( 'POST', $ns . '/videos/(?P<video_id>\d+)/tags', 'mediashield-library', __( 'Tag a video', 'mediashield' ), __( 'Put tags on a video.', 'mediashield' ) ),
-			'mediashield/untag-video'           => array( 'DELETE', $ns . '/videos/(?P<video_id>\d+)/tags/(?P<tag_id>\d+)', 'mediashield-library', __( 'Remove a tag from a video', 'mediashield' ), __( 'Take one tag off a video.', 'mediashield' ) ),
-			'mediashield/list-playlists'        => array( 'GET', '/wp/v2/mediashield-playlists', 'mediashield-library', __( 'List playlists', 'mediashield' ), __( 'Video playlists, one page at a time.', 'mediashield' ) ),
-			'mediashield/list-playlist-videos'  => array( 'GET', $ns . '/playlists/(?P<playlist_id>\d+)/items', 'mediashield-library', __( 'List a playlist\'s videos', 'mediashield' ), __( 'The videos in a playlist, in order.', 'mediashield' ) ),
-			'mediashield/add-playlist-video'    => array( 'POST', $ns . '/playlists/(?P<playlist_id>\d+)/items', 'mediashield-library', __( 'Add a video to a playlist', 'mediashield' ), __( 'Add a library video to a playlist.', 'mediashield' ) ),
-			'mediashield/remove-playlist-video' => array( 'DELETE', $ns . '/playlists/(?P<playlist_id>\d+)/items/(?P<item_id>\d+)', 'mediashield-library', __( 'Remove a video from a playlist', 'mediashield' ), __( 'Take a video out of a playlist. The video stays in the library.', 'mediashield' ) ),
-			'mediashield/reorder-playlist'      => array( 'POST', $ns . '/playlists/(?P<playlist_id>\d+)/items/reorder', 'mediashield-library', __( 'Reorder a playlist', 'mediashield' ), __( 'Set the order of a playlist\'s videos.', 'mediashield' ) ),
-			'mediashield/read-settings'         => array( 'GET', $ns . '/settings', 'mediashield-library', __( 'Read MediaShield settings', 'mediashield' ), __( 'Default protection, watermark, sessions and lesson completion settings.', 'mediashield' ) ),
-			'mediashield/update-settings'       => array( 'PUT', $ns . '/settings', 'mediashield-library', __( 'Update MediaShield settings', 'mediashield' ), __( 'Change default protection, watermark, sessions or lesson completion settings.', 'mediashield' ) ),
+			'mediashield/restore-videos'        => array(
+				'POST',
+				$ns . '/videos/bulk',
+				__( 'Restore videos from the trash', 'mediashield' ),
+				__( 'Bring up to 100 trashed videos back.', 'mediashield' ),
+				array(
+					'is'     => 'idempotent',
+					'output' => self::props( 'done skipped', 'array' ),
+					'fixed'  => array( 'action' => 'restore' ),
+				),
+			),
+			'mediashield/list-tags'             => array(
+				'GET',
+				$ns . '/tags',
+				__( 'List video tags', 'mediashield' ),
+				__( 'Tags used to organize the library.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => self::props( 'id', 'integer' ) + self::props( 'name slug description' ) + self::props( 'video_count', 'integer' ),
+					'list'   => true,
+				),
+			),
+			'mediashield/create-tag'            => array(
+				'POST',
+				$ns . '/tags',
+				__( 'Create a video tag', 'mediashield' ),
+				__( 'Add a tag for organizing videos.', 'mediashield' ),
+				array(
+					'is'     => '',
+					'output' => self::props( 'id', 'integer' ) + self::props( 'name slug description' ),
+				),
+			),
+			'mediashield/delete-tag'            => array(
+				'DELETE',
+				$ns . '/tags/(?P<id>\d+)',
+				__( 'Delete a video tag', 'mediashield' ),
+				__( 'Delete a tag and take it off every video.', 'mediashield' ),
+				array(
+					'is'      => 'destructive idempotent',
+					'output'  => self::props( 'done', 'boolean' ),
+					'confirm' => true,
+				),
+			),
+			'mediashield/tag-video'             => array(
+				'POST',
+				$ns . '/videos/(?P<video_id>\d+)/tags',
+				__( 'Tag a video', 'mediashield' ),
+				__( 'Put tags on a video.', 'mediashield' ),
+				array(
+					'is'     => '',
+					'output' => self::props( 'id', 'integer' ) + self::props( 'name slug description' ),
+					'list'   => true,
+				),
+			),
+			'mediashield/untag-video'           => array(
+				'DELETE',
+				$ns . '/videos/(?P<video_id>\d+)/tags/(?P<tag_id>\d+)',
+				__( 'Remove a tag from a video', 'mediashield' ),
+				__( 'Take one tag off a video.', 'mediashield' ),
+				array(
+					'is'     => 'destructive idempotent',
+					'output' => self::props( 'done', 'boolean' ),
+				),
+			),
+			'mediashield/list-playlists'        => array(
+				'GET',
+				'/wp/v2/mediashield-playlists',
+				__( 'List playlists', 'mediashield' ),
+				__( 'Video playlists, one page at a time.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => self::props( 'id ms_item_count', 'integer' ) + self::props( 'slug status link' ) + self::props( 'title', 'object' ),
+					'list'   => true,
+				),
+			),
+			'mediashield/list-playlist-videos'  => array(
+				'GET',
+				$ns . '/playlists/(?P<playlist_id>\d+)/items',
+				__( 'List a playlist\'s videos', 'mediashield' ),
+				__( 'The videos in a playlist, in order.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => self::props( 'item_id video_id sort_order duration', 'integer' ) + self::props( 'title status platform' ),
+					'list'   => true,
+				),
+			),
+			'mediashield/add-playlist-video'    => array(
+				'POST',
+				$ns . '/playlists/(?P<playlist_id>\d+)/items',
+				__( 'Add a video to a playlist', 'mediashield' ),
+				__( 'Add a library video to a playlist.', 'mediashield' ),
+				array(
+					'is'     => '',
+					'output' => self::props( 'item_id video_id sort_order', 'integer' ),
+				),
+			),
+			'mediashield/remove-playlist-video' => array(
+				'DELETE',
+				$ns . '/playlists/(?P<playlist_id>\d+)/items/(?P<item_id>\d+)',
+				__( 'Remove a video from a playlist', 'mediashield' ),
+				__( 'Take a video out of a playlist. The video stays in the library.', 'mediashield' ),
+				array(
+					'is'     => 'destructive idempotent',
+					'output' => self::props( 'done', 'boolean' ),
+				),
+			),
+			'mediashield/reorder-playlist'      => array(
+				'POST',
+				$ns . '/playlists/(?P<playlist_id>\d+)/items/reorder',
+				__( 'Reorder a playlist', 'mediashield' ),
+				__( 'Set the order of a playlist\'s videos.', 'mediashield' ),
+				array(
+					'is'     => 'destructive idempotent',
+					'output' => self::props( 'success', 'boolean' ),
+				),
+			),
+			'mediashield/read-settings'         => array(
+				'GET',
+				$ns . '/settings',
+				__( 'Read MediaShield settings', 'mediashield' ),
+				__( 'Default protection, watermark, sessions and lesson completion settings.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => array(),
+					'hide'   => array( 'ms_bunny_webhook_url' ),
+				),
+			),
+			'mediashield/update-settings'       => array(
+				'PUT',
+				$ns . '/settings',
+				__( 'Update MediaShield settings', 'mediashield' ),
+				__( 'Change default protection, watermark, sessions or lesson completion settings.', 'mediashield' ),
+				array(
+					'is'     => 'destructive idempotent',
+					'output' => array(),
+					'hide'   => array( 'ms_bunny_webhook_url' ),
+				),
+			),
 
-			// Reports (administrators).
-			'mediashield/read-analytics'        => array( 'GET', $ns . '/analytics/overview', 'mediashield-analytics', __( 'Read video analytics', 'mediashield' ), __( 'Views, watch time and completions across the site for a period.', 'mediashield' ) ),
-			'mediashield/read-video-stats'      => array( 'GET', $ns . '/videos/(?P<id>\d+)/stats', 'mediashield-analytics', __( 'Read a video\'s stats', 'mediashield' ), __( 'Views, watch time and completion for one video.', 'mediashield' ) ),
-			'mediashield/list-viewers'          => array( 'GET', $ns . '/analytics/users', 'mediashield-analytics', __( 'List viewers', 'mediashield' ), __( 'Members who watched videos, with their totals, one page at a time.', 'mediashield' ) ),
-			'mediashield/read-viewer'           => array( 'GET', $ns . '/analytics/users/(?P<user_id>\d+)', 'mediashield-analytics', __( 'Read a viewer\'s history', 'mediashield' ), __( 'What one member watched and how far.', 'mediashield' ) ),
-			'mediashield/read-milestones'       => array( 'GET', $ns . '/analytics/milestones', 'mediashield-analytics', __( 'Read watch milestones', 'mediashield' ), __( 'How many viewers reached 25, 50, 75 and 100 percent.', 'mediashield' ) ),
-			'mediashield/end-member-sessions'   => array( 'POST', $ns . '/session/revoke-user', 'mediashield-analytics', __( 'End a member\'s playback sessions', 'mediashield' ), __( 'Stop every video a member is watching now, for example on a shared account.', 'mediashield' ), array( 'destructive' => true ) ),
+			// Reports.
+			'mediashield/read-analytics'        => array(
+				'GET',
+				$ns . '/analytics/overview',
+				__( 'Read video analytics', 'mediashield' ),
+				__( 'Views, watch time and completions across the site for a period.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => self::props( 'total_videos total_views total_sessions active_viewers', 'integer' ) + self::props( 'avg_completion', 'number' ) + self::props( 'top_videos', 'array' ),
+				),
+			),
+			'mediashield/read-video-stats'      => array(
+				'GET',
+				$ns . '/videos/(?P<id>\d+)/stats',
+				__( 'Read a video\'s stats', 'mediashield' ),
+				__( 'Views, watch time and completion for one video.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => self::props( 'total_sessions unique_viewers total_watch_time', 'integer' ) + self::props( 'avg_completion', 'number' ) + self::props( 'last_watched', array( 'string', 'null' ) ),
+				),
+			),
+			'mediashield/list-viewers'          => array(
+				'GET',
+				$ns . '/analytics/users',
+				__( 'List viewers', 'mediashield' ),
+				__( 'Members who watched videos, with their totals, one page at a time.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => array(),
+					'list'   => true,
+				),
+			),
+			'mediashield/read-viewer'           => array(
+				'GET',
+				$ns . '/analytics/users/(?P<user_id>\d+)',
+				__( 'Read a viewer\'s history', 'mediashield' ),
+				__( 'What one member watched and how far.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => self::props( 'total total_pages videos_watched', 'integer' ) + self::props( 'user', 'object' ) + self::props( 'sessions', 'array' ),
+				),
+			),
+			'mediashield/read-milestones'       => array(
+				'GET',
+				$ns . '/analytics/milestones',
+				__( 'Read watch milestones', 'mediashield' ),
+				__( 'How many viewers reached 25, 50, 75 and 100 percent.', 'mediashield' ),
+				array(
+					'is'     => 'readonly idempotent',
+					'output' => array(),
+					'list'   => true,
+				),
+			),
+			'mediashield/end-member-sessions'   => array(
+				'POST',
+				$ns . '/session/revoke-user',
+				__( 'End a member\'s playback sessions', 'mediashield' ),
+				__( 'Stop every video a member is watching now, for example on a shared account.', 'mediashield' ),
+				array(
+					'is'      => 'destructive idempotent',
+					'output'  => self::props( 'success', 'boolean' ) + self::props( 'revoked user_id', 'integer' ),
+					'confirm' => true,
+				),
+			),
 		);
 
 		/**
 		 * Add abilities that run a MediaShield route (MediaShield Pro adds its own here).
 		 *
-		 * @param array $rows name => [ method, full route, category, label, description, extra ].
+		 * @param array $rows name => [ method, full route, label, description, extra ], see definitions().
 		 */
 		return (array) apply_filters( 'mediashield_abilities', $rows );
 	}
@@ -133,38 +378,84 @@ final class Abilities {
 		$routes = rest_get_server()->get_routes();
 
 		foreach ( self::definitions() as $name => $def ) {
-			list( $method, $route, $category, $label, $description ) = $def;
-			$extra   = (array) ( $def[5] ?? array() );
+			list( $method, $route, $label, $description, $extra ) = $def;
 			$handler = self::handler( $routes[ $route ] ?? array(), $method );
 			if ( null === $handler ) {
 				continue; // No route (feature or plugin off): no ability.
 			}
-			$readonly = 'GET' === $method;
+			$is       = array_fill_keys( explode( ' ', $extra['is'] ), true );
+			$readonly = isset( $is['readonly'] );
+			$output   = $extra['output'] + ( $readonly || ! empty( $extra['list'] ) ? array() : self::props( 'dry_run', 'boolean' ) );
 
-			wp_register_ability(
-				$name,
-				array(
-					'label'               => $label,
-					'description'         => $description,
-					'category'            => $category,
-					'input_schema'        => self::input_schema( $route, (array) ( $handler['args'] ?? array() ), (array) ( $extra['fixed'] ?? array() ), ! $readonly && 'DELETE' !== $method ),
-					// No type: some routes answer a plain true or a number.
-					'output_schema'       => array(
-						'description' => __( 'The same response body the matching REST route returns.', 'mediashield' ),
+			/**
+			 * Filter whether AI tools and the REST API can see an ability. Only administrators can run it either way.
+			 *
+			 * @since 1.4.7
+			 *
+			 * @param bool   $public Default true.
+			 * @param string $name   Ability name.
+			 */
+			$public = (bool) apply_filters( 'mediashield_ability_public', true, $name );
+
+			$args = array(
+				'label'               => $label,
+				'description'         => $description,
+				'category'            => self::CATEGORY,
+				'input_schema'        => self::input_schema( $route, (array) ( $handler['args'] ?? array() ), $extra, ! $readonly ),
+				'output_schema'       => self::output_schema( $output, ! empty( $extra['list'] ), $readonly ),
+				'execute_callback'    => static fn( $input = array() ) => self::run( $def, (array) $input ),
+				'permission_callback' => static fn( $input = array() ) => current_user_can( self::CAPABILITY ) ? self::permitted( $def, (array) $input ) : false,
+				'meta'                => array(
+					'public'       => $public,
+					'show_in_rest' => $public,
+					'annotations'  => array(
+						'readonly'    => $readonly,
+						'destructive' => isset( $is['destructive'] ),
+						'idempotent'  => isset( $is['idempotent'] ),
+						'open_world'  => isset( $is['open_world'] ),
 					),
-					'execute_callback'    => static fn( $input = array() ) => self::run( $def, (array) $input ),
-					'permission_callback' => static fn( $input = array() ) => self::permitted( $def, (array) $input ),
-					'meta'                => array(
-						'annotations'  => array(
-							'readonly'    => $readonly,
-							'destructive' => 'DELETE' === $method || ! empty( $extra['destructive'] ),
-							'idempotent'  => $readonly || 'DELETE' === $method || 'PUT' === $method,
-						),
-						'show_in_rest' => true,
-					),
-				)
+				),
 			);
+			if ( is_wp_version_compatible( '7.2' ) ) {
+				$args['required_capabilities'] = array( self::CAPABILITY );
+			}
+			wp_register_ability( $name, $args );
 		}
+	}
+
+	/**
+	 * Properties of one type: 'id title' => id, title.
+	 *
+	 * @param string          $names Names, separated by spaces.
+	 * @param string|string[] $type  JSON Schema type.
+	 * @return array<string, array>
+	 */
+	public static function props( string $names, $type = 'string' ): array {
+		return array_fill_keys( explode( ' ', $names ), array( 'type' => $type ) );
+	}
+
+	/**
+	 * Output schema. A route may answer more fields than the ones named here.
+	 *
+	 * @param array $properties Properties.
+	 * @param bool  $is_list    The answer is a list of them.
+	 * @param bool  $readonly   A read always has every property; a dry run of a write has only dry_run.
+	 */
+	private static function output_schema( array $properties, bool $is_list, bool $readonly ): array {
+		$item = array( 'type' => 'object' );
+		if ( $properties ) {
+			$item['properties'] = $properties;
+			if ( $readonly || $is_list ) {
+				$item['required'] = array_keys( $properties );
+			}
+		}
+		if ( ! $is_list ) {
+			return $item;
+		}
+		return array(
+			'type'  => 'array',
+			'items' => $item,
+		);
 	}
 
 	/**
@@ -188,26 +479,41 @@ final class Abilities {
 	 *
 	 * @param string $route Full route pattern.
 	 * @param array  $args  The endpoint's registered args.
-	 * @param array  $fixed Input the ability always sends.
-	 * @param bool   $write The route writes (POST/PUT/PATCH).
+	 * @param array  $extra The row's extra: fixed and confirm are read.
+	 * @param bool   $write The ability changes something.
 	 */
-	public static function input_schema( string $route, array $args, array $fixed = array(), bool $write = false ): array {
+	public static function input_schema( string $route, array $args, array $extra = array(), bool $write = false ): array {
+		$fixed      = $extra['fixed'] ?? array();
 		$properties = array();
+		$required   = array();
 		preg_match_all( '/\(\?P<([a-z_]+)>([^)]+)\)/', $route, $m, PREG_SET_ORDER );
 		foreach ( $m as $placeholder ) {
-			$properties[ $placeholder[1] ] = array(
-				'type'     => str_contains( $placeholder[2], '\d' ) ? 'integer' : 'string',
-				'required' => true,
-			);
+			$properties[ $placeholder[1] ] = array( 'type' => str_contains( $placeholder[2], '\d' ) ? 'integer' : 'string' );
+			$required[]                    = $placeholder[1];
 		}
 		foreach ( $args as $key => $arg ) {
 			if ( ! isset( $properties[ $key ] ) && ! isset( $fixed[ $key ] ) && is_array( $arg ) ) {
 				$properties[ $key ] = array_intersect_key( $arg, array_flip( self::SCHEMA_KEYS ) );
+				if ( ! empty( $arg['required'] ) ) {
+					$required[] = $key;
+				}
 				if ( array_key_exists( 'validate_callback', $arg ) && null === $arg['validate_callback'] ) {
 					// The route takes any shape here (core's title and content take a string or { raw }).
 					unset( $properties[ $key ]['type'], $properties[ $key ]['properties'] );
 				}
 			}
+		}
+		if ( $write && ( $args || $properties ) ) {
+			$properties['dry_run'] = array(
+				'type'        => 'boolean',
+				'description' => __( 'Only check the input. Nothing is changed.', 'mediashield' ),
+			);
+		}
+		if ( ! empty( $extra['confirm'] ) ) {
+			$properties['confirm'] = array(
+				'type'        => 'boolean',
+				'description' => __( 'Must be true. Ask the owner first.', 'mediashield' ),
+			);
 		}
 		$schema = array(
 			'type'                 => 'object',
@@ -218,7 +524,9 @@ final class Abilities {
 		if ( $properties ) {
 			$schema['properties'] = $properties;
 		}
-		if ( ! array_filter( array_column( $properties, 'required' ) ) ) {
+		if ( $required ) {
+			$schema['required'] = $required;
+		} else {
 			// Core uses this when a caller sends no input (a plain GET .../run); without it the call is refused.
 			$schema['default'] = array();
 		}
@@ -233,8 +541,9 @@ final class Abilities {
 	 */
 	private static function request( array $def, array $input ): WP_REST_Request {
 		list( $method, $route ) = $def;
-		$input                  = (array) ( $def[5]['fixed'] ?? array() ) + $input;
-		$path                   = preg_replace_callback(
+		$input                  = ( $def[4]['fixed'] ?? array() ) + $input;
+		unset( $input['dry_run'], $input['confirm'] );
+		$path    = preg_replace_callback(
 			'/\(\?P<([a-z_]+)>[^)]+\)/',
 			static function ( array $m ) use ( &$input ): string {
 				$value = (string) ( $input[ $m[1] ] ?? '' );
@@ -243,7 +552,7 @@ final class Abilities {
 			},
 			$route
 		);
-		$request                = new WP_REST_Request( $method, $path );
+		$request = new WP_REST_Request( $method, $path );
 		if ( 'GET' === $method || 'DELETE' === $method ) {
 			$request->set_query_params( $input );
 		} else {
@@ -282,8 +591,39 @@ final class Abilities {
 	 * @return mixed|WP_Error
 	 */
 	public static function run( array $def, array $input ) {
-		$response = rest_do_request( self::request( $def, $input ) );
-		return $response->is_error() ? self::response_error( $response ) : $response->get_data();
+		$extra   = $def[4];
+		$dry_run = rest_sanitize_boolean( $input['dry_run'] ?? false );
+		$request = self::request( $def, $input );
+		if ( $dry_run ) {
+			$handler = (array) self::handler( rest_get_server()->get_routes()[ $def[1] ] ?? array(), $def[0] );
+			if ( empty( $handler['args'] ) && ! str_contains( $def[1], '(?P<' ) ) {
+				return new WP_Error( 'mediashield_no_dry_run', __( 'This ability has no dry run. Nothing was changed.', 'mediashield' ), array( 'status' => 400 ) );
+			}
+			$request->set_attributes( $handler );
+			$valid = $request->has_valid_params();
+			if ( is_wp_error( $valid ) ) {
+				return $valid;
+			}
+			return empty( $extra['list'] ) ? array( 'dry_run' => true ) : array();
+		}
+		if ( ! empty( $extra['confirm'] ) && ! rest_sanitize_boolean( $input['confirm'] ?? false ) ) {
+			return new WP_Error( 'mediashield_confirm_required', __( 'Ask the owner, then send confirm: true.', 'mediashield' ), array( 'status' => 400 ) );
+		}
+
+		$response = rest_do_request( $request );
+		if ( $response->is_error() ) {
+			return self::response_error( $response );
+		}
+		$data = $response->get_data() ?? array( 'done' => true ); // A delete answers 204 without a body.
+		$data = json_decode( (string) wp_json_encode( $data ), true );
+		if ( empty( $extra['list'] ) && ! str_contains( $extra['is'], 'readonly' ) ) {
+			$data['dry_run'] = false;
+		}
+		// Each documented field with its type; some tables answer numbers as text.
+		return rest_sanitize_value_from_schema(
+			array_diff_key( $data, array_flip( $extra['hide'] ?? array() ) ),
+			self::output_schema( $extra['output'], ! empty( $extra['list'] ), true )
+		);
 	}
 
 	/**

@@ -3153,14 +3153,13 @@
     "file": "includes/REST/Abilities.php",
     "filter": "mediashield_abilities",
     "categories": [
-      "mediashield-viewing",
-      "mediashield-library",
-      "mediashield-analytics"
+      "mediashield"
     ],
-    "free_count": 28,
+    "free_count": 27,
     "pro_file": "mediashield-pro/includes/REST/Abilities.php",
     "pro_count": 19,
-    "test": "tests/abilities/test-abilities.php",
-    "note": "Each ability runs its REST route in process; permission = the route permission_callback; input = route args. Since 1.4.5 (Basecamp 10565224174)."
+    "public_filter": "mediashield_ability_public",
+    "test": "mediashield-pro/tests/unit/AbilitiesTest.php",
+    "note": "Administrators only (manage_options) since 1.4.7, plus the route permission_callback. Each ability runs its REST route in process; input = route args. Since 1.4.5 (Basecamp 10565224174)."
   }
 }

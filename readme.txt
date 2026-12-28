@@ -153,11 +153,13 @@ Yes. MediaShield is multisite-aware with per-site tables using `$wpdb->prefix`. 
 
 = 1.4.7 - January 2027 =
 
+* New      - AI assistants can manage the video library, playlists, tags and reports through the WordPress Abilities API (WordPress 6.9+), for administrators only. Deleting asks for a confirmation first.
 * Improve  - On phones the seek bar has its own row, so a tap lands where the member aims.
 * Fix      - The time beside the seek bar changes the moment a member jumps to another part, also while the stream is still loading.
 * Fix      - Replacing a video's file makes a new still picture and removes the old one. A picture you chose yourself is never replaced.
 * Fix      - The Featured image box shows the still picture right after an upload, without a reload.
 * Fix      - A signed embed link plays in an app for the member it was made for.
+* Dev      - The ability mediashield/list-my-videos is gone; members and apps use the REST route /analytics/my-videos. All abilities now share the category mediashield.
 * Compat   - Aligned with MediaShield Pro 1.4.7. Install both updates together.
 
 = 1.4.6 - December 2026 =
