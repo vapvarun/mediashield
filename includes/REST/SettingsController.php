@@ -103,53 +103,35 @@ class SettingsController extends WP_REST_Controller {
 			return new WP_Error( 'invalid_data', __( 'No settings provided.', 'mediashield' ), array( 'status' => 400 ) );
 		}
 
-		/**
-		 * Filter the settings data before saving.
-		 *
-		 * Pro hooks this to handle pro-specific fields. Pro callbacks unset
-		 * their keys from $data after persisting them so the loop below skips them.
-		 *
-		 * @since 1.0.0
-		 *
-		 * @param array $data Settings data from the request.
-		 */
-		$data = apply_filters( 'mediashield_settings_update', $data );
-
-		// Picking a level on the Protection card moves a site that kept its
-		// pre-1.4.4 site-wide switches onto the levels: the switches go, and
-		// source hiding and developer-tools detection are Strict's from now
-		// on (Protection::legacy_switches()).
-		if ( isset( $data['ms_default_protection'] ) && null !== Settings::sanitize( 'ms_default_protection', $data['ms_default_protection'] ) ) {
-			foreach ( \MediaShield\Player\Protection::LEGACY_SWITCHES as $switch ) {
-				delete_option( $switch );
-			}
-			delete_option( \MediaShield\Player\Protection::SWITCHES_KEPT );
-			unset( $data['ms_hide_source'], $data['ms_detect_devtools'], $data['ms_pause_on_devtools'] );
-		}
-
 		// Check every known key first: a value the schema refuses (a decimal
 		// for a whole number, text for a number, out of range) answers 400
 		// with the reason, and nothing is saved. Unknown keys (not in the
 		// schema and not consumed by Pro) are ignored.
 		$schema   = Settings::schema();
-		$save     = array();
 		$refused  = array();
 		foreach ( $data as $key => $value ) {
 			$key = (string) $key;
 			if ( ! isset( $schema[ $key ] ) ) {
 				continue;
 			}
-			$sanitized = Settings::sanitize( $key, $value );
-			if ( null === $sanitized ) {
+			if ( null === Settings::sanitize( $key, $value ) ) {
 				$refused[ $key ] = match ( $schema[ $key ]['type'] ) {
 					'integer' => __( 'needs a whole number in the allowed range', 'mediashield' ),
 					'float'   => __( 'needs a number in the allowed range', 'mediashield' ),
 					default   => __( 'has a value that is not allowed', 'mediashield' ),
 				};
-				continue;
 			}
-			$save[ $key ] = $sanitized;
 		}
+
+		/**
+		 * Refuse values of settings that are not in the free schema. Nothing is saved when any is refused.
+		 *
+		 * @since 1.4.7
+		 *
+		 * @param array<string,string> $refused Setting key => reason, such as "has a value that is not allowed".
+		 * @param array                $data    Settings data from the request.
+		 */
+		$refused = (array) apply_filters( 'mediashield_settings_refused', $refused, $data );
 
 		if ( $refused ) {
 			return new WP_Error(
@@ -166,8 +148,35 @@ class SettingsController extends WP_REST_Controller {
 			);
 		}
 
-		foreach ( $save as $key => $sanitized ) {
-			update_option( $key, $sanitized );
+		// Picking a level on the Protection card moves a site that kept its
+		// pre-1.4.4 site-wide switches onto the levels: the switches go, and
+		// source hiding and developer-tools detection are Strict's from now
+		// on (Protection::legacy_switches()).
+		if ( isset( $data['ms_default_protection'] ) ) {
+			foreach ( \MediaShield\Player\Protection::LEGACY_SWITCHES as $switch ) {
+				delete_option( $switch );
+			}
+			delete_option( \MediaShield\Player\Protection::SWITCHES_KEPT );
+			unset( $data['ms_hide_source'], $data['ms_detect_devtools'], $data['ms_pause_on_devtools'] );
+		}
+
+		/**
+		 * Filter the settings data before saving.
+		 *
+		 * Runs only when no value was refused. Pro hooks this to handle pro-specific fields. Pro callbacks unset
+		 * their keys from $data after persisting them so the loop below skips them.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param array $data Settings data from the request.
+		 */
+		$data = apply_filters( 'mediashield_settings_update', $data );
+
+		foreach ( $data as $key => $value ) {
+			$sanitized = Settings::sanitize( (string) $key, $value );
+			if ( null !== $sanitized ) {
+				update_option( $key, $sanitized );
+			}
 		}
 
 		// Return updated settings.
