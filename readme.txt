@@ -4,7 +4,7 @@ Tags: video protection, watermark, video analytics, video player, video security
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.4.6
+Stable tag: 1.4.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -150,6 +150,15 @@ Yes. MediaShield is multisite-aware with per-site tables using `$wpdb->prefix`. 
 6. Session tracking with concurrent stream management
 
 == Changelog ==
+
+= 1.4.7 - January 2027 =
+
+* Improve  - On phones the seek bar has its own row, so a tap lands where the member aims.
+* Fix      - The time beside the seek bar changes the moment a member jumps to another part, also while the stream is still loading.
+* Fix      - Replacing a video's file makes a new still picture and removes the old one. A picture you chose yourself is never replaced.
+* Fix      - The Featured image box shows the still picture right after an upload, without a reload.
+* Fix      - A signed embed link plays in an app for the member it was made for.
+* Compat   - Aligned with MediaShield Pro 1.4.7. Install both updates together.
 
 = 1.4.6 - December 2026 =
 

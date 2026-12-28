@@ -218,12 +218,37 @@
 		// short clip), drawn from the file still in the browser and saved as
 		// the video's featured image, unless the owner set one (MSUX-11).
 		// Best effort: any failure leaves the video without a poster.
+		var root = String( data.restUrl || '/wp-json/mediashield/v1/' ).replace( /mediashield\/v1\/?$/, '' );
+		var posterId = function () {
+			var thumb = document.getElementById( '_thumbnail_id' ); // Core redraws the box, so look it up each time.
+			return thumb ? Math.max( 0, parseInt( thumb.value, 10 ) || 0 ) : 0;
+		};
+		var api = function ( path, options ) {
+			options.credentials = 'same-origin';
+			options.headers = Object.assign( { 'X-WP-Nonce': data.nonce || '' }, options.headers );
+			return fetch( root + path, options ).then( function ( r ) {
+				return window.mediashieldRequest.readJSON( r );
+			} );
+		};
 		var capturePoster = function ( file, name ) {
-			var thumb = document.getElementById( '_thumbnail_id' );
-			if ( ( thumb && parseInt( thumb.value, 10 ) > 0 ) || ! window.URL || ! window.fetch || ! data.postId ) {
+			if ( ! window.URL || ! window.fetch || ! data.postId ) {
 				return;
 			}
-			var root = String( data.restUrl || '/wp-json/mediashield/v1/' ).replace( /mediashield\/v1\/?$/, '' );
+			var old = posterId();
+			if ( ! old ) {
+				drawPoster( file, name, 0 );
+				return;
+			}
+			// Only the picture MediaShield made for this video makes way for the new file's.
+			api( 'wp/v2/media/' + old, { method: 'GET' } )
+				.then( function ( media ) {
+					if ( media && media.meta && media.meta._ms_platform_poster && Number( media.post ) === Number( data.postId ) ) {
+						drawPoster( file, name, old );
+					}
+				} )
+				.catch( function () {} ); // Cannot tell whose it is: leave it.
+		};
+		var drawPoster = function ( file, name, old ) {
 			var src = URL.createObjectURL( file );
 			var video = document.createElement( 'video' );
 			video.muted = true;
@@ -257,25 +282,28 @@
 					body.append( 'post', String( data.postId ) );
 					// MediaShield made this poster, so it goes when the video is deleted.
 					body.append( 'meta[_ms_platform_poster]', '1' );
-					fetch( root + 'wp/v2/media', { method: 'POST', credentials: 'same-origin', headers: { 'X-WP-Nonce': data.nonce || '' }, body: body } )
-						.then( function ( r ) {
-							return window.mediashieldRequest.readJSON( r );
-						} )
+					api( 'wp/v2/media', { method: 'POST', body: body } )
 						.then( function ( media ) {
 							if ( ! media || ! media.id ) {
 								return;
 							}
+							// The owner picked or removed a picture meanwhile: theirs stands.
+							if ( posterId() !== old ) {
+								return api( 'wp/v2/media/' + media.id + '?force=true', { method: 'DELETE' } );
+							}
 							// The edit form posts _thumbnail_id on save; keep it in step.
+							var thumb = document.getElementById( '_thumbnail_id' );
 							if ( thumb ) {
 								thumb.value = String( media.id );
 							}
-							return fetch( root + 'wp/v2/mediashield-videos/' + data.postId, {
+							// Core's own redraw of the Featured image box.
+							if ( window.wp && window.wp.media && window.wp.media.featuredImage ) {
+								window.wp.media.featuredImage.set( media.id );
+							}
+							return api( 'wp/v2/mediashield-videos/' + data.postId, {
 								method: 'POST',
-								credentials: 'same-origin',
-								headers: { 'X-WP-Nonce': data.nonce || '', 'Content-Type': 'application/json' },
+								headers: { 'Content-Type': 'application/json' },
 								body: JSON.stringify( { featured_media: media.id } ),
-							} ).then( function ( r ) {
-								return window.mediashieldRequest.readJSON( r );
 							} );
 						} )
 						.catch( function ( err ) {

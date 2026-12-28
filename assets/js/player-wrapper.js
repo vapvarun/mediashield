@@ -1255,7 +1255,8 @@
 		[ 'play', 'pause', 'ended' ].forEach( function ( ev ) {
 			video.addEventListener( ev, function () { sync(); wake(); } );
 		} );
-		[ 'timeupdate', 'durationchange', 'seeked' ].forEach( function ( ev ) {
+		// 'seeking' fires at once; the others wait for a stream to load the new part.
+		[ 'timeupdate', 'durationchange', 'seeking', 'seeked' ].forEach( function ( ev ) {
 			video.addEventListener( ev, syncTime );
 		} );
 		video.addEventListener( 'volumechange', syncMute );

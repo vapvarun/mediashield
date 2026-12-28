@@ -1,6 +1,6 @@
 {
     "name": "mediashield",
-    "version": "1.4.6",
+    "version": "1.4.7",
     "description": "Video protection for WordPress",
     "scripts": {
         "build": "wp-scripts build",

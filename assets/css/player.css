@@ -1093,16 +1093,26 @@ iframe.ms-player-target {
 		font-size: var(--ms-font-size-xs);
 	}
 
+	/* The seek bar has its own row: beside the buttons only 58px was left. */
 	.ms-controls {
+		flex-wrap: wrap;
 		gap: 0;
-		padding-inline: var(--ms-space-1);
+		padding: var(--ms-space-2) var(--ms-space-1) var(--ms-space-1);
+	}
+
+	.ms-controls__seek {
+		order: -1;
+		flex-basis: 100%;
+		margin-block-end: calc(var(--ms-space-2) * -1);
 	}
 
 	.ms-controls__time {
+		margin-inline-end: auto;
 		font-size: var(--ms-font-size-xs);
 	}
 
 	.ms-bigplay {
+		bottom: 56px; /* Centred above the two-row bar. */
 		width: 52px;
 		height: 52px;
 	}
@@ -1140,6 +1150,20 @@ iframe.ms-player-target {
 	.ms-sticky-player .ms-controls__time,
 	.ms-sticky-player .ms-menu-control {
 		display: none;
+	}
+
+	.ms-sticky-player .ms-controls {
+		flex-wrap: nowrap;
+	}
+
+	.ms-sticky-player .ms-bigplay {
+		bottom: 0;
+	}
+
+	.ms-sticky-player .ms-controls__seek {
+		order: 0;
+		flex-basis: auto;
+		margin-block-end: 0;
 	}
 }
 
