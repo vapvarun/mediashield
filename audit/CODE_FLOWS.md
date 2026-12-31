@@ -28,7 +28,7 @@ Pro boots on `plugins_loaded` priority 20 and checks `MEDIASHIELD_VERSION` again
 2. On save, `save_meta_box()` (`VideoPostType.php:1116`) checks the nonce `mediashield_video_meta` and `edit_post`, then saves `_ms_platform`, `_ms_platform_video_id`, `_ms_source_url`, `_ms_protection_level`, `_ms_access_role`, `_ms_duration`. An empty value deletes the key, so a video with no level follows the site default.
 3. A link `Platforms::recognise()` cannot play (`includes/Support/Platforms.php:150`) is not saved; `flag_refused_source()` and `render_refused_source_notice()` tell the owner why (`VideoPostType.php:1039`, `:1051`). REST saves are refused in `refuse_unplayable_source()` (`:1009`).
 4. `normalize_platform()` (`VideoPostType.php:1077`, priority 20) rewrites platform and id from the link, and turns a Bunny dashboard or CDN address into the embed URL.
-5. Later `save_post_mediashield_video` hooks: duration (`includes/CPT/SourceStatus.php:54`), poster fetch (`includes/CPT/Thumbnail.php:59`), library status (`includes/CPT/VideoStatus.php:72`), Media Library file move (`includes/Upload/LibraryFiles.php:201`).
+5. Later `save_post_mediashield_video` hooks: duration (`includes/CPT/SourceStatus.php:54`), poster fetch (`includes/CPT/Thumbnail.php:59`), library status (`includes/CPT/VideoStatus.php:77`), Media Library file move (`includes/Upload/LibraryFiles.php:201`).
 
 ### From a file upload
 
@@ -134,7 +134,7 @@ Free supplies the measure and the seams; Pro does the LearnDash work.
 **Entry points:** the Videos screen (Trash view, "Delete permanently" with a confirmation, `src/admin/pages/Videos.js`), `POST /videos/bulk` with `action: delete`, and core's `DELETE /wp/v2/mediashield-videos/{id}?force=true`.
 
 1. `VideoListController::bulk()` (`includes/REST/VideoListController.php:352`) checks each id on its own: `delete_post` on that video for trash, restore and delete, `edit_post` for protection (`:378-379`). `delete` is refused with `not_in_trash` for a video that is not in the Trash, so a live video is never one click from gone; a trashed one goes through `wp_delete_post( $id, true )` (`:393-402`). Skipped ids come back with a reason, they do not fail the batch.
-2. In the list, `VideoStatus::of()` (`includes/CPT/VideoStatus.php:291`) reports `trash` before any other state.
+2. In the list, `VideoStatus::of()` (`includes/CPT/VideoStatus.php:296`) reports `trash` before any other state.
 3. `before_delete_post` runs `Cleanup::handle_video_delete()` (`includes/Cron/Cleanup.php:39`, `:175`): it moves a protected Media Library file back, deletes the uploaded file when no other video owns it, then the poster (below), then the video's tag links, watch sessions and archive, milestones, playlist items and the member milestone tags.
 4. Since 1.4.6 the poster goes with the video when MediaShield made it (`Thumbnail::is_platform_poster()`, `includes/CPT/Thumbnail.php:535`) and no other post uses it as its featured image (`Thumbnail::delete_unused_poster()`, `:545`; called from `Cleanup.php:223`). A poster the owner picked stays. A poster the upload screen draws in the browser is marked through the attachment meta `_ms_platform_poster` (`assets/js/admin-video.js:284`), registered for REST with an `edit_post` check (`includes/CPT/VideoPostType.php:1372-1383`).
 

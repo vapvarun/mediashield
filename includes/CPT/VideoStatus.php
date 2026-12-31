@@ -68,7 +68,12 @@ class VideoStatus {
 	 * Hook the writers.
 	 */
 	public static function register(): void {
-		add_action( 'before_delete_post', static fn( $post_id ) => self::$deleting = (int) $post_id );
+		add_action(
+			'before_delete_post',
+			static function ( $post_id ): void {
+				self::$deleting = (int) $post_id;
+			}
+		);
 		add_action( 'save_post_mediashield_video', array( __CLASS__, 'on_save' ), 30 );
 		add_action( 'rest_after_insert_mediashield_video', array( __CLASS__, 'on_rest' ), 30 );
 		foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $hook ) {
