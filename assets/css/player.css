@@ -1117,7 +1117,9 @@ iframe.ms-player-target {
 		min-height: var(--ms-tap-min);
 	}
 
-	.ms-controls .ms-speed-control.is-open .ms-speed-menu {
+	/* Two columns: in one, the last choices were cut off with no hint to scroll. */
+	.ms-controls .ms-speed-control.is-open .ms-speed-menu,
+	.ms-controls .ms-menu-control.is-open .ms-menu-control__menu {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 	}
