@@ -1,15 +1,15 @@
 {
   "header": {
-    "name": "EDD SL SDK",
+    "name": "MediaShield",
     "slug": "mediashield",
-    "version": "1.0.3",
-    "textDomain": "edd-sl-sdk",
+    "version": "1.4.7",
+    "textDomain": "mediashield",
     "domainPath": "/languages",
-    "requiresWP": "6.0",
-    "requiresPHP": "7.4",
-    "description": "The Software Licensing SDK for plugins and themes using Software Licensing.",
-    "author": "Easy Digital Downloads",
-    "pluginURI": "https://easydigitaldownloads.com",
+    "requiresWP": "6.5",
+    "requiresPHP": "8.1",
+    "description": "Protect your video content with dynamic watermarking, session tracking, multi-platform support, engagement analytics, and milestone automation.",
+    "author": "Wbcom Designs",
+    "pluginURI": "https://wbcomdesigns.com/mediashield",
     "network": false
   },
   "pluginPath": "mediashield",
@@ -1151,6 +1151,10 @@
         "listeners": []
       },
       {
+        "hook": "mediashield_settings_refused",
+        "listeners": []
+      },
+      {
         "hook": "mediashield_settings_update",
         "listeners": []
       },
@@ -1614,9 +1618,15 @@
         },
         {
           "type": "filter",
+          "hookName": "mediashield_settings_refused",
+          "file": "includes/REST/SettingsController.php",
+          "line": 130
+        },
+        {
+          "type": "filter",
           "hookName": "mediashield_settings_update",
           "file": "includes/REST/SettingsController.php",
-          "line": 112
+          "line": 189
         },
         {
           "type": "filter",
@@ -2766,9 +2776,14 @@
       "file": "includes/REST/SettingsController.php:84"
     },
     {
+      "hook": "mediashield_settings_refused",
+      "type": "filter",
+      "file": "includes/REST/SettingsController.php:130"
+    },
+    {
       "hook": "mediashield_settings_update",
       "type": "filter",
-      "file": "includes/REST/SettingsController.php:112"
+      "file": "includes/REST/SettingsController.php:189"
     },
     {
       "hook": "mediashield_shortcode_source_url",
