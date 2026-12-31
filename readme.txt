@@ -162,7 +162,7 @@ Yes. MediaShield is multisite-aware with per-site tables using `$wpdb->prefix`. 
 * Fix      - The Featured image box shows the still picture right after an upload, without a reload.
 * Fix      - A signed embed link plays in an app for the member it was made for.
 * Fix      - A file replaced by a new upload is deleted, so old video files no longer fill the disk. The edit screen says so before you upload.
-* Fix      - On phones every playback speed can be seen and tapped.
+* Fix      - On phones every playback speed and video quality can be seen and tapped.
 * Fix      - Deleting a video permanently leaves no stray row behind in the database.
 * Dev      - The ability mediashield/list-my-videos is gone; members and apps use the REST route /analytics/my-videos. All abilities now share the category mediashield.
 * Dev      - The ability mediashield/read-settings is now get-settings, and update-settings takes { settings: { id: value } }.
