@@ -1,6 +1,6 @@
 # MediaShield (Free) - Role Matrix
 
-Generated from the code at 6668d35, 2026-12-16. Refresh each release with /wp-plugin-onboard --refresh.
+Generated from the code at 6668d35, 2026-12-16; updated for 1.4.7 at c6d960d, 2027-01-01. Refresh each release with /wp-plugin-onboard --refresh.
 
 Who can see and do what, per role, with the check that enforces it. Roles are WordPress defaults: Administrator, Editor, Author, Subscriber (a member), and Anonymous (logged out). Contributor matches Author in every row except where `edit_post` on a published post or `publish_posts` matters (core rules). Paths are relative to the plugin root.
 
@@ -34,7 +34,7 @@ Note: the bypass checks `manage_options` only. An Editor is gated like any membe
 | Editor notice for a missing, unpublished or sourceless video | R | R | R if `edit_post` on that video | - | - | `Renderer.php:210-260` (`current_user_can( 'edit_post' )`) |
 | Playlist block and `[mediashield_playlist]` | W | W gated | W gated | W gated | W gated per item | `includes/Player/PlaylistRenderer.php:73`; password form `:22` |
 | My Videos block and `[mediashield_my_videos]` | R own history | R own | R own | R own | login link | `src/blocks/my-videos/render.php` (current user only) |
-| Signed embed page `?mediashield_embed=` | W | W gated | W gated | W gated | W gated | Token verify then `can_watch()` for the token's viewer, `includes/Embed/EmbedPage.php:58-71` |
+| Signed embed page `?mediashield_embed=` | W | W gated | W gated | W gated | W gated | Token read (`EmbedLink::viewer()`: purpose, date, not stopped), then `can_watch()` for the token's viewer; another logged-in account is refused, `includes/Embed/EmbedPage.php:158-196` |
 | Developer tools beacon | C | C | C | C | C | REST nonce, `includes/REST/ProtectionController.php:90-97` |
 
 ## REST: viewer routes (`mediashield/v1`)
@@ -42,9 +42,9 @@ Note: the bypass checks `manage_options` only. An Editor is gated like any membe
 | Route | Administrator | Editor | Author | Subscriber | Anonymous | permission_callback |
 |---|---|---|---|---|---|---|
 | `POST /session/start` | C | C gated | C gated | C gated | C only when the login gate does not apply or the video has an extension access type; then gated | `session_permissions_check()`, `includes/REST/SessionController.php:188-266`; filter `mediashield_session_allow_anonymous_start`; handler re-checks `can_watch()` at `:301` |
-| `POST /session/heartbeat`, `POST /session/end` | U own session | U own | U own | U own | U with a signed session token | logged in, or a non-empty token (`SessionController.php:209-211`); the HMAC token is verified in `SessionManager::validate_token()` (`includes/Access/SessionManager.php:925`) |
-| `GET /stream/{video_id}` | R | R gated | R gated | R gated | R gated | `stream_permissions_check()`, `includes/REST/StreamController.php:215-259`: signed `ms_token` names the viewer, `can_watch()` on every request |
-| `GET /stream/{video_id}/url` | R | R gated | R gated | R gated | R gated | `stream_url_permissions_check()`, `StreamController.php:140-154` (published video, then `can_watch()`) |
+| `POST /session/heartbeat`, `POST /session/end` | U own session | U own | U own | U own | U with a signed session token | logged in, or a non-empty token (`SessionController.php:209-211`); the HMAC token is verified in `SessionManager::validate_token()` (`includes/Access/SessionManager.php:936`) |
+| `GET /stream/{video_id}` | R | R gated | R gated | R gated | R gated | `stream_permissions_check()`, `includes/REST/StreamController.php:214-257`: signed `ms_token` names the viewer, `can_watch()` on every request |
+| `GET /stream/{video_id}/url` | R | R gated | R gated | R gated | R gated | `stream_url_permissions_check()`, `StreamController.php:139-153` (published video, then `can_watch()`) |
 | `GET /playlists/{id}/player/{video_id}` | R | R | R | R | R | `player_permissions_check()`, `includes/REST/PlaylistController.php:146-166`: video is in the playlist, both published, no password; the rendered player is then gated per viewer |
 | `POST /videos/{id}/unavailable` | C | C | C | C | C | `report_permissions_check()` returns true (`includes/REST/SourceReportController.php:63-64`); nothing is stored until the platform confirms (`SourceStatus::report()`) |
 | `POST /protection/devtools-event` | C | C | C | C | C | `beacon_permission()`: `wp_rest` nonce, `ProtectionController.php:90-97`; one event per user or IP per hour |
@@ -54,10 +54,10 @@ Note: the bypass checks `manage_options` only. An Editor is gated like any membe
 
 | Route | Administrator | Editor | Author | Subscriber | Anonymous | permission_callback |
 |---|---|---|---|---|---|---|
-| `GET /wp/v2/mediashield-videos`, `/wp/v2/mediashield-playlists` (list, one) | R | R | R | - | - | `edit_posts`, `includes/REST/LibraryPostsController.php:37-56`; source and provider meta only for `edit_post` on that video (`includes/CPT/VideoPostType.php:1272`) |
+| `GET /wp/v2/mediashield-videos`, `/wp/v2/mediashield-playlists` (list, one) | R | R | R | - | - | `edit_posts`, `includes/REST/LibraryPostsController.php:37-56`; source and provider meta only for `edit_post` on that video (`includes/CPT/VideoPostType.php:1280`) |
 | Create, update, delete through the same `wp/v2` routes | CRUD | CRUD | CRUD own | - | - | core `WP_REST_Posts_Controller` with `capability_type` post and `map_meta_cap` (`VideoPostType.php:141-142`, `includes/CPT/PlaylistPostType.php:198-199`) |
-| Video meta written through `wp/v2` (`meta`: platform, provider id, source, level, role, length, stream URL, milestone tags) | U | U | U own | - | - | each `register_post_meta()` `auth_callback` requires `edit_post` on that video (`includes/CPT/VideoPostType.php:1342-1356`, `:1381-1405`) |
-| Poster mark `_ms_platform_poster` on an attachment (`wp/v2/media`, 1.4.6) | U | U | U own | - | - | `auth_callback` requires `edit_post` on that attachment (`VideoPostType.php:1364-1375`) |
+| Video meta written through `wp/v2` (`meta`: platform, provider id, source, level, role, length, stream URL, milestone tags) | U | U | U own | - | - | each `register_post_meta()` `auth_callback` requires `edit_post` on that video (`includes/CPT/VideoPostType.php:1350-1364`, `:1389-1413`) |
+| Poster mark `_ms_platform_poster` on an attachment (`wp/v2/media`, 1.4.6) | U | U | U own | - | - | `auth_callback` requires `edit_post` on that attachment (`VideoPostType.php:1372-1383`) |
 | `POST /upload/init`, `GET /upload/status/{id}` | C, R | - | - | - | - | `upload_mediashield`, `includes/REST/UploadController.php:97-98`; plus `edit_post` on an attached video (`:163`) |
 | `POST /videos/bulk` (trash, restore, protection) | U, D | U, D | U, D own | - | - | `edit_posts` (`includes/REST/VideoListController.php:65-66`), then per id `edit_post` for protection or `delete_post` for trash and restore (`:378-379`) |
 | `POST /videos/bulk` with `action: delete` (permanent, 1.4.6) | D | D | D own | - | - | the same checks, `delete_post` per id, and only for a video already in the Trash (`not_in_trash` otherwise, `VideoListController.php:393-402`). See "Permanent delete" below |
@@ -84,7 +84,7 @@ Deleting a video for good is offered only from the Trash. The check is core's `d
 
 - Route: `POST /videos/bulk` with `action: delete`, gate `edit_posts` (`includes/REST/VideoListController.php:65-66`), then `delete_post` per id (`:378-379`), then trashed only (`:393-402`). Core's `DELETE /wp/v2/mediashield-videos/{id}?force=true` applies the same `delete_post` check.
 - Screen: the Videos page Trash view, "Delete permanently" behind a confirmation (`src/admin/pages/Videos.js`), inside the MediaShield SPA (`manage_options`). Editors and Authors have no MediaShield menu; they use REST, or the classic Videos list by direct URL, where core's Trash and Delete Permanently links apply the same `delete_post` check.
-- Not an ability: Abilities expose trash and restore (`includes/REST/Abilities.php:82-93`), not permanent delete.
+- Since 1.4.7 also an ability, `mediashield/delete-videos` (`includes/REST/Abilities.php:173`): administrators only, trashed videos only, `confirm: true` required.
 - What goes with the video: `Cleanup::handle_video_delete()` on `before_delete_post` (`includes/Cron/Cleanup.php:39`, `:175`), including the poster MediaShield made when no other post uses it (`:239-258`).
 
 ## REST: owner routes
@@ -103,8 +103,8 @@ Deleting a video for good is offered only from the Trash. The check is core's `d
 | MediaShield SPA (Dashboard, Videos, Playlists, Viewers, Tags, Milestones, Settings) | full | - | - | - | `add_menu_page( ..., 'manage_options' )`, `includes/Admin/Menu.php:42-48` |
 | Setup wizard | full | - | - | - | `manage_options`, `SetupWizard.php:88-95` |
 | Classic Videos list and Add New | via the SPA links | direct URL only (no menu) | direct URL only, own videos listed | - | Menu only for `upload_mediashield` without `manage_options` (`Menu.php:56-67`); list scoped to own videos without `edit_others_posts` (`Menu.php:107`) |
-| Video edit screen: save meta | U | U | U own | - | nonce `mediashield_video_meta` and `edit_post`, `VideoPostType.php:1108-1119` |
-| Video edit screen: file uploader | shown | - | - | - | `upload_mediashield`, `VideoPostType.php:445` |
+| Video edit screen: save meta | U | U | U own | - | nonce `mediashield_video_meta` and `edit_post`, `VideoPostType.php:1116-1127` |
+| Video edit screen: file uploader | shown | - | - | - | `upload_mediashield`, `VideoPostType.php:448` |
 | Playlist edit screen | U | U | U own | - | core `edit_post` |
 | New defaults notice and its form | shown, U | - | - | - | `manage_options` and `check_admin_referer( 'mediashield_new_defaults' )`, `includes/Admin/NewDefaultsNotice.php:92`, `:139-142` |
 | Library file notice and dismiss | shown, U | - | - | - | `manage_options` and `check_admin_referer( 'ms_library_notice' )`, `includes/Upload/LibraryFiles.php:773`, `:874-877` |
@@ -115,7 +115,7 @@ Deleting a video for good is offered only from the Trash. The check is core's `d
 
 | Entry point | Who | Check |
 |---|---|---|
-| WordPress abilities (WordPress 6.9+, `mediashield/*`) | whoever the matching REST route allows | each ability runs one route in process and its `permission_callback` is that route's own check (`Abilities::permitted()`, `includes/REST/Abilities.php:266-275`); registered from `includes/Core/Plugin.php:93` |
-| WP-CLI `wp mediashield scale`, `wp mediashield repair` | shell access | `mediashield.php:181-184` (WP-CLI only) |
+| WordPress abilities (WordPress 6.9+, `mediashield/*`) | Administrator only (`manage_options`) since 1.4.7 | `Abilities::CAPABILITY` (`includes/REST/Abilities.php:34`) first, then the matching route's own check (`Abilities::permitted()`, `includes/REST/Abilities.php:904-916`); registered from `includes/Core/Plugin.php:93` |
+| WP-CLI `wp mediashield scale`, `wp mediashield repair` | shell access | `mediashield.php:181-185` (WP-CLI only) |
 | `mediashield_create_video` filter (another plugin adds a video) | the current user's rights | `create_posts` for the type, or a Media Library video file the user may use (`LibraryFiles::may_use()`), `publish_posts` or the user's own upload to publish, `read_post` to reuse an existing video (`includes/CPT/VideoCreator.php:104-168`, `:279`) |
 | Learnomy lesson REST payload (signed embed link) | the caller | link only when the caller passes `can_watch()` and the lesson is not locked (`includes/Integrations/Learnomy.php:541-554`) |
