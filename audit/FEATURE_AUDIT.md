@@ -23,7 +23,7 @@ Each video is a `mediashield_video` post holding a source (an uploaded file, a p
 | A link MediaShield cannot play is refused, with a notice | `VideoPostType.php:1009`, `:1039`, `:1051` |
 | Poster from the platform thumbnail, set as featured image; old posters named after the platform id are renamed in the background | `includes/CPT/Thumbnail.php:54-69` |
 | Duration filled on save | `includes/CPT/SourceStatus.php:54-55` |
-| Library status for the Videos list (unavailable, length needed) | `includes/CPT/VideoStatus.php:72-110`; filter `mediashield_video_status` |
+| Library status for the Videos list (unavailable, length needed) | `includes/CPT/VideoStatus.php:77-115`; filter `mediashield_video_status` |
 | "Used in": every post, page and Learnomy lesson that plays the video, from a stored index | `includes/CPT/VideoUsage.php:119`, `:332-339`; filter `mediashield_video_used_in` |
 | A video the platform refuses is recorded once the platform confirms it | `includes/CPT/SourceStatus.php:51`; route `POST /videos/{id}/unavailable` |
 | One door for other plugins to add a video | filter `mediashield_create_video`, `includes/CPT/VideoCreator.php:47-76` |
