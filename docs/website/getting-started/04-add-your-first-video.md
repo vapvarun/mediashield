@@ -81,7 +81,7 @@ Watch the video for at least 30 seconds, then check **MediaShield > Dashboard**.
 
 **Platform videos** (YouTube, Vimeo, Wistia, Bunny) - when you save a video that has no Featured Image, MediaShield fetches the poster the platform generated and sets it as the WordPress Featured Image. Nothing to do. Set a Featured Image yourself if you would rather use your own.
 
-**Self-hosted videos** - MediaShield does not generate a thumbnail from your uploaded file. Set the **Featured Image** on the video edit screen manually. That image is used as the poster frame in the player, video lists, blocks, and playlists.
+**Self-hosted videos** - When you upload a file on the video edit screen, MediaShield makes the thumbnail from it, and a new one when you upload a new file. To use your own picture, set the **Featured Image** on the video edit screen; it is never replaced. For a link to a file, always set it yourself.
 
 ## Next steps
 

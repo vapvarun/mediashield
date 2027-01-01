@@ -17,7 +17,7 @@ Everything about one video is on one screen: where it comes from, who may watch,
 
 ## Title and Featured Image
 
-The title appears in your library, playlists and the My Videos grid. The Featured Image is the poster frame shown before playback. For YouTube, Vimeo, Wistia and Bunny videos MediaShield fetches the platform's poster for you if the field is empty. For self-hosted files, set one yourself.
+The title appears in your library, playlists and the My Videos grid. The Featured Image is the poster frame shown before playback. For YouTube, Vimeo, Wistia and Bunny videos MediaShield fetches the platform's poster for you if the field is empty. When you upload a file here, it makes a still picture from that file, and a new one when you upload a new file. A picture you chose yourself is never replaced. For a link to a file, set one yourself.
 
 ## 1. The video
 
