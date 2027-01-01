@@ -21,7 +21,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use MediaShield\Access\AccessControl;
-use MediaShield\Access\SessionManager;
 use MediaShield\Embed\EmbedLink;
 use WP_REST_Controller;
 use WP_REST_Request;
@@ -228,17 +227,16 @@ class StreamController extends WP_REST_Controller {
 		// the permission it was issued under.
 		$token = (string) $request->get_param( 'ms_token' );
 		if ( '' !== $token ) {
-			$claim = EmbedLink::verify( $token );
+			$claim = EmbedLink::viewer( $token, EmbedLink::PURPOSE_STREAM, $video_id );
 
 			// A token that does not verify, or names a different video, is
 			// treated as absent rather than as a denial: the caller may still
 			// be a properly authenticated request that also carried junk.
-			if ( null !== $claim && $claim['video_id'] === $video_id ) {
+			// A stopped viewing is a denial (Basecamp 10572492013).
+			if ( ! is_wp_error( $claim ) ) {
 				$user_id = $claim['user_id'];
-				// A link minted before Viewers > Stop playback serves no more ranges (Basecamp 10572492013).
-				if ( SessionManager::playback_stopped_since( $user_id, $claim['expires'] - EmbedLink::STREAM_TTL ) ) {
-					return new WP_Error( 'mediashield_session_ended', __( 'This video was stopped by the site.', 'mediashield' ), array( 'status' => 403 ) );
-				}
+			} elseif ( 'mediashield_session_ended' === $claim->get_error_code() ) {
+				return $claim;
 			}
 		}
 

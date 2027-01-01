@@ -35,7 +35,7 @@ The first form works when Action Scheduler is the scheduler, the second when WP-
 
 ## WP-CLI commands
 
-Registered only when `WP_CLI` is defined. There are two command groups and four commands.
+Registered only when `WP_CLI` is defined. There are three command groups and seven commands.
 
 ### wp mediashield repair bunny-urls
 
@@ -64,6 +64,16 @@ wp mediashield repair bunny-urls --execute
 ```
 wp mediashield repair restore-library-files
 wp mediashield repair restore-library-files --video=42
+```
+
+### wp mediashield demo
+
+*Since 1.4.7.* Adds four open films with a playlist and 90 days of watch history, so the screens have something to show. It sends nothing and downloads nothing; the films play from YouTube. A second `seed` adds nothing, and `remove` takes only what the demo added.
+
+```
+wp mediashield demo state
+wp mediashield demo seed
+wp mediashield demo remove
 ```
 
 ### wp mediashield scale

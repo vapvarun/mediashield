@@ -3079,6 +3079,10 @@
 	margin-block-end: var( --ms-space-6 );
 }
 
+.mediashield-first-run {
+	padding: var( --ms-space-5 );
+}
+
 .mediashield-first-run__head {
 	display: flex;
 	align-items: center;

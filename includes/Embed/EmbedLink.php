@@ -45,6 +45,14 @@ class EmbedLink {
 	public const TTL = 900;
 
 	/**
+	 * What a token is for. An embed token opens the player page and speaks for
+	 * the page's player calls; a stream token only serves media ranges. Each is
+	 * signed for its own purpose, so one is never accepted as the other.
+	 */
+	public const PURPOSE_EMBED  = 'embed';
+	public const PURPOSE_STREAM = 'stream';
+
+	/**
 	 * Mint a link for one viewer and one video.
 	 *
 	 * @param int $video_id Video CPT post ID.
@@ -62,9 +70,9 @@ class EmbedLink {
 			return '';
 		}
 
-		$ttl     = $ttl > 0 ? $ttl : self::TTL;
-		$expires = time() + $ttl;
-		$token   = self::sign( $video_id, $user_id, $expires );
+		$ttl    = $ttl > 0 ? $ttl : self::TTL;
+		$issued = time();
+		$token  = self::sign_embed( $video_id, $user_id, $issued, $issued + $ttl );
 
 		/**
 		 * Filter a minted embed URL.
@@ -121,26 +129,41 @@ class EmbedLink {
 	}
 
 	/**
-	 * Read a token back, if it is intact and still in date.
+	 * Read a token back, if it is intact, in date and signed for $purpose.
 	 *
-	 * @param string $token Raw token from the query string.
-	 * @return array{video_id:int,user_id:int,expires:int}|null Null when unusable.
+	 * Stream tokens are video.user.expires.sig (the 1.3.0 format, unchanged).
+	 * Embed tokens (1.4.7) are video.user.issued.expires.sig, signed with the
+	 * purpose and the mint time: the purpose keeps the two apart, the mint
+	 * time lets Viewers > Stop playback refuse a link minted before the stop
+	 * whatever its lifetime (My Videos mints twelve-hour links).
+	 *
+	 * @param string $token   Raw token.
+	 * @param string $purpose self::PURPOSE_STREAM (default) or self::PURPOSE_EMBED.
+	 * @return array{video_id:int,user_id:int,expires:int,issued:int}|null Null when unusable.
 	 */
-	public static function verify( string $token ): ?array {
+	public static function verify( string $token, string $purpose = self::PURPOSE_STREAM ): ?array {
+		$embed = self::PURPOSE_EMBED === $purpose;
 		$parts = explode( '.', $token );
-		if ( 4 !== count( $parts ) ) {
+		if ( count( $parts ) !== ( $embed ? 5 : 4 ) ) {
 			return null;
 		}
 
-		list( $video_id, $user_id, $expires, $signature ) = $parts;
+		$signature = (string) array_pop( $parts );
 
 		// A token has one spelling. Casting "5x" or "+5" to 5 would let one
 		// token wear endless copies that all verify.
-		$claim = array( absint( $video_id ), absint( $user_id ), absint( $expires ) );
-		if ( implode( '.', $claim ) !== implode( '.', array( $video_id, $user_id, $expires ) ) ) {
+		$claim = array_map( 'absint', $parts );
+		if ( implode( '.', $claim ) !== implode( '.', $parts ) ) {
 			return null;
 		}
-		list( $video_id, $user_id, $expires ) = $claim;
+
+		if ( $embed ) {
+			list( $video_id, $user_id, $issued, $expires ) = $claim;
+		} else {
+			list( $video_id, $user_id, $expires ) = $claim;
+			// A stream token is always minted for STREAM_TTL (StreamController::signed_url()).
+			$issued = $expires - self::STREAM_TTL;
+		}
 
 		if ( ! $video_id || ! $expires ) {
 			return null;
@@ -153,7 +176,8 @@ class EmbedLink {
 
 		// hash_equals, never ===, so a wrong signature costs the same time as a
 		// right one and cannot be guessed a character at a time.
-		if ( ! hash_equals( self::signature( $video_id, $user_id, $expires ), (string) $signature ) ) {
+		$expected = $embed ? self::embed_signature( $video_id, $user_id, $issued, $expires ) : self::signature( $video_id, $user_id, $expires );
+		if ( ! hash_equals( $expected, $signature ) ) {
 			return null;
 		}
 
@@ -161,7 +185,32 @@ class EmbedLink {
 			'video_id' => $video_id,
 			'user_id'  => $user_id,
 			'expires'  => $expires,
+			'issued'   => $issued,
 		);
+	}
+
+	/**
+	 * Who a token speaks for: the one identity check for every path that
+	 * accepts one (embed page, its player calls, the stream).
+	 *
+	 * @param string $token    Raw token.
+	 * @param string $purpose  self::PURPOSE_EMBED or self::PURPOSE_STREAM.
+	 * @param int    $video_id The video the request is about; 0 = whichever the token names.
+	 * @return array{video_id:int,user_id:int,expires:int,issued:int}|\WP_Error
+	 *         The claim, or mediashield_embed_token_invalid (401) / mediashield_session_ended (403).
+	 */
+	public static function viewer( string $token, string $purpose, int $video_id = 0 ) {
+		$claim = self::verify( $token, $purpose );
+		if ( null === $claim || ( $video_id && $claim['video_id'] !== $video_id ) ) {
+			return new \WP_Error( 'mediashield_embed_token_invalid', __( 'This video link has expired. Open the lesson again to get a fresh one.', 'mediashield' ), array( 'status' => 401 ) );
+		}
+
+		// A token minted before Viewers > Stop playback opens nothing more (Basecamp 10572492013).
+		if ( \MediaShield\Access\SessionManager::playback_stopped_since( $claim['user_id'], $claim['issued'] ) ) {
+			return new \WP_Error( 'mediashield_session_ended', __( 'This video was stopped by the site.', 'mediashield' ), array( 'status' => 403 ) );
+		}
+
+		return $claim;
 	}
 
 	/**
@@ -176,6 +225,25 @@ class EmbedLink {
 				$expires,
 				self::signature( $video_id, $user_id, $expires ),
 			)
+		);
+	}
+
+	/**
+	 * An embed token: the claim, its mint time and a purpose-bound signature.
+	 */
+	private static function sign_embed( int $video_id, int $user_id, int $issued, int $expires ): string {
+		return implode( '.', array( $video_id, $user_id, $issued, $expires, self::embed_signature( $video_id, $user_id, $issued, $expires ) ) );
+	}
+
+	/**
+	 * Embed signature: the purpose is part of the signed message, so a stream
+	 * token's signature can never pass as an embed token's.
+	 */
+	private static function embed_signature( int $video_id, int $user_id, int $issued, int $expires ): string {
+		return hash_hmac(
+			'sha256',
+			implode( '|', array( self::PURPOSE_EMBED, $video_id, $user_id, $issued, $expires ) ),
+			wp_salt( 'auth' )
 		);
 	}
 

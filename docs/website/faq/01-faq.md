@@ -32,7 +32,7 @@ Yes, if you turn off Settings > General > Require Login. Guests then play the vi
 
 **How do I set a video thumbnail?**
 
-For platform videos (YouTube, Vimeo, Wistia, Bunny), the thumbnail is fetched automatically from the platform when the video is saved, unless you have already set a Featured Image. For self-hosted videos, MediaShield does not generate one - set the Featured Image on the video edit screen manually.
+For platform videos (YouTube, Vimeo, Wistia, Bunny), the thumbnail is fetched automatically from the platform when the video is saved, unless you have already set a Featured Image. When you upload a file on the video edit screen, MediaShield makes a still picture from it. Uploading a new file makes a new one (since 1.4.7). A Featured Image you chose yourself is never replaced. For a video added as a link to a file, set the Featured Image yourself.
 
 From 1.4.0 the featured image is also the video's poster: a self-hosted video shows it before playback starts, a YouTube, Vimeo, Wistia or Bunny video shows it over the platform's player until the viewer clicks play (since 1.4.3), and a logged-out visitor sees it, dimmed, behind the login message instead of a black box. It also appears next to the video in a playlist.
 

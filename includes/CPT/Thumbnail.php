@@ -39,9 +39,18 @@ class Thumbnail {
 	public const PLATFORM_POSTER = '_ms_platform_poster';
 
 	/**
+	 * Posters about to be replaced in this request, by video ID.
+	 *
+	 * @var array<int,int>
+	 */
+	private static array $replaced = array();
+
+	/**
 	 * Register hooks.
 	 */
 	public static function register(): void {
+		add_action( 'update_post_meta', array( __CLASS__, 'note_replaced_poster' ), 10, 4 );
+		add_action( 'updated_post_meta', array( __CLASS__, 'drop_replaced_poster' ), 10, 3 );
 		add_action( self::RENAME_JOB, array( __CLASS__, 'rename_batch' ) );
 		add_action( 'init', array( __CLASS__, 'ensure_rename_job' ), 20 );
 		// Classic editor / programmatic save: meta is written by save_meta_box at
@@ -525,6 +534,68 @@ class Thumbnail {
 	 */
 	public static function is_platform_poster( int $attachment_id ): bool {
 		return $attachment_id > 0 && '1' === (string) get_post_meta( $attachment_id, self::PLATFORM_POSTER, true );
+	}
+
+	/**
+	 * Delete a poster MediaShield made, unless another post shows it.
+	 *
+	 * @param int $poster   Attachment ID.
+	 * @param int $video_id The video it was made for.
+	 */
+	public static function delete_unused_poster( int $poster, int $video_id ): void {
+		if ( ! self::is_platform_poster( $poster ) ) {
+			return;
+		}
+		$shown_elsewhere = get_posts(
+			array(
+				'post_type'     => 'any',
+				'post_status'   => 'any',
+				'fields'        => 'ids',
+				'numberposts'   => 1,
+				'post__not_in'  => array( $video_id ),
+				'no_found_rows' => true,
+				'meta_key'      => '_thumbnail_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_value'    => (string) $poster, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+			)
+		);
+		if ( ! $shown_elsewhere ) {
+			wp_delete_attachment( $poster, true );
+		}
+	}
+
+	/**
+	 * Remember a video's poster before a newer one MediaShield made takes its place.
+	 *
+	 * @param int    $meta_id  Meta row (unused).
+	 * @param int    $post_id  Post ID.
+	 * @param string $meta_key Meta key.
+	 * @param mixed  $value    New value.
+	 */
+	public static function note_replaced_poster( $meta_id, $post_id, $meta_key, $value ): void {
+		if ( '_thumbnail_id' !== $meta_key || 'mediashield_video' !== get_post_type( $post_id ) || ! self::is_platform_poster( (int) $value ) ) {
+			return;
+		}
+		$old = (int) get_post_thumbnail_id( $post_id );
+		// Made for this video: one borrowed from another video belongs there.
+		if ( $old !== (int) $value && (int) wp_get_post_parent_id( $old ) === (int) $post_id ) {
+			self::$replaced[ (int) $post_id ] = $old;
+		}
+	}
+
+	/**
+	 * The new poster is saved: the old one MediaShield made goes.
+	 *
+	 * @param int    $meta_id  Meta row (unused).
+	 * @param int    $post_id  Post ID.
+	 * @param string $meta_key Meta key.
+	 */
+	public static function drop_replaced_poster( $meta_id, $post_id, $meta_key ): void {
+		if ( '_thumbnail_id' !== $meta_key || empty( self::$replaced[ (int) $post_id ] ) ) {
+			return;
+		}
+		$old = self::$replaced[ (int) $post_id ];
+		unset( self::$replaced[ (int) $post_id ] );
+		self::delete_unused_poster( $old, (int) $post_id );
 	}
 
 	/**

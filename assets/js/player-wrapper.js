@@ -14,6 +14,12 @@
 
 	var config = window.mediashieldConfig || {};
 
+	// A signed embed page (EmbedPage.php) has no login cookie: its token names the
+	// viewer, so session/start carries it the way /stream does.
+	function withEmbedToken( url ) {
+		return config.embedToken ? url + ( url.indexOf( '?' ) > -1 ? '&' : '?' ) + 'ms_token=' + encodeURIComponent( config.embedToken ) : url;
+	}
+
 	// Viewer-facing text, translated in PHP (Settings::frontend_config()).
 	// The fallback covers a page cached before a key existed.
 	function t( key, fallback ) {
@@ -1249,7 +1255,8 @@
 		[ 'play', 'pause', 'ended' ].forEach( function ( ev ) {
 			video.addEventListener( ev, function () { sync(); wake(); } );
 		} );
-		[ 'timeupdate', 'durationchange', 'seeked' ].forEach( function ( ev ) {
+		// 'seeking' fires at once; the others wait for a stream to load the new part.
+		[ 'timeupdate', 'durationchange', 'seeking', 'seeked' ].forEach( function ( ev ) {
 			video.addEventListener( ev, syncTime );
 		} );
 		video.addEventListener( 'volumechange', syncMute );
@@ -1722,7 +1729,7 @@
 			return;
 		}
 
-		fetch( config.restUrl + 'session/start', {
+		fetch( withEmbedToken( config.restUrl + 'session/start' ), {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': config.nonce },
 			// The page it is shown on, for a grant scoped to one page (a free

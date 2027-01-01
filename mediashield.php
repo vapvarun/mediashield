@@ -3,7 +3,7 @@
  * Plugin Name: MediaShield
  * Plugin URI:  https://wbcomdesigns.com/mediashield
  * Description: Video protection for WordPress: dynamic watermarking, multi-platform support, engagement analytics, and milestone automation.
- * Version:     1.4.6
+ * Version:     1.4.7
  * Requires at least: 6.5
  * Requires PHP: 8.1
  * Author:      Wbcom Designs
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants.
-define( 'MEDIASHIELD_VERSION', '1.4.6' );
+define( 'MEDIASHIELD_VERSION', '1.4.7' );
 define( 'MEDIASHIELD_DB_VERSION', 20 ); // v20: sessions index for who is watching now (idx_live).
 define( 'MEDIASHIELD_FILE', __FILE__ );
 define( 'MEDIASHIELD_PATH', plugin_dir_path( __FILE__ ) );
@@ -181,6 +181,7 @@ if ( file_exists( MEDIASHIELD_PATH . 'libs/package-signatures/package-signatures
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	\WP_CLI::add_command( 'mediashield scale', \MediaShield\CLI\ScaleCommand::class );
 	\WP_CLI::add_command( 'mediashield repair', \MediaShield\CLI\RepairCommand::class );
+	\WP_CLI::add_command( 'mediashield demo', array( \MediaShield\Demo\DemoContent::class, 'cli' ) );
 }
 
 /*

@@ -57,9 +57,23 @@ class VideoStatus {
 	const SOURCE_KEYS = array( '_ms_source_url', '_ms_stream_url', '_ms_platform_video_id' );
 
 	/**
+	 * The video being deleted for good: core takes its link off row by row, and
+	 * flagging it then left a row behind for a video that is gone.
+	 *
+	 * @var int
+	 */
+	private static int $deleting = 0;
+
+	/**
 	 * Hook the writers.
 	 */
 	public static function register(): void {
+		add_action(
+			'before_delete_post',
+			static function ( $post_id ): void {
+				self::$deleting = (int) $post_id;
+			}
+		);
 		add_action( 'save_post_mediashield_video', array( __CLASS__, 'on_save' ), 30 );
 		add_action( 'rest_after_insert_mediashield_video', array( __CLASS__, 'on_rest' ), 30 );
 		foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $hook ) {
@@ -179,7 +193,7 @@ class VideoStatus {
 	 * @param string    $meta_key Meta key.
 	 */
 	public static function on_meta( $meta_id, $post_id, $meta_key ): void {
-		if ( in_array( $meta_key, self::SOURCE_KEYS, true ) && 'mediashield_video' === get_post_type( (int) $post_id ) ) {
+		if ( (int) $post_id !== self::$deleting && in_array( $meta_key, self::SOURCE_KEYS, true ) && 'mediashield_video' === get_post_type( (int) $post_id ) ) {
 			self::refresh( (int) $post_id );
 		}
 	}

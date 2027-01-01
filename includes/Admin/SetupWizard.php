@@ -42,7 +42,7 @@ class SetupWizard {
 					array(
 						'methods'             => 'POST',
 						'callback'            => function () {
-							update_option( 'ms_wizard_completed', true );
+							\MediaShield\Core\Setup::finish();
 							return rest_ensure_response( array( 'success' => true ) );
 						},
 						'permission_callback' => function () {

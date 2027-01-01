@@ -209,53 +209,18 @@ class Cleanup {
 		// video's. restore() also drops the claim, so the delete below skips it.
 		\MediaShield\Upload\LibraryFiles::restore( $post_id );
 
-		$platform          = get_post_meta( $post_id, '_ms_platform', true );
-		$platform_video_id = get_post_meta( $post_id, '_ms_platform_video_id', true );
-
-		// Only the video that owns the file may remove it, and only when no
-		// other video shares it. A video that merely names a file must never
-		// delete it: that is how deleting a stray record destroyed the real
-		// video's file. An unclaimed file is left in place, which is harmless.
-		$sharing = get_posts(
-			array(
-				'post_type'        => 'mediashield_video',
-				'post_status'      => 'any',
-				'fields'           => 'ids',
-				'numberposts'      => 1,
-				'post__not_in'     => array( $post_id ),
-				'no_found_rows'    => true,
-				'meta_key'         => '_ms_owned_file', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-				'meta_value'       => (string) $platform_video_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
-			)
-		);
-
-		if ( 'self' === $platform && ! empty( $platform_video_id ) && (string) get_post_meta( $post_id, '_ms_owned_file', true ) === (string) $platform_video_id && ! $sharing ) {
-			$driver = UploadManager::get_driver( 'self_hosted' );
-			if ( $driver ) {
-				$driver->delete( (string) $platform_video_id );
-			}
+		// Only the video that owns the file may remove it: that is how deleting a
+		// stray record destroyed the real video's file. An unclaimed file is left
+		// in place, which is harmless. The claim decides, not the source, so a
+		// video later pointed at a link still takes its upload with it.
+		$driver = UploadManager::get_driver( 'self_hosted' );
+		if ( $driver instanceof \MediaShield\Upload\Drivers\SelfHosted ) {
+			$driver->delete_owned( $post_id );
 		}
 
 		// The poster MediaShield generated goes with its video (Basecamp
 		// 10611743323); one the owner picked, or one another post shows, stays.
-		$poster = (int) get_post_thumbnail_id( $post_id );
-		if ( \MediaShield\CPT\Thumbnail::is_platform_poster( $poster ) ) {
-			$shown_elsewhere = get_posts(
-				array(
-					'post_type'     => 'any',
-					'post_status'   => 'any',
-					'fields'        => 'ids',
-					'numberposts'   => 1,
-					'post__not_in'  => array( $post_id ),
-					'no_found_rows' => true,
-					'meta_key'      => '_thumbnail_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-					'meta_value'    => (string) $poster, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
-				)
-			);
-			if ( ! $shown_elsewhere ) {
-				wp_delete_attachment( $poster, true );
-			}
-		}
+		\MediaShield\CPT\Thumbnail::delete_unused_poster( (int) get_post_thumbnail_id( $post_id ), $post_id );
 
 		global $wpdb;
 

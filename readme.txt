@@ -4,7 +4,7 @@ Tags: video protection, watermark, video analytics, video player, video security
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.4.6
+Stable tag: 1.4.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -150,6 +150,24 @@ Yes. MediaShield is multisite-aware with per-site tables using `$wpdb->prefix`. 
 6. Session tracking with concurrent stream management
 
 == Changelog ==
+
+= 1.4.7 - January 2027 =
+
+* New      - AI assistants can manage the video library, playlists, tags and reports through the WordPress Abilities API (WordPress 6.9+), for administrators only. Deleting asks for a confirmation first.
+* New      - AI assistants can also read and change the settings, finish the setup and show what is on the site.
+* New      - Demo content: four open films with a playlist and watch reports, added and removed with one ability or with wp mediashield demo.
+* Improve  - On phones the seek bar has its own row, so a tap lands where the member aims.
+* Fix      - The time beside the seek bar changes the moment a member jumps to another part, also while the stream is still loading.
+* Fix      - Replacing a video's file makes a new still picture and removes the old one. A picture you chose yourself is never replaced.
+* Fix      - The Featured image box shows the still picture right after an upload, without a reload.
+* Fix      - A signed embed link plays in an app for the member it was made for.
+* Fix      - A file replaced by a new upload is deleted, so old video files no longer fill the disk. The edit screen says so before you upload.
+* Fix      - On phones every playback speed and video quality can be seen and tapped.
+* Fix      - The Get started card on the Dashboard and Analytics screens has the same inner spacing as the other cards.
+* Fix      - Deleting a video permanently leaves no stray row behind in the database.
+* Dev      - The ability mediashield/list-my-videos is gone; members and apps use the REST route /analytics/my-videos. All abilities now share the category mediashield.
+* Dev      - The ability mediashield/read-settings is now get-settings, and update-settings takes { settings: { id: value } }.
+* Compat   - Aligned with MediaShield Pro 1.4.7. Install both updates together.
 
 = 1.4.6 - December 2026 =
 
@@ -535,6 +553,10 @@ Bug fixes, accessibility and UX polish, a complete documentation set, and new de
 * Full REST API with 22 routes across 6 controllers.
 * Output buffer video detection for automatic embed wrapping.
 * 8 actions and 8 filters for developer integrations.
+
+== Credits ==
+
+The demo content uses stills of open films by the Blender Foundation (https://studio.blender.org/films/): Big Buck Bunny, Sintel and Tears of Steel under CC BY 3.0, Spring under CC BY 4.0. The films play from YouTube.
 
 == Upgrade Notice ==
 

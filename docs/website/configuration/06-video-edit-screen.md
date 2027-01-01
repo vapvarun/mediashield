@@ -17,7 +17,7 @@ Everything about one video is on one screen: where it comes from, who may watch,
 
 ## Title and Featured Image
 
-The title appears in your library, playlists and the My Videos grid. The Featured Image is the poster frame shown before playback. For YouTube, Vimeo, Wistia and Bunny videos MediaShield fetches the platform's poster for you if the field is empty. For self-hosted files, set one yourself.
+The title appears in your library, playlists and the My Videos grid. The Featured Image is the poster frame shown before playback. For YouTube, Vimeo, Wistia and Bunny videos MediaShield fetches the platform's poster for you if the field is empty. When you upload a file here, it makes a still picture from that file, and a new one when you upload a new file. A picture you chose yourself is never replaced. For a link to a file, set one yourself.
 
 ## 1. The video
 
@@ -27,7 +27,7 @@ A file you uploaded is shown by its name, length and size (the length is read fr
 | Field | What it does |
 |-------|--------------|
 | Video link | Paste a YouTube, Vimeo, Wistia or Bunny Stream URL, or the address of a direct video file. The platform is detected from the URL. When the address is a file in your Media Library, saving moves that file into MediaShield's protected folder and the field then shows the video's protected stream address. A file also used elsewhere on the site, or a file that is not in your Media Library (such as one another plugin stored), stays where it is, and a notice says so. The file moves only when the person saving may edit its Media Library entry. |
-| Or upload a file | Choose a video file and click Upload to store it on this site. Shown only to users with the upload permission. Save the video afterwards to keep the file. |
+| Or upload a file | Choose a video file and click Upload to store it on this site. Shown only to users with the upload permission. On a new video, save it afterwards to keep the file. On a video you saved before, the new file plays as soon as it is uploaded, and the uploaded file it replaces is deleted. There is no undo. |
 | Detected platform | Read-only. Shows what MediaShield recognised (YouTube, Vimeo, Wistia, Bunny Stream or Self-hosted) and a note when a URL looks wrong. |
 | Duration | Length in seconds. Leave 0 if you do not know it. When it is 0 and viewers' players have measured a length, a note shows the measured seconds, and that length is used while the field is 0. Mid-roll ad breaks need a known length. |
 
