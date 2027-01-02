@@ -89,6 +89,7 @@ class Cleanup {
 	 * tests/unit/ScheduledJobsListedTest.php fails when one is missing.
 	 */
 	public const JOBS = array(
+		'edd_sl_sdk_weekly_license_check_mediashield', // The bundled license library's.
 		'ms_cleanup_inactive_sessions',
 		'ms_archive_old_sessions',
 		'ms_restore_archived_sessions',
