@@ -44,6 +44,9 @@ if ( ! defined( 'MEDIASHIELD_PRO_VERSION' ) ) {
 		$free_options,
 		array(
 			'ms_db_version',
+			'mediashield_license',
+			'mediashield_license_key',
+			'mediashield_preset_activated',
 			'ms_wizard_completed',
 			'ms_activated_at',
 			'ms_library_files_pending',
