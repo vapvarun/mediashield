@@ -50,6 +50,7 @@ class ScheduledJobsListedTest extends WP_UnitTestCase {
 		$found = $this->scheduled_hooks();
 		$this->assertNotEmpty( $found );
 		$this->assertSame( array(), array_values( array_diff( $found, Cleanup::JOBS ) ), 'Add these to Cleanup::JOBS.' );
+		$this->assertContains( 'edd_sl_sdk_weekly_license_check_mediashield', Cleanup::JOBS, 'The license library schedules this one.' );
 	}
 
 	/**
