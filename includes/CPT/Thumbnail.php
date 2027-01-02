@@ -438,7 +438,7 @@ class Thumbnail {
 		// Read the downloaded file's MIME via WP's image checker; this also
 		// confirms the payload is a real image, not (say) an HTML error page.
 		$probe = wp_check_filetype_and_ext( $tmp, basename( $tmp ) );
-		$mime  = $probe['type'] ?? '';
+		$mime  = (string) $probe['type']; // False when the temporary name has no image ending (older WordPress, or no Content-Type).
 		if ( '' === $mime ) {
 			// Fall back to finfo for URLs that don't pass WP's name-based hints.
 			if ( function_exists( 'mime_content_type' ) ) {
