@@ -16,33 +16,6 @@ global $wpdb;
 require_once __DIR__ . '/includes/Cron/Cleanup.php';
 \MediaShield\Cron\Cleanup::unschedule_all();
 
-// Drop all free tables - but not while Pro is still installed.
-//
-// Everything else below already skips when MEDIASHIELD_PRO_VERSION is defined,
-// so that removing Free does not gut a site still running Pro. This did not,
-// which made the protection incoherent: the settings and the video records
-// were carefully preserved while every watch session, milestone and tag - the
-// analytics history, the part an owner genuinely cannot rebuild - was dropped.
-// Pro reads these tables, so it was also the destruction most likely to break
-// the plugin that was being protected.
-if ( ! defined( 'MEDIASHIELD_PRO_VERSION' ) ) {
-	$tables = array(
-		'ms_video_tags',
-		'ms_playlist_items',
-		'ms_milestones',
-		'ms_watch_sessions_archive',
-		'ms_watch_sessions',
-		'ms_tags',
-	);
-
-	foreach ( $tables as $table ) {
-		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Uninstall drop tables.
-	}
-
-	// Watched-time record, part of the same viewing history (1.4.3).
-	delete_metadata( 'user', 0, '_ms_watched_spans', '', true );
-}
-
 // Delete free plugin options — derived from the settings schema, never a
 // hand-maintained copy. The old static list drifted 14 options behind
 // Settings::schema() (every player-control and ad option added since 1.0 was
@@ -180,6 +153,36 @@ if ( ! defined( 'MEDIASHIELD_PRO_VERSION' ) ) {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir, WordPress.PHP.NoSilencedErrors.Discouraged -- WP_Filesystem is not initialised during uninstall; a non-empty directory is a deliberate no-op.
 		@rmdir( $ms_dir );
 	}
+}
+
+// Drop all free tables - but not while Pro is still installed.
+//
+// Everything else here already skips when MEDIASHIELD_PRO_VERSION is defined,
+// so that removing Free does not gut a site still running Pro. This did not,
+// which made the protection incoherent: the settings and the video records
+// were carefully preserved while every watch session, milestone and tag - the
+// analytics history, the part an owner genuinely cannot rebuild - was dropped.
+// Pro reads these tables, so it was also the destruction most likely to break
+// the plugin that was being protected.
+//
+// After the videos: with the plugin still loaded (wp plugin uninstall --deactivate),
+// deleting a video cleans its rows in these tables.
+if ( ! defined( 'MEDIASHIELD_PRO_VERSION' ) ) {
+	$tables = array(
+		'ms_video_tags',
+		'ms_playlist_items',
+		'ms_milestones',
+		'ms_watch_sessions_archive',
+		'ms_watch_sessions',
+		'ms_tags',
+	);
+
+	foreach ( $tables as $table ) {
+		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Uninstall drop tables.
+	}
+
+	// Watched-time record, part of the same viewing history (1.4.3).
+	delete_metadata( 'user', 0, '_ms_watched_spans', '', true );
 }
 
 // Clean up transients (skip if Pro is active to avoid destroying Pro transients).

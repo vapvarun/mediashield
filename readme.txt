@@ -165,6 +165,8 @@ Yes. MediaShield is multisite-aware with per-site tables using `$wpdb->prefix`. 
 * Fix      - On phones every playback speed and video quality can be seen and tapped.
 * Fix      - The Get started card on the Dashboard and Analytics screens has the same inner spacing as the other cards.
 * Fix      - Deleting a video permanently leaves no stray row behind in the database.
+* Fix      - Deleting a video also removes the still picture MediaShield made for it when you had replaced it with your own. Your picture stays.
+* Fix      - Uninstalling the plugin no longer logs database errors about missing tables.
 * Dev      - The ability mediashield/list-my-videos is gone; members and apps use the REST route /analytics/my-videos. All abilities now share the category mediashield.
 * Dev      - The ability mediashield/read-settings is now get-settings, and update-settings takes { settings: { id: value } }.
 * Compat   - Aligned with MediaShield Pro 1.4.7. Install both updates together.
