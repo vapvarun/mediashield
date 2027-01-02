@@ -438,7 +438,7 @@ class Thumbnail {
 		// Read the downloaded file's MIME via WP's image checker; this also
 		// confirms the payload is a real image, not (say) an HTML error page.
 		$probe = wp_check_filetype_and_ext( $tmp, basename( $tmp ) );
-		$mime  = $probe['type'] ?? '';
+		$mime  = (string) $probe['type']; // False when the temporary name has no image ending (older WordPress, or no Content-Type).
 		if ( '' === $mime ) {
 			// Fall back to finfo for URLs that don't pass WP's name-based hints.
 			if ( function_exists( 'mime_content_type' ) ) {
@@ -548,8 +548,9 @@ class Thumbnail {
 		}
 		$shown_elsewhere = get_posts(
 			array(
-				'post_type'     => 'any',
-				'post_status'   => 'any',
+				// 'any' leaves out videos (hidden from search) and posts in the Trash.
+				'post_type'     => get_post_types(),
+				'post_status'   => get_post_stati(),
 				'fields'        => 'ids',
 				'numberposts'   => 1,
 				'post__not_in'  => array( $video_id ),

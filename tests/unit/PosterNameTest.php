@@ -128,6 +128,30 @@ class PosterNameTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** Without a Content-Type, and on older WordPress always, the download keeps a .tmp name; the file itself says what it is. */
+	public function test_a_poster_without_a_content_type_is_kept_and_a_web_page_refused(): void {
+		$image = true;
+		$serve = static function ( $pre, $args ) use ( &$image ) {
+			$image ? copy( DIR_TESTDATA . '/images/test-image.jpg', $args['filename'] ) : file_put_contents( $args['filename'], '<html><body>Not found</body></html>' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			return array(
+				'headers'  => array(),
+				'body'     => '',
+				'response' => array(
+					'code'    => 200,
+					'message' => 'OK',
+				),
+				'cookies'  => array(),
+				'filename' => $args['filename'],
+			);
+		};
+		add_filter( 'pre_http_request', $serve, 10, 2 );
+		$url = 'https://img.youtube.com/vi/' . self::YT_ID . '/hqdefault.jpg';
+		$this->assertIsInt( Thumbnail::sideload_poster( $url, $this->video, 'youtube', self::YT_ID, 'Poster' ) );
+		$image = false;
+		$this->assertWPError( Thumbnail::sideload_poster( $url, $this->video, 'youtube', self::YT_ID, 'Poster' ) );
+		remove_filter( 'pre_http_request', $serve, 10 );
+	}
+
 	public function test_sideloaded_poster_carries_no_id_in_file_title_or_slug(): void {
 		$serve = static function ( $pre, $args ) {
 			copy( DIR_TESTDATA . '/images/canola.jpg', $args['filename'] );

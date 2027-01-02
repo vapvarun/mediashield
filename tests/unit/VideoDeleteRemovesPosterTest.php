@@ -85,6 +85,21 @@ class VideoDeleteRemovesPosterTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The owner replaced the generated poster with their own picture: the
+	 * generated one still goes with the video, theirs stays.
+	 */
+	public function test_replaced_generated_poster_is_deleted(): void {
+		list( $video, $made ) = $this->video_with_poster( true );
+		$own = self::factory()->attachment->create( array( 'post_parent' => $video, 'post_mime_type' => 'image/jpeg' ) );
+		update_post_meta( $video, '_thumbnail_id', $own );
+
+		wp_delete_post( $video, true );
+
+		$this->assertNull( get_post( $made ) );
+		$this->assertNotNull( get_post( $own ) );
+	}
+
+	/**
 	 * A poster the owner picked stays in the Media Library.
 	 */
 	public function test_owner_picked_poster_stays(): void {
@@ -105,6 +120,24 @@ class VideoDeleteRemovesPosterTest extends WP_UnitTestCase {
 		wp_delete_post( $video, true );
 
 		$this->assertNotNull( get_post( $poster ) );
+	}
+
+	/**
+	 * Another video showing it counts too, also from the Trash, where Restore brings it back.
+	 */
+	public function test_generated_poster_shared_with_another_video_stays(): void {
+		foreach ( array( false, true ) as $trash ) {
+			list( $video, $poster ) = $this->video_with_poster( true );
+			$other                  = self::factory()->post->create( array( 'post_type' => 'mediashield_video' ) );
+			update_post_meta( $other, '_thumbnail_id', $poster );
+			if ( $trash ) {
+				wp_trash_post( $other );
+			}
+
+			wp_delete_post( $video, true );
+
+			$this->assertNotNull( get_post( $poster ) );
+		}
 	}
 
 	/**

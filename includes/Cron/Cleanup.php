@@ -218,9 +218,20 @@ class Cleanup {
 			$driver->delete_owned( $post_id );
 		}
 
-		// The poster MediaShield generated goes with its video (Basecamp
-		// 10611743323); one the owner picked, or one another post shows, stays.
-		\MediaShield\CPT\Thumbnail::delete_unused_poster( (int) get_post_thumbnail_id( $post_id ), $post_id );
+		// The posters MediaShield generated go with their video (Basecamp
+		// 10611743323), also one the owner replaced with a picture of their own.
+		// One the owner picked, or one another post shows, stays.
+		$made = get_children(
+			array(
+				'post_parent' => $post_id,
+				'post_type'   => 'attachment',
+				'fields'      => 'ids',
+				'meta_key'    => \MediaShield\CPT\Thumbnail::PLATFORM_POSTER, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Narrowed by post_parent.
+			)
+		);
+		foreach ( array_unique( array_merge( array( (int) get_post_thumbnail_id( $post_id ) ), array_map( 'intval', $made ) ) ) as $poster ) {
+			\MediaShield\CPT\Thumbnail::delete_unused_poster( $poster, $post_id );
+		}
 
 		global $wpdb;
 
