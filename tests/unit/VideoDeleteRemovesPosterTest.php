@@ -123,6 +123,24 @@ class VideoDeleteRemovesPosterTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Another video showing it counts too, also from the Trash, where Restore brings it back.
+	 */
+	public function test_generated_poster_shared_with_another_video_stays(): void {
+		foreach ( array( false, true ) as $trash ) {
+			list( $video, $poster ) = $this->video_with_poster( true );
+			$other                  = self::factory()->post->create( array( 'post_type' => 'mediashield_video' ) );
+			update_post_meta( $other, '_thumbnail_id', $poster );
+			if ( $trash ) {
+				wp_trash_post( $other );
+			}
+
+			wp_delete_post( $video, true );
+
+			$this->assertNotNull( get_post( $poster ) );
+		}
+	}
+
+	/**
 	 * Moving to the Trash keeps the poster, so Restore brings the video back whole.
 	 */
 	public function test_trash_keeps_the_poster(): void {

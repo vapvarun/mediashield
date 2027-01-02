@@ -548,8 +548,9 @@ class Thumbnail {
 		}
 		$shown_elsewhere = get_posts(
 			array(
-				'post_type'     => 'any',
-				'post_status'   => 'any',
+				// 'any' leaves out videos (hidden from search) and posts in the Trash.
+				'post_type'     => get_post_types(),
+				'post_status'   => get_post_stati(),
 				'fields'        => 'ids',
 				'numberposts'   => 1,
 				'post__not_in'  => array( $video_id ),
